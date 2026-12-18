@@ -16,3 +16,6 @@ Impor siswa dari Excel:
 - Tab Kelas > Unduh templat. Tiap sheet = satu kelas, nama sheet = nama kelas.
 - Isi kolom Nama (wajib), NIS dan L/P boleh kosong. Lalu Tab Kelas > Impor Excel.
 Untuk berkas APK, masukkan alamat hosting ke pwabuilder.com.
+
+Versi 6: alarm jadwal mengajar (ikon lonceng di kartu beranda), identitas pembuat di Pengaturan > Tentang aplikasi.
+Alarm berbunyi saat aplikasi terbuka. Untuk pengingat saat aplikasi tertutup: Pengaturan > Ekspor jadwal ke kalender (.ics).

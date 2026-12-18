@@ -1,4 +1,4 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Absen Siswa</title><meta name="theme-color" content="#0E8577"><meta name="description" content="Aplikasi absensi siswa untuk guru: catat hadir, izin, sakit, alpa dan keaktifan tiap pertemuan, impor daftar kelas dari Excel, lihat rekap dan peringkat keaktifan. Tampilan putih biru dengan langit malam bergerak. Mirip aplikasi presensi kelas."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap"><style>/* Hudur · sistem desain
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Absen Siswa</title><meta name="theme-color" content="#0F6B62"><meta name="description" content="Aplikasi absensi siswa untuk guru: catat hadir, izin, sakit, alpa dan keaktifan tiap pertemuan, impor daftar kelas dari Excel, lihat rekap dan peringkat keaktifan. Tampilan putih biru dengan langit malam bergerak. Mirip aplikasi presensi kelas."><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap"><style>/* Hudur · sistem desain
    Konsep tata letak: satu kolom ponsel. Beranda putih dengan satu benda 3D (langit senja dan hilal di atas kubah observatorium),
    Absen berkepala malam dengan lembar putih yang naik menutupi, Rekap putih berisi angka. Kedalaman: bayangan berlapis,
    parallax bintang, kemiringan kartu mengikuti jari atau sensor gerak. Selebihnya tenang. */
@@ -712,6 +712,87 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .wkm { padding: 7px 0 6px; }
 .sec-h { padding-top: 14px; }
 .stats { padding-top: 10px; }
+
+/* ===== putaran 6: beranda mengikuti template ===== */
+:root { --disp: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Times New Roman', serif; --band: #0F6B62; --band-2: #0B5B54; }
+.guru { padding: 0; }
+.g-band { background: linear-gradient(180deg, var(--band) 0%, var(--band-2) 100%); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 18px) 20px 18px; box-shadow: 0 8px 24px rgba(11, 91, 84, .18); }
+.g-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.g-hi { min-width: 0; }
+.g-hi h1 { font: 800 clamp(22px, 6.6vw, 28px)/1.12 var(--serif); letter-spacing: -.02em; white-space: nowrap; }
+.g-date { display: flex; align-items: center; gap: 7px; margin-top: 4px; font: 500 13.5px/1.2 var(--ui); color: rgba(255, 255, 255, .86); white-space: nowrap; overflow: hidden; }
+.g-date #clk-d { overflow: hidden; text-overflow: ellipsis; }
+.g-dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .6; flex: none; }
+.g-clk { flex: none; font-variant-numeric: tabular-nums; font-size: 12px; letter-spacing: .02em; }
+.g-clk b { font: 650 13.5px var(--ui); letter-spacing: .01em; }
+.guru .gb { display: flex; align-items: center; gap: 10px; flex: none; }
+.gear { width: 40px; height: 40px; display: grid; place-items: center; color: #fff; border-radius: 50%; }
+.gear svg { width: 25px; height: 25px; stroke-width: 1.7; }
+.gear:active { background: rgba(255, 255, 255, .14); }
+.guru .avatar { width: 52px; height: 52px; border: 2px solid rgba(255, 255, 255, .92); box-shadow: 0 4px 14px rgba(2, 30, 27, .3); }
+.g-id { padding: 14px 20px 0; margin-top: 0; }
+.g-role { font: 700 13px/1 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
+.g-name { font: 800 44px/1.04 var(--serif); letter-spacing: -.03em; color: #0A1F1C; margin-top: 6px; white-space: nowrap; text-wrap: initial; }
+.g-name.g-ph { font: 600 20px/1.25 var(--ui); letter-spacing: 0; color: var(--ink-2); white-space: normal; }
+.g-title { display: block; font: 500 clamp(20px, 6vw, 26px)/1.2 var(--serif); letter-spacing: -.01em; color: #1B3C38; margin-top: 3px; }
+.hero { padding-top: 16px; }
+.hero-name { font-family: var(--disp); font-weight: 700; letter-spacing: -.02em; }
+.hero-mapel { font-family: var(--serif); font-weight: 700; }
+.hero-top { width: 100%; }
+.hero-bell { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .18); color: var(--tx); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, .28); transition: transform .15s, background .2s; }
+.hero-bell svg { width: 19px; height: 19px; }
+.hero-bell.on { background: #FFE9A8; color: #6B4A00; border-color: transparent; }
+.hero-bell:active { transform: scale(.92); }
+.hero-card[data-tint="putih"] .hero-bell { background: rgba(14, 133, 119, .12); border-color: rgba(14, 133, 119, .25); }
+.hero-card[data-tint="putih"] .hero-bell.on { background: #FFE9A8; }
+.stats { padding-top: 16px; gap: 10px; }
+.stat { padding: 12px 12px 11px; border-radius: 18px; }
+.stat b { display: flex; align-items: center; gap: 7px; font: 800 28px/1 var(--serif); }
+.stat b > svg { width: 23px; height: 23px; flex: none; color: var(--blue); stroke-width: 1.7; }
+.stat.warn b > svg { color: #D9661E; }
+.stat span { margin-top: 6px; font-size: 12.5px; line-height: 1.25; color: #36524E; }
+.sec-h { padding: 20px 20px 4px; }
+.sec-h h2 { font: 800 21px/1.2 var(--serif); letter-spacing: -.02em; }
+@media (max-height: 800px) { .g-band { padding-top: calc(env(safe-area-inset-top, 0px) + 12px); padding-bottom: 14px; } .g-name { font-size: 38px !important; } .g-id { padding-top: 10px; } .g-title { font-size: 22px; } .hero { padding-top: 12px; } .stats { padding-top: 12px; } .sec-h { padding-top: 14px; } }
+@media (max-height: 700px) { .g-name { font-size: 32px !important; } .g-title { font-size: 19px; } .g-hi h1 { font-size: 22px; } .guru .avatar { width: 46px; height: 46px; } }
+
+/* alarm */
+#alarm-ov { position: absolute; inset: 0; z-index: 120; display: grid; place-items: center; padding: 24px; color: #fff; text-align: center; background: linear-gradient(165deg, #12988A 0%, #0F6B62 52%, #083F3A 100%); animation: alIn .35s ease-out; }
+@keyframes alIn { from { opacity: 0; } }
+#alarm-ov .al-in { width: 100%; max-width: 340px; display: grid; justify-items: center; gap: 6px; }
+.al-bell { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .16); box-shadow: 0 0 0 14px rgba(255, 255, 255, .08), 0 0 0 30px rgba(255, 255, 255, .05); animation: alGoyang 1.3s ease-in-out infinite; margin-bottom: 26px; }
+.al-bell svg { width: 46px; height: 46px; stroke-width: 1.6; }
+@keyframes alGoyang { 0%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(-14deg); } 20%, 40%, 60% { transform: rotate(14deg); } 70% { transform: rotate(0); } }
+.al-k { font: 600 15px var(--ui); opacity: .9; }
+#alarm-ov h2 { font: 700 64px/1 var(--disp); letter-spacing: -.02em; }
+.al-m { font: 600 17px/1.3 var(--ui); opacity: .95; margin-bottom: 20px; }
+.al-btn { display: grid; gap: 10px; width: 100%; }
+.al-btn .btn.light { width: 100%; justify-content: center; }
+.btn.ghostw { background: rgba(255, 255, 255, .14); color: #fff; border: 1px solid rgba(255, 255, 255, .35); justify-content: center; }
+.linkw { color: rgba(255, 255, 255, .85); font: 600 14px var(--ui); padding: 10px; text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .al-bell { animation: none; } }
+
+/* tentang + identitas */
+.tentang { display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); }
+.tt-h { display: flex; align-items: center; gap: 12px; }
+.tt-h .ic { width: 46px; height: 46px; border-radius: 14px; flex: none; }
+.tt-h b { display: block; font: 800 17px/1.2 var(--serif); }
+.tt-h span { font-size: 12.5px; color: var(--ink-2); }
+.tt-link { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--tint); color: var(--blue-d); font: 600 14.5px var(--ui); text-decoration: none; }
+.tt-link svg { width: 19px; height: 19px; flex: none; }
+.tt-link small { margin-left: auto; font: 500 12px var(--ui); color: var(--ink-2); }
+.wl-by { margin-top: 18px; text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .8); }
+.wl-by a { color: #fff; font-weight: 700; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .5); }
+.lp-foot { display: none; }
+@media print { body.printing .lp-foot { display: block; position: fixed; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7.5pt/1.2 'Inter', Arial, sans-serif; color: #5B7773; padding-top: 4pt; border-top: .5pt solid #C5D8D3; } }
+.stat b small { margin-left: -2px; }
+.moon { top: 62px; right: 22px; width: 52px; height: 52px; }
+@media (max-width: 380px) { .g-dot, .g-clk small { display: none; } .g-date { gap: 6px; font-size: 12.5px; } }
+.stat { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+.g-hi h1 { font-size: clamp(19px, 5.6vw, 27px); }
+.gear { width: 36px; height: 36px; margin-right: -2px; }
+.guru .gb { gap: 6px; }
+.guru .avatar { width: 50px; height: 50px; }
 </style></head><body><div id="app">
   <section class="screen on" id="s-home" aria-label="Beranda"><div class="scroll" id="home-scroll"></div></section>
   <section class="screen" id="s-jadwal" aria-label="Jadwal"><div class="scroll" id="jadwal-scroll"></div></section>
@@ -1130,8 +1211,17 @@ const IC = {
   img: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4.5 4"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   users: '<path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-4A3.5 3.5 0 0 0 5 18.5V20"/><circle cx="10.5" cy="8" r="3.3"/><path d="M19 20v-1.4a3.4 3.4 0 0 0-2.4-3.2M15.6 4.9a3.3 3.3 0 0 1 0 6.3"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  bellOff: '<path d="M8.7 3A6 6 0 0 1 18 8c0 2.7.4 4.6.9 6M17 17H3s3-2 3-9c0-.9.2-1.7.5-2.5"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0M2 2l20 20"/>',
+  school: '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-5h6v5M12 5V2M12 2h3M9 11h.01M15 11h.01"/>',
+  alert: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  calcheck: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
+const APP = { nama: 'Absen Siswa', ver: '6.0', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -1517,7 +1607,7 @@ function jamJalan() {
   const tick = () => {
     const e = $('#clk'); if (!e || U.tab !== 'home') { jamT = null; return; }
     const w = WIB(); e.textContent = w.hms;
-    const dt = $('#clk-d'); if (dt && dt.dataset.d !== w.ymd) { dt.dataset.d = w.ymd; dt.textContent = Core.fmtPanjang(w.ymd); }
+    const dt = $('#clk-d'); if (dt && dt.dataset.d !== w.ymd) { dt.dataset.d = w.ymd; dt.textContent = tglRingkas(w.ymd); }
     jamT = setTimeout(tick, 1000 - (Date.now() % 1000) + 8);
   };
   tick();
@@ -1545,6 +1635,9 @@ function stripPekan() {
   return '<div class="sec-h" id="wk-h"><h2>Pekan ini</h2><button class="linkbtn" data-tab="jadwal">Lihat semua</button></div><div class="wk-mini" id="wk-strip">' +
     [1, 2, 3, 4, 5, 6, 0].map((h) => '<button class="wkm' + (h === dow ? ' now' : '') + (cnt[h] ? '' : ' nol') + '" data-act="keJadwal" data-h="' + h + '"><small>' + Core.HARI[h] + '</small><b>' + cnt[h] + '</b><i>kelas</i></button>').join('') + '</div>';
 }
+/* 'Nur Sidqon, S.H., M.H.' -> ['Nur Sidqon,', 'S.H., M.H.'] */
+const tglRingkas = (ymd) => Core.fmtPanjang(ymd).replace(/(\w{3})\w+ (\d{4})$/, '$1 $2');
+function pecahNama(n) { n = (n || '').trim(); const i = n.indexOf(','); return i < 0 ? [n, ''] : [n.slice(0, i + 1), n.slice(i + 1).trim()]; }
 function renderHome() {
   const el = $('#home-scroll'), w = WIB();
   const ks = kelasUrut();
@@ -1554,10 +1647,11 @@ function renderHome() {
   const att = perhatian(), hero = pilihHero();
   let h = '';
   if (DB.memori) h += '<div class="banner">Penyimpanan peramban tidak tersedia. Data hanya bertahan selama aplikasi terbuka. Gunakan Cadangkan di Pengaturan.</div>';
-  h += '<header class="guru">' +
-    '<div class="g-top"><div class="clock" role="timer" aria-label="Waktu sekarang, Waktu Indonesia Barat"><span class="c-t"><b id="clk">' + w.hms + '</b><small>WIB</small></span><span class="c-d" id="clk-d" data-d="' + w.ymd + '">' + Core.fmtPanjang(w.ymd) + '</span></div>' +
-    '<div class="gb"><button class="iconbtn" data-act="pengaturan" aria-label="Pengaturan">' + ico('gear') + '</button><button class="avatar' + (S.foto.avatar ? ' has' : '') + '"' + (S.foto.avatar ? ' style="background-image:url(' + S.foto.avatar + ')"' : '') + ' data-act="tampilan" aria-label="Foto profil dan tampilan beranda">' + (S.foto.avatar ? '' : esc(inisial(S.set.nama))) + '</button></div></div>' +
-    '<button class="g-id" data-act="profilGuru" aria-label="Ubah sebutan dan nama"><span class="g-role">' + esc(S.set.sebutan || 'Guru') + '</span><span class="g-name' + (S.set.nama ? '' : ' g-ph') + '">' + (S.set.nama ? esc(S.set.nama) : 'Ketuk untuk mengisi nama dan gelar') + '</span></button></header>';
+  const np = pecahNama(S.set.nama), ukur = Math.max(27, Math.min(44, Math.floor(560 / (np[0].length + 1))));
+  h += '<header class="guru"><div class="g-band"><div class="g-top"><div class="g-hi"><h1>Semangat Mengajar!</h1><p class="g-date"><span id="clk-d" data-d="' + w.ymd + '">' + tglRingkas(w.ymd) + '</span><span class="g-dot" aria-hidden="true"></span><span class="g-clk" role="timer" aria-label="Waktu sekarang, Waktu Indonesia Barat"><b id="clk">' + w.hms + '</b> <small>WIB</small></span></p></div>' +
+    '<div class="gb"><button class="gear" data-act="pengaturan" aria-label="Pengaturan">' + ico('gear') + '</button><button class="avatar' + (S.foto.avatar ? ' has' : '') + '"' + (S.foto.avatar ? ' style="background-image:url(' + S.foto.avatar + ')"' : '') + ' data-act="tampilan" aria-label="Foto profil dan tampilan beranda">' + (S.foto.avatar ? '' : esc(inisial(S.set.nama))) + '</button></div></div></div>' +
+    '<button class="g-id" data-act="profilGuru" aria-label="Ubah sebutan dan nama"><span class="g-role">' + esc(S.set.sebutan || 'Guru') + '</span>' +
+    (S.set.nama ? '<span class="g-name" style="font-size:' + ukur + 'px">' + esc(np[0]) + '</span>' + (np[1] ? '<span class="g-title">' + esc(np[1]) + '</span>' : '') : '<span class="g-name g-ph">Ketuk untuk mengisi nama dan gelar</span>') + '</button></header>';
   const hr = S.siswa.some((m) => !m.contoh) ? hariCadangan() : null;
   if (hr != null && hr > 14) h += '<div class="banner-warn"><span>' + (hr > 9000 ? 'Data belum pernah dicadangkan.' : 'Cadangan terakhir ' + hr + ' hari lalu.') + ' Simpan salinan di luar ponsel.</span><button class="btn" data-act="cadangkan">Cadangkan</button></div>';
   if (!ks.length) {
@@ -1568,13 +1662,13 @@ function renderHome() {
       : jb.d === 0 ? '<button class="btn light" data-act="mulaiTgl" data-k="' + k.id + '" data-t="' + jb.tgl + '">Mulai absen' + ico('arrow') + '</button>'
       : '<button class="btn light" data-act="kelasBuka" data-k="' + k.id + '">Buka kelas' + ico('arrow') + '</button>';
     h += '<section class="hero" id="hero" style="' + heroVars() + '"><div class="hero-card' + (S.foto.hero ? ' photo' : '') + '" data-tint="' + heroTint() + '"><div class="sky">' + heroSky(S.foto.hero) + '</div>' +
-      '<div class="hero-body"><div class="hero-top"><span class="hero-kicker">' + (jb ? jb.kicker : 'Terakhir dibuka') + '</span>' + (jb ? '<span class="hero-pill' + (jb.status === 'jalan' ? ' live' : '') + '">' + esc(jb.hari) + '</span>' : '') + '</div>' +
+      '<div class="hero-body"><div class="hero-top"><span class="hero-kicker">' + (jb ? jb.kicker : 'Terakhir dibuka') + '</span>' + (jb ? '<span class="hero-pill' + (jb.status === 'jalan' ? ' live' : '') + '">' + esc(jb.hari) + '</span>' : '') + '<button class="hero-bell' + (alarmCfg().on ? ' on' : '') + '" data-act="alarmToggle" aria-pressed="' + (alarmCfg().on ? 'true' : 'false') + '" aria-label="' + (alarmCfg().on ? 'Alarm mengajar menyala, ketuk untuk mematikan' : 'Alarm mengajar mati, ketuk untuk menyalakan') + '">' + ico(alarmCfg().on ? 'bell' : 'bellOff') + '</button></div>' +
       '<div class="hero-name">' + esc(k.nama) + '</div><div class="hero-mapel">' + esc(k.mapel) + '</div>' +
       '<div class="hero-time">' + (jb ? '<span>' + ico('clock') + jb.waktu + '</span>' : '') + '<span>' + ico('users') + n + ' siswa</span></div>' + aksi + '</div></div></section>';
     h += '<div class="stats">' +
-      '<button class="stat rise" style="--i:0" data-tab="rekap"><b>' + (cw.n ? '<span data-count="' + Math.round(cw.hadir) + '">0</span><small>%</small>' : '–') + '</b><span>Hadir pekan ini</span></button>' +
-      '<button class="stat rise" style="--i:1" data-tab="kelas"><b><span data-count="' + ks.length + '">0</span></b><span>Kelas diajar</span></button>' +
-      '<button class="stat rise' + (att.length ? ' warn' : '') + '" style="--i:2" data-act="perhatianList"><b><span data-count="' + att.length + '">0</span></b><span>Perlu perhatian</span></button></div>';
+      '<button class="stat rise" style="--i:0" data-tab="rekap"><b>' + ico('calcheck') + (cw.n ? '<span data-count="' + Math.round(cw.hadir) + '">0</span><small>%</small>' : '–') + '</b><span>Hadir pekan ini</span></button>' +
+      '<button class="stat rise" style="--i:1" data-tab="kelas"><b>' + ico('school') + '<span data-count="' + ks.length + '">0</span></b><span>Kelas diajar</span></button>' +
+      '<button class="stat rise' + (att.length ? ' warn' : '') + '" style="--i:2" data-act="perhatianList"><b>' + ico('alert') + '<span data-count="' + att.length + '">0</span></b><span>Perlu perhatian</span></button></div>';
     const ag = agendaBeranda();
     if (ag) {
       h += '<div class="sec-h"><h2>' + ag.judul + '</h2><button class="linkbtn" data-tab="jadwal">Jadwal</button></div><div class="rows" id="agenda">';
@@ -2109,7 +2203,7 @@ function htmlRingkas(ds, r) {
 function jalankanCetak(html, nama) {
   let root = $('#print-root');
   if (!root) { root = document.createElement('div'); root.id = 'print-root'; document.body.appendChild(root); }
-  root.innerHTML = html;
+  root.innerHTML = html + (S.ui.pdfFoot === false ? '' : '<div class="lp-foot">Dibuat dengan ' + APP.nama + ' oleh ' + APP.pembuat + ' · @' + APP.ig + ' · ' + APP.web + '</div>');
   const judulLama = document.title; document.title = nama;
   const bersihkan = () => { document.body.classList.remove('printing'); root.innerHTML = ''; document.title = judulLama; window.removeEventListener('afterprint', bersihkan); };
   window.addEventListener('afterprint', bersihkan);
@@ -2142,6 +2236,140 @@ function menuEkspor() {
       '<button class="mx" data-act="eksporSemua"><span class="mx-i">' + ico('down') + '</span><span><b>Excel semua kelas</b><small>Satu berkas, satu sheet per kelas plus ringkasan</small></span></button></div>' +
       '<p class="note">Untuk PDF, pilih <b>Simpan sebagai PDF</b> pada layar cetak, atau pilih printer.</p>'
   });
+}
+
+;
+/* ---------- alarm jadwal mengajar ----------
+   Berbunyi selama aplikasi terbuka (layar menyala). Untuk pengingat yang tetap
+   berbunyi saat aplikasi tertutup, jadwal bisa diekspor ke kalender (.ics). */
+const LEAD_OPSI = [[0, 'Tepat waktu'], [5, '5 menit sebelum'], [10, '10 menit sebelum'], [15, '15 menit sebelum']];
+const alarmCfg = () => Object.assign({ on: false, lead: 5 }, S.ui.alarm || {});
+const alarmSet = (o) => { S.ui.alarm = Object.assign(alarmCfg(), o); saveUi(); };
+
+const Bunyi = (function () {
+  let ctx = null, tmr = null, getar = null, stopT = null;
+  const buka = () => {
+    try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!ctx) ctx = new AC(); if (ctx.state === 'suspended') ctx.resume(); return ctx; } catch (e) { return null; }
+  };
+  const nada = (f, t0, dur, vol) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+  };
+  const lonceng = () => {
+    if (!ctx) return; const t = ctx.currentTime + 0.02;
+    [[784, 0], [988, 0.28], [1175, 0.56], [988, 0.9], [1175, 1.18], [1568, 1.46]].forEach((n) => nada(n[0], t + n[1], 0.7, 0.32));
+  };
+  return {
+    siap: buka,
+    uji() { if (!buka()) return false; lonceng(); return true; },
+    mulai() {
+      this.henti(); buka(); lonceng();
+      tmr = setInterval(lonceng, 2600);
+      try { if (navigator.vibrate) { navigator.vibrate([400, 200, 400, 200, 400]); getar = setInterval(() => navigator.vibrate([400, 200, 400, 200, 400]), 2600); } } catch (e) { /* abaikan */ }
+      stopT = setTimeout(() => this.henti(), 60000);
+    },
+    henti() { clearInterval(tmr); clearInterval(getar); clearTimeout(stopT); tmr = getar = stopT = null; try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) { /* abaikan */ } }
+  };
+})();
+
+const mntDari = (j) => (j ? (+j.slice(0, 2)) * 60 + (+j.slice(3, 5)) : null);
+const udahBunyi = new Set();
+const tunda = [];
+let alarmTimer = null;
+
+/* cek tiap detik: apakah ada kelas yang mulai dalam (lead) menit */
+function alarmCek() {
+  const cfg = alarmCfg(); if (!cfg.on || !S.kelas.length) return;
+  const w = WIB(), nowS = (+w.hms.slice(0, 2)) * 3600 + (+w.hms.slice(3, 5)) * 60 + (+w.hms.slice(6, 8));
+  const dow = Core.parseYmd(w.ymd).getDay();
+  kelasUrut().forEach((k) => slotsOf(k).forEach((x) => {
+    if (x.h !== dow || !x.mulai) return;
+    const trig = mntDari(x.mulai) * 60 - cfg.lead * 60;
+    const key = w.ymd + '|' + k.id + '|' + x.mulai;
+    /* jendela 2 menit supaya tetap bunyi bila aplikasi baru dibuka sesaat setelahnya */
+    if (nowS >= trig && nowS < trig + 120 && !udahBunyi.has(key) && !(S.ui.alarmDone || []).includes(key)) {
+      udahBunyi.add(key);
+      S.ui.alarmDone = ((S.ui.alarmDone || []).filter((q) => q.slice(0, 10) === w.ymd).concat(key)); saveUi();
+      alarmBunyi(k, x, cfg.lead);
+    }
+  }));
+  for (let i = tunda.length - 1; i >= 0; i--) { if (Date.now() >= tunda[i].t) { const q = tunda.splice(i, 1)[0]; alarmBunyi(q.k, q.x, 0, true); } }
+}
+function alarmMulaiLoop() {
+  clearInterval(alarmTimer);
+  alarmTimer = setInterval(alarmCek, 1000);
+  alarmCek();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) alarmCek(); });
+
+function alarmBunyi(k, x, lead, tundaan) {
+  if (document.getElementById('alarm-ov')) return;
+  Bunyi.mulai();
+  const judul = lead > 0 ? 'Mengajar ' + lead + ' menit lagi' : (tundaan ? 'Pengingat ditunda' : 'Waktunya mengajar');
+  const isi = 'Kelas ' + k.nama + ', ' + k.mapel + (x.mulai ? ', pukul ' + Core.fmtJam(x.mulai) : '');
+  try {
+    if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) {
+      navigator.serviceWorker.ready.then((r) => r.showNotification(judul, { body: isi, tag: 'ajar-' + k.id, renotify: true, requireInteraction: true, vibrate: [300, 150, 300], icon: 'icon-192.png', badge: 'icon-192.png' })).catch(() => {});
+    }
+  } catch (e) { /* abaikan */ }
+  const ov = document.createElement('div'); ov.id = 'alarm-ov'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-label', judul);
+  ov.innerHTML = '<div class="al-in"><div class="al-bell">' + ico('bell') + '</div><p class="al-k">' + esc(judul) + '</p><h2>' + esc(k.nama) + '</h2><p class="al-m">' + esc(k.mapel) + (x.mulai ? ' · ' + esc(Core.fmtJam(x.mulai)) + (x.selesai ? ' – ' + esc(Core.fmtJam(x.selesai)) : '') : '') + '</p>' +
+    '<div class="al-btn"><button class="btn light" data-al="mulai">Mulai absen' + ico('arrow') + '</button><button class="btn ghostw" data-al="tunda">Tunda 5 menit</button><button class="linkw" data-al="diam">Matikan</button></div></div>';
+  ($('#app') || document.body).appendChild(ov);
+  const tutup = () => { Bunyi.henti(); ov.remove(); };
+  ov.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-al]'); if (!b) return;
+    const a = b.dataset.al; tutup();
+    if (a === 'tunda') { tunda.push({ k, x, t: Date.now() + 5 * 60000 }); toast('Diingatkan lagi 5 menit lagi'); }
+    if (a === 'mulai') { U.absen.kelasId = k.id; U.absen.tanggal = today(); S.ui.lastKelas = k.id; saveUi(); if (Sheet.open) Sheet.close(); if (U.detail) { U.detail = null; $('#detail').classList.remove('on'); } go('absen'); }
+  });
+}
+
+/* tombol lonceng di kartu beranda */
+async function alarmToggle() {
+  const cfg = alarmCfg();
+  if (cfg.on) { alarmSet({ on: false }); Bunyi.henti(); perbaruiLonceng(); toast('Alarm mengajar dimatikan'); return; }
+  Bunyi.siap();
+  alarmSet({ on: true }); perbaruiLonceng(); alarmMulaiLoop();
+  let izin = 'denied';
+  try { if ('Notification' in window) izin = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission; } catch (e) { /* abaikan */ }
+  const l = alarmCfg().lead;
+  toast('Alarm aktif, berbunyi ' + (l ? l + ' menit sebelum' : 'tepat saat') + ' jam mengajar. Biarkan aplikasi terbuka.' + '', 3600);
+}
+function perbaruiLonceng() {
+  const on = alarmCfg().on;
+  $$('.hero-bell').forEach((b) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Alarm mengajar menyala, ketuk untuk mematikan' : 'Alarm mengajar mati, ketuk untuk menyalakan'); b.innerHTML = ico(on ? 'bell' : 'bellOff'); });
+}
+
+/* ---------- kalender (.ics): pengingat yang tetap berbunyi saat aplikasi tertutup ---------- */
+function icsTeks(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+function bangunIcs() {
+  const lead = alarmCfg().lead, DAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const w = WIB(), base = Core.parseYmd(w.ymd), sk = S.set.sekolah ? ' (' + S.set.sekolah + ')' : '';
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Absen Siswa//Jadwal Mengajar//ID', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Jadwal mengajar', 'X-WR-TIMEZONE:Asia/Jakarta',
+    'BEGIN:VTIMEZONE', 'TZID:Asia/Jakarta', 'BEGIN:STANDARD', 'DTSTART:19700101T000000', 'TZOFFSETFROM:+0700', 'TZOFFSETTO:+0700', 'TZNAME:WIB', 'END:STANDARD', 'END:VTIMEZONE'];
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  let n = 0;
+  kelasUrut().forEach((k) => slotsOf(k).forEach((x, i) => {
+    if (!x.mulai) return;
+    let d = 0; while (Core.addDays(base, d).getDay() !== x.h) d++;
+    const tgl = Core.ymd(Core.addDays(base, d)).replace(/-/g, '');
+    const ak = x.selesai || (() => { const m = mntDari(x.mulai) + 80; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); })();
+    n++;
+    L.push('BEGIN:VEVENT', 'UID:' + k.id + '-' + i + '-' + x.h + '@absen-siswa', 'DTSTAMP:' + stamp,
+      'DTSTART;TZID=Asia/Jakarta:' + tgl + 'T' + x.mulai.replace(':', '') + '00', 'DTEND;TZID=Asia/Jakarta:' + tgl + 'T' + ak.replace(':', '') + '00',
+      'RRULE:FREQ=WEEKLY;BYDAY=' + DAY[x.h], 'SUMMARY:' + icsTeks('Mengajar Kelas ' + k.nama + ', ' + k.mapel), 'DESCRIPTION:' + icsTeks('Jadwal mengajar' + sk), 'CATEGORIES:Mengajar',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsTeks('Mengajar Kelas ' + k.nama), 'TRIGGER:-PT' + lead + 'M', 'END:VALARM', 'END:VEVENT');
+  }));
+  L.push('END:VCALENDAR');
+  return { teks: L.join('\r\n') + '\r\n', n };
+}
+async function eksporIcs() {
+  const o = bangunIcs();
+  if (!o.n) { toast('Isi dulu jam mengajar di tab Jadwal'); return; }
+  await keluarkan(new Blob([o.teks], { type: 'text/calendar' }), 'Jadwal mengajar.ics');
 }
 
 ;
@@ -2403,7 +2631,7 @@ function templatExcel() {
   keluarkan(xlsxBlob(wb), 'Templat daftar siswa.xlsx');
 }
 function cadangkan() {
-  const o = { app: 'hudur', versi: 2, dibuat: new Date().toISOString(), set: S.set, tampil: { heroOv: S.ui.heroOv, heroPy: S.ui.heroPy, heroPx: S.ui.heroPx, heroZ: S.ui.heroZ, heroTint: S.ui.heroTint }, foto: S.foto, kelas: S.kelas, siswa: S.siswa, sesi: S.sesi, rekam: S.rekam };
+  const o = { app: 'hudur', versi: 2, dibuat: new Date().toISOString(), set: S.set, tampil: { heroOv: S.ui.heroOv, heroPy: S.ui.heroPy, heroPx: S.ui.heroPx, heroZ: S.ui.heroZ, heroTint: S.ui.heroTint, alarm: S.ui.alarm, pdfFoot: S.ui.pdfFoot }, foto: S.foto, kelas: S.kelas, siswa: S.siswa, sesi: S.sesi, rekam: S.rekam };
   keluarkan(new Blob([JSON.stringify(o)], { type: 'application/json' }), 'Cadangan Absen Siswa ' + today() + '.json').then((ok) => { if (ok) { S.ui.lastBackup = new Date().toISOString(); saveUi(); if (U.tab === 'home') renderHome(); } });
 }
 function hariCadangan() { const t = S.ui.lastBackup; return t ? Math.floor((Date.now() - new Date(t).getTime()) / 86400000) : 9999; }
@@ -2472,6 +2700,9 @@ function pengaturan() {
       '<div class="field"><span class="lbl">Semester</span><div id="p-sem">' + picks([['Ganjil', 'Ganjil'], ['Genap', 'Genap']], (v) => v === st.semester, 'data-sem') + '</div>' +
       '<p class="note" style="margin-top:6px">Pertemuan baru dicatat ke semester ini. Ganti ke Ganjil atau Genap saat semester berganti, rekap semester lama tetap utuh.</p></div>' +
       '<div style="display:grid;gap:10px;margin-bottom:18px"><button class="btn ghost block" data-act="tampilan">' + ico('img') + 'Foto profil dan latar beranda</button><button class="btn ghost block" data-act="mapel">Kelola mata pelajaran</button><button class="btn ghost block" data-act="tahunBaru">Mulai tahun ajaran baru</button></div>' +
+      '<div class="lbl" style="margin:4px 0 6px">Alarm mengajar</div><p class="note">Nyalakan lewat ikon lonceng di kartu beranda. Alarm berbunyi selama aplikasi terbuka dan layar menyala. Agar tetap mengingatkan saat aplikasi tertutup, ekspor jadwal ke kalender ponsel.</p>' +
+      '<div class="field"><span class="lbl">Berbunyi</span><div id="p-lead">' + picks(LEAD_OPSI.map((o) => [String(o[0]), o[1]]), (v) => +v === alarmCfg().lead, 'data-lead') + '</div></div>' +
+      '<div style="display:grid;gap:10px;margin-bottom:18px"><button class="btn ghost block" data-act="alarmUji">' + ico('bell') + 'Coba bunyi alarm</button><button class="btn ghost block" data-act="eksporIcs">' + ico('cal') + 'Ekspor jadwal ke kalender (.ics)</button></div>' +
       '<div class="lbl" style="margin-bottom:6px">Rumus skor</div><p class="note">Skor = kehadiran x bobot + keaktifan x bobot. Keaktifan hanya dinilai pada siswa yang hadir.</p>' +
       '<div class="two"><div class="field"><label for="p-bk">Bobot kehadiran (%)</label><input id="p-bk" type="number" inputmode="numeric" min="0" max="100" value="' + st.bobotK + '"></div>' +
       '<div class="field"><label for="p-bi">Izin dihitung (%)</label><input id="p-bi" type="number" inputmode="numeric" min="0" max="100" value="' + st.bobotIzin + '"></div></div>' +
@@ -2483,9 +2714,15 @@ function pengaturan() {
       '<button class="btn ghost block" data-act="menuEkspor">' + ico('up') + 'Cetak dan ekspor rekap</button>' +
       '<button class="btn ghost block" data-act="cadangkan">' + ico('up') + 'Cadangkan data (JSON)</button><button class="btn ghost block" data-act="pulihkan">' + ico('down') + 'Pulihkan dari cadangan</button>' +
       (ada ? '<button class="btn ghost block" data-act="hapusContoh">Hapus data contoh</button>' : '<button class="btn ghost block" data-act="muatContoh">Muat data contoh</button>') + '</div>' +
-      '<p class="note" style="margin-top:14px">Data tersimpan di perangkat ini saja. Cadangkan secara berkala, terutama sebelum mengganti ponsel atau membersihkan data peramban. Penyimpanan permanen: ' + (S.ui.permanen ? 'aktif' : 'belum diberikan peramban') + '.</p>',
+      '<p class="note" style="margin-top:14px">Data tersimpan di perangkat ini saja. Cadangkan secara berkala, terutama sebelum mengganti ponsel atau membersihkan data peramban. Penyimpanan permanen: ' + (S.ui.permanen ? 'aktif' : 'belum diberikan peramban') + '.</p>' +
+      '<label class="chk" style="margin-top:16px"><input type="checkbox" id="p-foot"' + (S.ui.pdfFoot === false ? '' : ' checked') + '><span>Cantumkan catatan kaki aplikasi di PDF rekap</span></label>' +
+      '<div class="lbl" style="margin:18px 0 8px">Tentang aplikasi</div><div class="tentang"><div class="tt-h"><span class="ic" style="background:var(--blue);display:grid;place-items:center">' + LOGO.replace('LOGOCLS', 'tt-logo') + '</span><div><b>' + APP.nama + '</b><span>Versi ' + APP.ver + ' · dibuat oleh ' + APP.pembuat + '</span></div></div>' +
+      '<a class="tt-link" href="https://www.instagram.com/' + APP.ig + '/" target="_blank" rel="noopener noreferrer">' + ico('ig') + 'Instagram<small>@' + APP.ig + '</small></a>' +
+      '<a class="tt-link" href="https://www.tiktok.com/@' + APP.tt + '" target="_blank" rel="noopener noreferrer">' + ico('tt') + 'TikTok<small>@' + APP.tt + '</small></a>' +
+      '<a class="tt-link" href="https://' + APP.web + '" target="_blank" rel="noopener noreferrer">' + ico('link') + 'Web<small>' + APP.web + '</small></a>' +
+      '<p class="note" style="margin:4px 0 0">Data siswa disimpan di ponsel Anda dan tidak dikirim ke server mana pun.</p></div>',
     foot: '<button class="btn primary" data-act="simpanSet">Simpan</button>',
-    onMount: (s) => { s.addEventListener('click', (e) => { const b = e.target.closest('[data-sem]'); if (b) toggleOne(b); }); }
+    onMount: (s) => { s.addEventListener('click', (e) => { const b = e.target.closest('[data-sem]'); if (b) toggleOne(b); const l = e.target.closest('[data-lead]'); if (l) { $$('#p-lead .pick', s).forEach((x) => x.classList.toggle('on', x === l)); alarmSet({ lead: +l.dataset.lead }); } }); }
   });
 }
 function simpanSet() {
@@ -2496,6 +2733,7 @@ function simpanSet() {
   if (!(a1 > a2 && a2 > a3)) { toast('Batas label harus menurun: Sangat Aktif > Aktif > Perlu Perhatian'); return; }
   const bk = n('p-bk', 60);
   Object.assign(S.set, { nama: val('p-nama') || S.set.nama, sebutan: val('p-pgl') || S.set.sebutan || 'Guru', sekolah: val('p-sek') || S.set.sekolah, tahun: thn, semester: ($('#p-sem .pick.on') || { dataset: { sem: S.set.semester } }).dataset.sem, bobotK: bk, bobotA: 100 - bk, bobotIzin: n('p-bi', 50), bobotSakit: n('p-bs', 50), ambangSA: a1, ambangA: a2, ambangPP: a3 });
+  S.ui.pdfFoot = !!($('#p-foot') || { checked: true }).checked; saveUi();
   saveSet(); Sheet.close().then(() => { toast('Pengaturan tersimpan'); refresh(); });
 }
 
@@ -2520,7 +2758,7 @@ function sambutan() {
     '<h1 class="wl-rise" style="--d:.25s">Absen Siswa</h1><p class="lead wl-rise" style="--d:.4s">Absensi dan keaktifan siswa, tersimpan di ponsel Anda dan siap dipakai tanpa sinyal.</p>' +
     '<div class="wl-form wl-rise" style="--d:.6s"><div class="field"><label for="w-pgl">Nama dan gelar Anda</label><input id="w-pgl" type="text" maxlength="80" autocomplete="name" placeholder="Contoh: Ahmad Fauzi, S.Pd." value="' + esc(S.set.nama) + '"></div>' +
     '<div class="field"><label for="w-sek">Sekolah atau madrasah</label><input id="w-sek" type="text" maxlength="80" placeholder="Nama lembaga (untuk kop rekap)" value="' + esc(S.set.sekolah) + '"></div>' +
-    '<button class="btn primary block" data-act="wl" data-m="kosong">Mulai</button><button class="btn ghost block" data-act="wl" data-m="contoh">Coba dengan data contoh</button><button class="linkbtn" data-act="wlPulih">Pulihkan dari berkas cadangan</button></div></div>';
+    '<button class="btn primary block" data-act="wl" data-m="kosong">Mulai</button><button class="btn ghost block" data-act="wl" data-m="contoh">Coba dengan data contoh</button><button class="linkbtn" data-act="wlPulih">Pulihkan dari berkas cadangan</button></div><p class="wl-by wl-rise" style="--d:.8s">Dibuat oleh ' + APP.pembuat + ' · <a href="https://www.instagram.com/' + APP.ig + '/" target="_blank" rel="noopener noreferrer">@' + APP.ig + '</a></p></div>';
   Motion.on('welcome', (cx, cy) => lapisan(w, cx, cy, 0));
 }
 async function tutupSambutan() {
@@ -2605,6 +2843,7 @@ function catatanRingkas(m, n) {
 
 /* ---------- aksi ---------- */
 const AKSI = {
+  alarmToggle, eksporIcs, alarmUji: () => { if (!Bunyi.uji()) toast('Bunyi tidak tersedia di perangkat ini'); else toast('Beginilah bunyi alarm. Pastikan volume media menyala.'); },
   slotTambah: () => { const w = $('#f-slots'); const t = document.createElement('div'); t.innerHTML = slotRow({ h: (new Date().getDay() || 1), mulai: '', selesai: '' }); w.appendChild(t.firstChild); },
   slotHapus: (d, el) => { const r = el.closest('.slot'); if (r) r.remove(); },
   jh: (d) => { U.jh = +d.h; if (d.v) U.jv = d.v; renderJadwal(); },
@@ -2670,6 +2909,7 @@ async function boot() {
   if (!S.ui.welcomed && !S.kelas.length) sambutan(); else go('home');
   DB.mintaPermanen().then((v) => { S.ui.permanen = !!v; });
   pasangKembali();
+  alarmMulaiLoop();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* abaikan */ } }
   window.__hudurSiap = true;
 }
@@ -2853,21 +3093,24 @@ function pasangKembali() {
   /* Chrome Android melewati entri riwayat yang dibuat tanpa interaksi pengguna,
      jadi entri penjaga baru dipasang saat sentuhan pertama dan dipasang ulang setelah tiap ketukan. */
   let armed = 0, siap = false, keluar = false;
-  const dorong = () => { try { if (!history.state || history.state.h !== 1) history.pushState({ h: 1 }, ''); } catch (e) { /* abaikan */ } };
+  const BANYAK = 2; /* beberapa entri penjaga disiapkan sekaligus supaya satu gerakan kembali tidak langsung keluar */
+  const dalam = () => { const st = history.state; return st && st.h === 1 ? (st.i || 1) : 0; };
+  const dorong = () => { try { for (let i = dalam() + 1; i <= BANYAK; i++) history.pushState({ h: 1, i }, ''); } catch (e) { /* abaikan */ } };
   const pasang = () => {
     if (!siap) { try { history.replaceState({ h: 0 }, ''); } catch (e) { return; } siap = true; }
     dorong();
   };
-  ['pointerup', 'touchend', 'click', 'keydown'].forEach((n) => document.addEventListener(n, pasang, { capture: true, passive: true }));
+  ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click', 'keydown', 'scroll'].forEach((n) => document.addEventListener(n, pasang, { capture: true, passive: true }));
   window.addEventListener('popstate', () => {
     if (!siap || keluar) return;
+    const kedalaman = dalam();
     const tetap = () => dorong();
     if (Sheet.open) { Sheet.close(); tetap(); return; }
     if (!$('#welcome').hidden) { tetap(); return; }
     if (U.detail) { AKSI.kelasTutup(); tetap(); return; }
     if (U.tab !== 'home') { go('home'); tetap(); return; }
     const t = Date.now();
-    if (t - armed < 2500) { armed = 0; keluar = true; history.back(); return; }
+    if (t - armed < 2500) { armed = 0; keluar = true; history.go(-(kedalaman + 1)); return; }
     armed = t; toast('Tekan atau geser kembali sekali lagi untuk keluar', 2400); tetap();
   });
 }
