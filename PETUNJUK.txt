@@ -6,5 +6,13 @@ Cara memasang di Android:
 3. Setelah terpasang, aplikasi bekerja tanpa sinyal. Data tersimpan di ponsel itu saja.
 4. Cadangkan data lewat Pengaturan > Cadangkan data secara berkala.
 
-Berkas yang harus ikut diunggah: index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-maskable-512.png.
+Berkas yang harus ikut diunggah: index.html, manifest.webmanifest, sw.js, icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png.
+
+Memperbarui aplikasi:
+- Timpa semua berkas di hosting dengan versi baru. Jangan ganti alamat situs: data siswa terikat pada alamat itu.
+- Buka aplikasi saat online. Versi baru termuat otomatis; jika belum, tutup aplikasi sepenuhnya lalu buka lagi.
+
+Impor siswa dari Excel:
+- Tab Kelas > Unduh templat. Tiap sheet = satu kelas, nama sheet = nama kelas.
+- Isi kolom Nama (wajib), NIS dan L/P boleh kosong. Lalu Tab Kelas > Impor Excel.
 Untuk berkas APK, masukkan alamat hosting ke pwabuilder.com.
