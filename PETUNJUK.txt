@@ -1,4 +1,4 @@
-HUDUR - Absensi Siswa (PWA)
+ABSEN SISWA (PWA)
 
 Cara memasang di Android:
 1. Unggah SELURUH isi folder ini ke hosting statis berprotokol HTTPS (GitHub Pages, Netlify, Cloudflare Pages).

@@ -1,6 +1,6 @@
 {
-  "name": "Hudur, Absensi Siswa",
-  "short_name": "Hudur",
+  "name": "Absen Siswa",
+  "short_name": "Absen Siswa",
   "description": "Absensi dan keaktifan siswa, bekerja tanpa sinyal.",
   "lang": "id",
   "start_url": "./index.html",
