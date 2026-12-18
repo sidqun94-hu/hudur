@@ -1,0 +1,10 @@
+HUDUR - Absensi Siswa (PWA)
+
+Cara memasang di Android:
+1. Unggah SELURUH isi folder ini ke hosting statis berprotokol HTTPS (GitHub Pages, Netlify, Cloudflare Pages).
+2. Buka alamatnya di Chrome Android, ketuk menu titik tiga, pilih "Instal aplikasi" atau "Tambahkan ke layar utama".
+3. Setelah terpasang, aplikasi bekerja tanpa sinyal. Data tersimpan di ponsel itu saja.
+4. Cadangkan data lewat Pengaturan > Cadangkan data secara berkala.
+
+Berkas yang harus ikut diunggah: index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-maskable-512.png.
+Untuk berkas APK, masukkan alamat hosting ke pwabuilder.com.
