@@ -784,7 +784,7 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .wl-by { margin-top: 18px; text-align: center; font-size: 12.5px; color: rgba(255, 255, 255, .8); }
 .wl-by a { color: #fff; font-weight: 700; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, .5); }
 .lp-foot { display: none; }
-@media print { body.printing .lp-foot { display: block; position: fixed; left: 0; right: 0; bottom: 0; text-align: center; font: 400 7.5pt/1.2 'Inter', Arial, sans-serif; color: #5B7773; padding-top: 4pt; border-top: .5pt solid #C5D8D3; } }
+@media print { body.printing .lp-foot { display: block; margin-top: 14px; text-align: center; break-inside: avoid; font: 400 7.5pt/1.2 'Inter', Arial, sans-serif; color: #5B7773; padding-top: 4pt; border-top: .5pt solid #C5D8D3; } }
 .stat b small { margin-left: -2px; }
 .moon { top: 62px; right: 22px; width: 52px; height: 52px; }
 @media (max-width: 380px) { .g-dot, .g-clk small { display: none; } .g-date { gap: 6px; font-size: 12.5px; } }
@@ -793,6 +793,46 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .gear { width: 36px; height: 36px; margin-right: -2px; }
 .guru .gb { gap: 6px; }
 .guru .avatar { width: 50px; height: 50px; }
+
+/* ===== putaran 7: rekap nilai ===== */
+.seg2 { grid-template-columns: 1fr 1fr; }
+.seg2 i { width: calc((100% - 8px) / 2); }
+.seg2 + .seg { margin-top: 8px; background: transparent; padding-top: 0; padding-bottom: 0; }
+.seg2 + .seg i { top: 0; bottom: 0; background: var(--tint); box-shadow: none; }
+.seg2 + .seg button { height: 34px; color: var(--ink-2); }
+.seg2 + .seg button.on { color: var(--blue-d); }
+.card.nl-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 12px; padding: 14px 6px; }
+.nl-sum div { padding: 0 10px; min-width: 0; }
+.nl-sum div + div { border-left: 1px solid var(--line); }
+.nl-sum b { display: block; font: 800 26px/1.05 var(--serif); letter-spacing: -.02em; color: var(--blue-d); }
+.nl-sum span { display: block; margin-top: 5px; font: 600 12.5px/1.25 var(--ui); color: var(--ink); }
+.nl-sum small { display: block; margin-top: 2px; font-size: 11.5px; line-height: 1.3; color: var(--ink-2); }
+.nl-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 20px 0; font-size: 12.5px; color: var(--ink-2); }
+.nl-info .linkbtn { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; font: 700 13px var(--ui); color: var(--blue-d); white-space: nowrap; }
+.nl-info .linkbtn svg { width: 15px; height: 15px; }
+.nl { margin: 2px 20px 0; }
+.nl-h, .nl-r { display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px 40px; align-items: center; gap: 8px; }
+.nl-h { position: sticky; top: 0; z-index: 3; padding: 9px 0; background: var(--bg); border-bottom: 1.5px solid var(--line-2); font: 700 12px var(--ui); color: var(--ink-2); }
+.nl-h span + span { text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nl-r { min-height: 56px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.nl-r .nm { font: 600 14.5px/1.25 var(--ui); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nl-r input { width: 100%; height: 44px; padding: 0 2px; text-align: center; border-radius: 12px; border: 1.5px solid var(--line-2); background: var(--paper); font: 600 16px var(--ui); font-variant-numeric: tabular-nums; }
+.nl-r input:focus { outline: 0; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(14, 133, 119, .18); }
+.nl-r input.low, .nl-r b.low { color: var(--a-fg); }
+.nl-r input.bad { border-color: var(--a-solid); background: var(--a-bg); }
+.nl-r b { text-align: center; font: 700 15px var(--ui); }
+#rekap-scroll { scroll-padding: 46px 0 calc(var(--tabh) + 24px); }
+.nl-pk { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 14px 0 6px; }
+.nl-pk b { font: 700 15px var(--ui); } .nl-pk span { font-size: 12.5px; color: var(--ink-2); text-align: right; }
+.nl-warn { margin: 0 0 8px; padding: 10px 12px; border-radius: 12px; background: var(--i-bg); color: var(--i-fg); font-size: 13px; line-height: 1.4; }
+.lp-nl td { padding-top: 3px; padding-bottom: 3px; }
+.lp-nl .lb { padding-top: 1px; padding-bottom: 1px; }
+.padat .lp-nl { font-size: 8.5pt; }
+.padat .lp-nl td { padding-top: 1px; padding-bottom: 1px; line-height: 1.25; }
+.padat .lp-nl .lb { font-size: 7.5pt; line-height: 1.2; padding-top: 0; padding-bottom: 0; }
+.padat .lp-h { margin: 8px 0 6px; } .padat .lp-meta, .padat .lp-sum { margin-bottom: 8px; }
+.padat .lp-sum b { font-size: 13pt; } .padat .lp-sum div { padding: 4px 10px; }
+.padat .lp-ttd { margin-top: 8px; } .padat .lp-ttd i { height: 13mm; } .padat .lp-foot { margin-top: 8px; }
 </style></head><body><div id="app">
   <section class="screen on" id="s-home" aria-label="Beranda"><div class="scroll" id="home-scroll"></div></section>
   <section class="screen" id="s-jadwal" aria-label="Jadwal"><div class="scroll" id="jadwal-scroll"></div></section>
@@ -850,7 +890,8 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     tahun: _ganjil ? _y + '-' + (_y + 1) : (_y - 1) + '-' + _y, semester: _ganjil ? 'Ganjil' : 'Genap',
     mapel: [],
     bobotK: 60, bobotA: 40, bobotIzin: 50, bobotSakit: 50,
-    ambangSA: 85, ambangA: 70, ambangPP: 50
+    ambangSA: 85, ambangA: 70, ambangPP: 50,
+    kktp: 75, kolomNilai: ['ASTS', 'ASAT']
   };
 
   /* ---------- tanggal (selalu lokal, format YYYY-MM-DD) ---------- */
@@ -1004,6 +1045,70 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return out;
   }
 
+  /* ---------- nilai ASTS / ASAT ---------- */
+  /* '' atau '-' = kosong; angka 0-100 (koma atau titik); selain itu salah */
+  function bacaNilai(x) {
+    const t = norm(x);
+    if (!t || /^[-–—]+$/.test(t)) return { v: null };
+    if (!/^\d{1,3}([.,]\d+)?$/.test(t)) return { v: null, salah: true };
+    const v = Math.round(parseFloat(t.replace(',', '.')) * 100) / 100;
+    return v > 100 ? { v: null, salah: true } : { v };
+  }
+  function hitungNilai(n, kktp) {
+    const a = n && n.asts != null ? n.asts : null, b = n && n.asat != null ? n.asat : null;
+    const rata = a != null && b != null ? (a + b) / 2 : null;
+    return { asts: a, asat: b, rata, tuntas: rata != null && rata >= kktp };
+  }
+  function ringkasNilai(rows) {
+    const s = (k) => { const l = rows.map((o) => o[k]).filter((v) => v != null); return { n: l.length, rata: l.length ? l.reduce((a, v) => a + v, 0) / l.length : null, max: l.length ? Math.max.apply(null, l) : null, min: l.length ? Math.min.apply(null, l) : null }; };
+    const rt = s('rata');
+    return { asts: s('asts'), asat: s('asat'), rt, lengkap: rt.n, tuntas: rows.filter((o) => o.tuntas).length };
+  }
+  function kolomNilai(row, label) {
+    const c = (row || []).map((x) => norm(x).toLowerCase()), m = {};
+    const cari = (nm, pola) => { let i = c.indexOf(norm(nm).toLowerCase()); if (i < 0) i = c.findIndex((t) => pola.test(t)); return i; };
+    const a = cari(label[0], /\b(asts|sts|pts|uts)\b|tengah semester/);
+    let b = cari(label[1], /\b(asat|sat|pat|ukk)\b|akhir tahun/); if (b < 0) b = c.findIndex((t, i) => i !== a && /\b(asas|sas|pas|uas)\b|akhir semester/.test(t));
+    if (a >= 0) m.asts = a; if (b >= 0 && b !== a) m.asat = b;
+    return m;
+  }
+  function parseNilai(rows, label) {
+    const out = { ok: false, items: [], salah: [], sem: '' };
+    if (!rows) return out;
+    let mulai = -1, col = null;
+    for (let i = 0; i < Math.min(rows.length, 20) && !col; i++) {
+      const id = {};
+      (rows[i] || []).forEach((c, j) => { const k = matchHeader(c); if ((k === 'nama' || k === 'nis') && id[k] == null) id[k] = j; });
+      if (id.nama == null && id.nis == null) continue;
+      let n = kolomNilai(rows[i], label), d = i + 1;
+      if (n.asts == null && n.asat == null) { n = kolomNilai(rows[i + 1], label); d = i + 2; }
+      if (n.asts != null || n.asat != null) { col = Object.assign(id, n); mulai = d; }
+    }
+    if (!col) return out;
+    out.ok = true;
+    rows.slice(0, mulai).forEach((r) => { const m = /(\d{4})[-/](\d{4}),? *semester (ganjil|genap)/i.exec((r || []).join(' ')); if (m) out.sem = m[1] + '-' + m[2] + ' ' + m[3][0].toUpperCase() + m[3].slice(1).toLowerCase(); });
+    rows.slice(mulai).forEach((r) => {
+      const nama = col.nama != null ? norm(r[col.nama]) : '', nis = col.nis != null ? norm(r[col.nis]) : '';
+      if ((!nama && !nis) || (!nis && /^(jumlah|total|rata-rata|nilai (tertinggi|terendah)|keterangan|catatan)\b/i.test(nama))) return;
+      const it = { nama, nis }; let ada = false;
+      ['asts', 'asat'].forEach((k) => { if (col[k] == null) return; const p = bacaNilai(r[col[k]]); if (p.salah) out.salah.push({ nama, nis, v: norm(r[col[k]]) }); else if (p.v != null) { it[k] = p.v; ada = true; } });
+      if (ada) out.items.push(it);
+    });
+    return out;
+  }
+  /* cocokkan baris Excel ke siswa: NIS dulu, lalu nama. Nama kembar tanpa NIS tidak ditebak. */
+  function cocokNilai(siswa, items) {
+    const nn = (t) => norm(t).toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/ +/g, ' ').trim(), ni = (t) => norm(t).replace(/^0+/, '');
+    const cocok = [], tak = [], pakai = new Set();
+    items.forEach((it) => {
+      let m = null;
+      if (it.nis) { const l = siswa.filter((s) => s.nis && ni(s.nis) === ni(it.nis)); if (l.length === 1) m = l[0]; }
+      if (!m && it.nama) { const l = siswa.filter((s) => nn(s.nama) === nn(it.nama) && !(it.nis && s.nis)); const l2 = l.length ? l : siswa.filter((s) => nn(s.nama) === nn(it.nama)); if (l2.length === 1) m = l2[0]; }
+      if (!m || pakai.has(m.id)) tak.push(it); else { pakai.add(m.id); cocok.push({ m, it }); }
+    });
+    return { cocok, tak };
+  }
+
   /* pisahkan siswa yang sudah ada (NIS sama atau nama sama) dari yang baru */
   function splitNew(existing, parsed) {
     const nis = new Set(existing.filter((s) => s.nis).map((s) => s.nis));
@@ -1117,7 +1222,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     HARI, HARI_PANJANG, BULAN, BULAN_PANJANG, STATUS, STATUS_NAMA, LABEL_NAMA, KELAS_AWAL, DEFAULTS,
     pad, ymd, parseYmd, addDays, startOfWeek, fmtPendek, fmtPanjang, fmtDM, fmtJam, tahunAjaran, uid, sapaan,
     semKey, semNama, periodRange, inPeriod, namaPeriode, labelFor, studentStats, classStats,
-    parseRows, splitNew, normJK, sampleData, kelasAwal, buildExport, validBackup, mulberry32
+    parseRows, bacaNilai, hitungNilai, ringkasNilai, parseNilai, cocokNilai, splitNew, normJK, sampleData, kelasAwal, buildExport, validBackup, mulberry32
   };
 });
 
@@ -1221,12 +1326,12 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '6.0', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '7.0', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
-const S = { kelas: [], siswa: [], sesi: [], rekam: [], set: Object.assign({}, Core.DEFAULTS), ui: {}, foto: { avatar: '', hero: '' } };
-const U = { tab: 'home', jh: null, absen: { kelasId: null, tanggal: null, siswa: [], sesi: null, rec: {} }, rekap: { kelasId: null, periode: 'semester', sem: null }, detail: null, cari: '' };
+const S = { nilai: {}, kelas: [], siswa: [], sesi: [], rekam: [], set: Object.assign({}, Core.DEFAULTS), ui: {}, foto: { avatar: '', hero: '' } };
+const U = { tab: 'home', jh: null, absen: { kelasId: null, tanggal: null, siswa: [], sesi: null, rec: {} }, rekap: { mode: 'hadir', kelasId: null, periode: 'semester', sem: null }, detail: null, cari: '' };
 let rekMap = new Map();
 const getRec = (sid, mid) => rekMap.get(sid + ':' + mid);
 const reindex = () => { rekMap = new Map(S.rekam.map((r) => [r.sesiId + ':' + r.siswaId, r])); };
@@ -1272,6 +1377,7 @@ function statsKelas(kid, r) {
 
 /* ---------- hitung hingga ke dasar: tambah, ubah, hapus ---------- */
 function hapusKelasData(id) {
+  hapusNilaiKelas(id);
   const turunan = S.kelas.filter((k) => k.indukId === id);
   if (turunan.length) {
     const baru = turunan[0];
@@ -1289,6 +1395,7 @@ function hapusKelasData(id) {
   persistDel('kelas', [id]); persistDel('siswa', sisIds); persistDel('sesi', sesiIds); persistDel('rekam', rekIds);
 }
 function hapusSiswaData(id) {
+  hapusNilaiSiswa(id);
   const rekIds = S.rekam.filter((r) => r.siswaId === id).map((r) => r.id);
   S.siswa = S.siswa.filter((s) => s.id !== id);
   S.rekam = S.rekam.filter((r) => r.siswaId !== id);
@@ -1900,10 +2007,11 @@ function renderRekap() {
     el.innerHTML = '<div class="rk-head"><h1>Rekap kehadiran</h1></div><div class="empty"><h3>Belum ada data</h3><p>Rekap muncul setelah ada kelas dan absensi tersimpan.</p><button class="btn primary" data-act="kelasBaru">Tambah kelas</button></div>';
     masuk(el); return;
   }
+  if (R.mode === 'nilai') { renderNilai(); return; }
   const d = rekapData(), k = d.k, c = d.st.c;
   const idx = PERIODE.findIndex((p) => p[0] === R.periode);
   let h = '<div class="rk-head"><h1>Rekap kehadiran</h1><div class="rk-tools"><button class="chipbtn" data-act="pilihKelas" data-t="rekap">' + esc(k.nama) + ', ' + esc(k.mapel) + ico('chev') + '</button>' + (R.periode === 'semester' ? '<button class="chipbtn" data-act="pilihSem">' + esc(Core.semNama(stDari(R.sem)).replace(/^Semester /, '')) + ico('chev') + '</button>' : '') + '</div></div>';
-  h += '<div class="seg" role="tablist"><i style="transform:translateX(' + (idx * 100) + '%)"></i>' + PERIODE.map((p) => '<button role="tab" class="' + (p[0] === R.periode ? 'on' : '') + '" data-act="periode" data-p="' + p[0] + '" aria-selected="' + (p[0] === R.periode) + '">' + p[1] + '</button>').join('') + '</div>';
+  h += modeRekap('hadir') + '<div class="seg" role="tablist"><i style="transform:translateX(' + (idx * 100) + '%)"></i>' + PERIODE.map((p) => '<button role="tab" class="' + (p[0] === R.periode ? 'on' : '') + '" data-act="periode" data-p="' + p[0] + '" aria-selected="' + (p[0] === R.periode) + '">' + p[1] + '</button>').join('') + '</div>';
   if (!d.st.sesi.length || !c.n) {
     h += '<div class="empty"><h3>Belum ada absensi</h3><p>' + 'Tidak ada pertemuan tersimpan untuk ' + esc(Core.namaPeriode(d.r).toLowerCase()) + '.</p><button class="btn primary" data-act="mulai" data-k="' + k.id + '">Mulai absen</button></div>';
   } else {
@@ -1988,7 +2096,7 @@ function profilSiswa(mid) {
   const body = '<div class="prof"><div class="ring"><svg viewBox="0 0 112 112" aria-hidden="true"><circle class="bg" cx="56" cy="56" r="45"/><circle class="fg" id="ring-fg" cx="56" cy="56" r="45" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '"/></svg><div>' + (x.n ? Math.round(x.skor) : '–') + '</div></div>' +
     '<div><h3>' + esc(m.nama) + '</h3><p>Kelas ' + esc(k.nama) + ', ' + esc(k.mapel) + '</p><p style="margin-top:8px">' + chipLabel(x.label) + '</p></div></div>' +
     '<div class="stat-grid"><div class="st-H"><b>' + x.H + '</b><span>Hadir</span></div><div class="st-I"><b>' + x.I + '</b><span>Izin</span></div><div class="st-S"><b>' + x.S + '</b><span>Sakit</span></div><div class="st-A"><b>' + x.A + '</b><span>Alpa</span></div></div>' +
-    '<p class="note">Kehadiran ' + (x.n ? pct(x.hadir) + '%' : 'belum ada data') + ' dari ' + x.n + ' pertemuan. Keaktifan ' + (x.aktifAvg != null ? x.aktifAvg.toFixed(1).replace('.', ',') + ' dari 3 (' + x.aktifN + ' penilaian)' : 'belum dinilai') + '. Periode: ' + esc(Core.namaPeriode(r)) + '.</p>' +
+    '<p class="note">Kehadiran ' + (x.n ? pct(x.hadir) + '%' : 'belum ada data') + ' dari ' + x.n + ' pertemuan. Keaktifan ' + (x.aktifAvg != null ? x.aktifAvg.toFixed(1).replace('.', ',') + ' dari 3 (' + x.aktifN + ' penilaian)' : 'belum dinilai') + '. Periode: ' + esc(Core.namaPeriode(r)) + '.</p>' + nilaiProfil(m) +
     '<div class="lbl">Riwayat terakhir</div><div class="heat">' + (heat || '<span class="note">Belum ada pertemuan.</span>') + '</div>' +
     '<button class="cat-card' + (m.catatan ? ' has' : '') + '" data-act="catatan" data-m="' + m.id + '"><span class="ch">' + ico('note') + '<b>Catatan guru</b><em>' + (m.catatan ? 'Ubah' : 'Tulis') + '</em></span>' +
     (m.catatan ? '<span class="ct">' + esc(m.catatan) + '</span>' + (m.catatanTgl ? '<small>Diperbarui ' + Core.fmtPendek(m.catatanTgl) + '</small>' : '') : '<span class="ct muted">Belum ada catatan. Ketuk untuk menulis hal yang perlu diingat tentang siswa ini.</span>') + '</button>';
@@ -2203,7 +2311,8 @@ function htmlRingkas(ds, r) {
 function jalankanCetak(html, nama) {
   let root = $('#print-root');
   if (!root) { root = document.createElement('div'); root.id = 'print-root'; document.body.appendChild(root); }
-  root.innerHTML = html + (S.ui.pdfFoot === false ? '' : '<div class="lp-foot">Dibuat dengan ' + APP.nama + ' oleh ' + APP.pembuat + ' · @' + APP.ig + ' · ' + APP.web + '</div>');
+  root.innerHTML = html;
+  if (S.ui.pdfFoot !== false) $$('.lp', root).forEach((s) => s.insertAdjacentHTML('beforeend', '<div class="lp-foot">Dibuat dengan ' + APP.nama + ' oleh ' + APP.pembuat + ' · @' + APP.ig + ' · ' + APP.web + '</div>'));
   const judulLama = document.title; document.title = nama;
   const bersihkan = () => { document.body.classList.remove('printing'); root.innerHTML = ''; document.title = judulLama; window.removeEventListener('afterprint', bersihkan); };
   window.addEventListener('afterprint', bersihkan);
@@ -2236,6 +2345,285 @@ function menuEkspor() {
       '<button class="mx" data-act="eksporSemua"><span class="mx-i">' + ico('down') + '</span><span><b>Excel semua kelas</b><small>Satu berkas, satu sheet per kelas plus ringkasan</small></span></button></div>' +
       '<p class="note">Untuk PDF, pilih <b>Simpan sebagai PDF</b> pada layar cetak, atau pilih printer.</p>'
   });
+}
+
+;
+/* Absen Siswa · rekap nilai ASTS dan ASAT: isi langsung, impor dan ekspor Excel, cetak.
+   Disimpan per kelas (per mapel) dan per semester di store meta, kunci 'nilai:<kelasId>|<semester>'. */
+const NK = ['asts', 'asat'];
+const labelNilai = () => { const l = S.set.kolomNilai; return Array.isArray(l) && l[0] && l[1] ? l : ['ASTS', 'ASAT']; };
+const semNilai = (k) => U.rekap.sem || (k && k.arsip && k.arsipSem) || Core.semKey(S.set);
+const kunciNilai = (kid, sem) => kid + '|' + sem;
+const nilaiKelas = (kid, sem) => S.nilai[kunciNilai(kid, sem)] || {};
+const fmtN = (v) => (v == null ? '' : String(Math.round(v * 100) / 100).replace('.', ','));
+const fmtR = (v) => (v == null ? '–' : String(Math.round(v * 10) / 10).replace('.', ','));
+const simpanNilaiKelas = (key) => persist('meta', { k: 'nilai:' + key, v: S.nilai[key] || {} });
+
+function setNilai(kid, sem, mid, o) {
+  const key = kunciNilai(kid, sem), n = S.nilai[key] || (S.nilai[key] = {});
+  const x = Object.assign({}, n[mid], o);
+  NK.forEach((c) => { if (x[c] == null) delete x[c]; });
+  if (Object.keys(x).length) n[mid] = x; else delete n[mid];
+}
+function hapusNilaiKelas(kid) {
+  const ks = Object.keys(S.nilai).filter((q) => q.slice(0, q.indexOf('|')) === kid);
+  ks.forEach((q) => delete S.nilai[q]);
+  if (ks.length) persistDel('meta', ks.map((q) => 'nilai:' + q));
+}
+function hapusNilaiSiswa(mid) {
+  Object.keys(S.nilai).forEach((q) => { if (S.nilai[q][mid]) { delete S.nilai[q][mid]; simpanNilaiKelas(q); } });
+}
+const jumlahNilai = (n) => Object.keys(n || {}).reduce((a, q) => a + Object.keys(n[q]).length, 0);
+
+/* data satu kelas untuk layar, Excel, dan cetak */
+function dataNilai(k, sem) {
+  const n = nilaiKelas(k.id, sem), kktp = +S.set.kktp;
+  const rows = siswaKelas(k.id, false).filter((m) => m.aktif !== false || n[m.id]).map((m, i) => Object.assign({ m, i: i + 1 }, Core.hitungNilai(n[m.id], kktp)));
+  return { k, sem, kktp, rows, r: Core.ringkasNilai(rows, kktp) };
+}
+
+/* ======================= LAYAR ======================= */
+const modeRekap = (m) => '<div class="seg seg2" role="tablist" aria-label="Jenis rekap"><i style="transform:translateX(' + (m === 'nilai' ? 100 : 0) + '%)"></i>' + [['hadir', 'Kehadiran'], ['nilai', 'Nilai']].map((p) => '<button role="tab" class="' + (p[0] === m ? 'on' : '') + '" data-act="modeRekap" data-v="' + p[0] + '" aria-selected="' + (p[0] === m) + '">' + p[1] + '</button>').join('') + '</div>';
+
+function ringkasNilaiHtml(d) {
+  const L = labelNilai(), r = d.r, sel = (t, v, x) => '<div><b>' + v + '</b><span>' + t + '</span>' + (x ? '<small>' + x + '</small>' : '') + '</div>';
+  return sel('Rata-rata ' + esc(L[0]), fmtR(r.asts.rata), r.asts.n + '/' + d.rows.length + ' terisi') +
+    sel('Rata-rata ' + esc(L[1]), fmtR(r.asat.rata), r.asat.n + '/' + d.rows.length + ' terisi') +
+    sel('Tuntas', r.lengkap ? r.tuntas : '–', r.lengkap ? 'dari ' + r.lengkap + ' nilai lengkap' : 'Belum ada nilai lengkap');
+}
+function renderNilai() {
+  const R = U.rekap, el = $('#rekap-scroll'), k = kelasById(R.kelasId), sem = semNilai(k), d = dataNilai(k, sem), L = labelNilai();
+  let h = '<div class="rk-head"><h1>Rekap nilai</h1><div class="rk-tools"><button class="chipbtn" data-act="pilihKelas" data-t="rekap">' + esc(k.nama) + ', ' + esc(k.mapel) + ico('chev') + '</button><button class="chipbtn" data-act="pilihSem">' + esc(sem.replace(/^(\S+) (.+)$/, '$2 $1')) + ico('chev') + '</button></div></div>' + modeRekap('nilai');
+  if (!d.rows.length) {
+    h += '<div class="empty"><h3>Belum ada siswa</h3><p>Isi dulu daftar siswa kelas ini, setelah itu nilainya bisa diisi atau diimpor dari Excel.</p><button class="btn primary" data-act="impor" data-k="' + k.id + '">Impor daftar siswa</button></div>';
+  } else {
+    h += '<div class="card nl-sum" id="nl-sum">' + ringkasNilaiHtml(d) + '</div>' +
+      '<div class="tools-row"><button class="btn primary" data-act="nilaiImpor">' + ico('up') + 'Impor Excel</button><button class="btn ghost" data-act="nilaiEkspor">' + ico('down') + 'Ekspor / cetak</button></div>' +
+      '<div class="nl-info"><span>Ketuk kotak, tersimpan otomatis</span><button class="linkbtn" data-act="nilaiAtur">KKTP ' + fmtN(d.kktp) + ico('edit') + '</button></div>' +
+      '<div class="nl"><div class="nl-h"><span>Nama siswa</span><span>' + esc(L[0]) + '</span><span>' + esc(L[1]) + '</span><span>Rata</span></div>';
+    d.rows.forEach((o) => {
+      h += '<div class="nl-r" data-m="' + o.m.id + '"><span class="nm">' + esc(o.m.nama) + (o.m.aktif === false ? ' (nonaktif)' : '') + '</span>' +
+        NK.map((c, j) => '<input class="' + (o[c] != null && o[c] < d.kktp ? 'low' : '') + '" id="nl-' + c + '-' + o.m.id + '" data-c="' + c + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="6" value="' + fmtN(o[c]) + '" aria-label="' + esc(L[j] + ' ' + o.m.nama) + '">').join('') +
+        '<b class="' + (o.rata != null && !o.tuntas ? 'low' : '') + '">' + fmtR(o.rata) + '</b></div>';
+    });
+    h += '</div>';
+  }
+  el.innerHTML = h; el.classList.remove('fit');
+  masuk(el);
+}
+document.addEventListener('input', (e) => {
+  const i = e.target; if (!i.closest || !i.closest('.nl-r')) return;
+  const k = kelasById(U.rekap.kelasId), sem = semNilai(k), row = i.closest('.nl-r'), p = Core.bacaNilai(i.value);
+  i.classList.toggle('bad', !!p.salah);
+  if (p.salah) return;
+  setNilai(k.id, sem, row.dataset.m, { [i.dataset.c]: p.v }); simpanNilaiKelas(kunciNilai(k.id, sem));
+  const d = dataNilai(k, sem), o = d.rows.find((q) => q.m.id === row.dataset.m);
+  i.classList.toggle('low', p.v != null && p.v < d.kktp);
+  const b = $('b', row); b.textContent = fmtR(o ? o.rata : null); b.className = o && o.rata != null && !o.tuntas ? 'low' : '';
+  $('#nl-sum').innerHTML = ringkasNilaiHtml(d);
+});
+document.addEventListener('focusout', (e) => {
+  const i = e.target; if (!i.closest || !i.closest('.nl-r')) return;
+  if (i.classList.contains('bad')) toast('Nilai harus angka 0 sampai 100');
+  const k = kelasById(U.rekap.kelasId); if (!k) return;
+  const v = (nilaiKelas(k.id, semNilai(k))[i.closest('.nl-r').dataset.m] || {})[i.dataset.c];
+  i.value = fmtN(v); i.classList.remove('bad');
+});
+document.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('.nl-r')) e.target.select(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target.closest || !e.target.closest('.nl-r')) return;
+  e.preventDefault();
+  const n = e.target.closest('.nl-r').nextElementSibling, t = n && $('[data-c="' + e.target.dataset.c + '"]', n);
+  if (t) t.focus(); else e.target.blur();
+});
+
+function nilaiAtur() {
+  const L = labelNilai();
+  Sheet.show({
+    title: 'Pengaturan nilai',
+    body: '<div class="two"><div class="field"><label for="nl-l1">Nama kolom pertama</label><input id="nl-l1" type="text" maxlength="12" value="' + esc(L[0]) + '"></div><div class="field"><label for="nl-l2">Nama kolom kedua</label><input id="nl-l2" type="text" maxlength="12" value="' + esc(L[1]) + '"></div></div>' +
+      '<p class="note">Kalau semester ganjil di madrasah Anda memakai istilah ASAS, ubah nama kolom kedua di sini.</p>' +
+      '<div class="field"><label for="nl-kk">KKTP (batas tuntas)</label><input id="nl-kk" type="text" inputmode="decimal" maxlength="6" value="' + fmtN(+S.set.kktp) + '"></div>' +
+      '<p class="note">Berlaku untuk semua kelas. Nilai di bawah batas ini ditandai merah. Rata-rata dihitung sama besar dari kedua nilai, dan baru muncul setelah keduanya terisi.</p>',
+    foot: '<button class="btn primary" data-act="nilaiAturSimpan">Simpan</button>'
+  });
+}
+function nilaiAturSimpan() {
+  const a = val('nl-l1'), b = val('nl-l2'), p = Core.bacaNilai(val('nl-kk'));
+  if (!a || !b || a.toLowerCase() === b.toLowerCase()) { toast('Isi dua nama kolom yang berbeda'); return; }
+  if (p.salah || p.v == null) { toast('KKTP harus angka 0 sampai 100'); return; }
+  S.set.kolomNilai = [a, b]; S.set.kktp = p.v; saveSet();
+  Sheet.close().then(() => { toast('Pengaturan nilai tersimpan'); refresh(); });
+}
+
+/* ======================= EXCEL ======================= */
+function sheetNilai(d) {
+  const L = labelNilai(), NC = 8, aoa = [['REKAP NILAI ' + L[0].toUpperCase() + ' DAN ' + L[1].toUpperCase()], [S.set.sekolah || '']], st = stDari(d.sem);
+  const info = [['Kelas', d.k.nama], ['Mata pelajaran', d.k.mapel], ['Tahun ajaran', st.tahun + ', Semester ' + st.semester], ['Guru', S.set.nama || '-'], ['KKTP', d.kktp]];
+  info.forEach((b) => aoa.push([b[0], '', b[1]])); aoa.push([]);
+  const h0 = aoa.length, n0 = h0 + 1, nR = d.rows.length, A = n0 + 1, Z = n0 + nR, KK = '$C$7';
+  aoa.push(['No', 'NIS', 'Nama', 'L/P', L[0], L[1], 'Rata-rata', 'Keterangan']);
+  const KET = (o) => (o.rata == null ? 'Belum lengkap' : o.tuntas ? 'Tuntas' : 'Belum tuntas');
+  d.rows.forEach((o) => aoa.push([o.i, o.m.nis || '', o.m.nama, o.m.jk || '', o.asts == null ? null : o.asts, o.asat == null ? null : o.asat, null, null]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const rumus = (r, c, f, v, teks) => { ws[XLSX.utils.encode_cell({ r, c })] = v == null ? { t: 's', v: '', f } : { t: teks ? 's' : 'n', v, f, z: teks ? undefined : '0.0' }; };
+  d.rows.forEach((o, i) => {
+    const x = A + i, r = n0 + i;
+    rumus(r, 6, 'IF(COUNT(E' + x + ':F' + x + ')=2,AVERAGE(E' + x + ':F' + x + '),"")', o.rata);
+    rumus(r, 7, 'IF(G' + x + '="","Belum lengkap",IF(G' + x + '>=' + KK + ',"Tuntas","Belum tuntas"))', KET(o), true);
+  });
+  /* ringkasan di bawah tabel, ikut berubah bila nilai diedit di Excel */
+  const rs = n0 + nR + 1, RG = [['Rata-rata kelas', 'AVERAGE', 'rata'], ['Nilai tertinggi', 'MAX', 'max'], ['Nilai terendah', 'MIN', 'min']];
+  RG.forEach((g, j) => {
+    ws[XLSX.utils.encode_cell({ r: rs + j, c: 2 })] = { t: 's', v: g[0] };
+    [['E', 'asts'], ['F', 'asat'], ['G', 'rt']].forEach((c, q) => { const rn = c[0] + A + ':' + c[0] + Z; rumus(rs + j, 4 + q, 'IF(COUNT(' + rn + ')=0,"",' + g[1] + '(' + rn + '))', d.r[c[1]][g[2]]); });
+  });
+  ws[XLSX.utils.encode_cell({ r: rs + 4, c: 0 })] = { t: 's', v: 'Untuk mengisi lewat Excel: ketik nilai 0 sampai 100 di kolom ' + L[0] + ' dan ' + L[1] + ', simpan, lalu impor lewat tab Rekap > Nilai.' };
+  ws['!ref'] = 'A1:H' + (rs + 5);
+  ws['!cols'] = [5.5, 13, 34, 5.5, 10, 10, 11, 16].map((w) => ({ wch: w }));
+  ws['!rows'] = []; ws['!rows'][0] = { hpt: 30 }; ws['!rows'][1] = { hpt: 22 }; ws['!rows'][h0] = { hpt: 28 };
+  ws['!merges'] = [0, 1, rs + 4].map((r) => ({ s: { r, c: 0 }, e: { r, c: NC - 1 } }));
+  info.forEach((b, i) => ws['!merges'].push({ s: { r: 2 + i, c: 0 }, e: { r: 2 + i, c: 1 } }));
+  gayaRentang(ws, 0, 0, 0, NC - 1, { font: { bold: true, sz: 16, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: TEAL } }, alignment: { horizontal: 'center', vertical: 'center' } });
+  gayaRentang(ws, 1, 0, 1, NC - 1, { font: { bold: true, sz: 12, color: { rgb: TEAL_D } }, fill: { fgColor: { rgb: MINT } }, alignment: { horizontal: 'center', vertical: 'center' } });
+  info.forEach((b, i) => { gayaRentang(ws, 2 + i, 0, 2 + i, 1, { font: { color: { rgb: '4A6764' } } }); setSel(ws, 2 + i, 2, { font: { bold: true, color: { rgb: '0C2D2A' } }, alignment: { horizontal: 'left' } }); });
+  gayaRentang(ws, h0, 0, h0, NC - 1, { font: { bold: true, color: { rgb: 'FFFFFF' } }, fill: { fgColor: { rgb: TEAL_D } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, border: kotak });
+  d.rows.forEach((o, i) => {
+    const r = n0 + i, z = i % 2 ? { fill: { fgColor: { rgb: ZEBRA } } } : {};
+    for (let c = 0; c < NC; c++) {
+      const g = Object.assign({ border: kotak, alignment: { horizontal: c === 2 ? 'left' : 'center', vertical: 'center' } }, z);
+      const v = c === 4 ? o.asts : c === 5 ? o.asat : c === 6 ? o.rata : null;
+      if ((c === 4 || c === 5) && v == null) g.fill = { fgColor: { rgb: 'FFF8DC' } };
+      if (v != null && v < d.kktp) g.font = { bold: true, color: { rgb: '9B1C1C' } };
+      else if (c === 6) g.font = { bold: true };
+      if (c === 7 && o.rata != null) { const w = o.tuntas ? WARNA_LABEL.sangat : WARNA_LABEL.kritis; g.font = { bold: true, color: { rgb: w[1] } }; g.fill = { fgColor: { rgb: w[0] } }; }
+      if (c === 6) g.numFmt = '0.0';
+      setSel(ws, r, c, g);
+    }
+  });
+  RG.forEach((g, j) => { gayaRentang(ws, rs + j, 2, rs + j, 6, { font: { bold: true, color: { rgb: TEAL_D } }, fill: { fgColor: { rgb: MINT } }, border: kotak, numFmt: '0.0', alignment: { horizontal: 'center' } }); setSel(ws, rs + j, 2, { font: { bold: true, color: { rgb: TEAL_D } }, fill: { fgColor: { rgb: MINT } }, border: kotak }); });
+  setSel(ws, rs + 4, 0, { font: { italic: true, sz: 9, color: { rgb: '4A6764' } } });
+  ws['!views'] = [{ state: 'frozen', xSplit: 3, ySplit: h0 + 1 }];
+  return ws;
+}
+const namaSheetNilai = (k) => (k.nama + ' ' + k.mapel).replace(/[\\/?*\[\]:]/g, ' ').slice(0, 28);
+const namaSem = (sem) => { const st = stDari(sem); return st.semester + ' ' + st.tahun; };
+function eksporNilai(semua) {
+  const cur = kelasById(U.rekap.kelasId), sem = semNilai(cur), ks = (semua ? kelasUrut() : [cur]).filter((k) => k && siswaKelas(k.id, false).length);
+  if (!ks.length) { toast('Belum ada siswa untuk diekspor'); return; }
+  const wb = XLSX.utils.book_new(), pakai = {};
+  ks.forEach((k) => XLSX.utils.book_append_sheet(wb, sheetNilai(dataNilai(k, sem)), namaSheet(pakai, namaSheetNilai(k))));
+  keluarkan(xlsxBlob(wb), bersih('Nilai ' + (semua ? 'semua kelas' : cur.nama + ' ' + cur.mapel) + ' ' + namaSem(sem)) + '.xlsx');
+}
+
+/* sheet mana untuk kelas mana: nama sheet hasil ekspor, lalu nama kelas (dan mapel) di nama sheet */
+function kelasDariSheet(nama, cur) {
+  const nz = (t) => String(t).replace(/[\\/?*\[\]:_-]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+  const n = nz(nama), semua = kelasUrut().concat(cur && cur.arsip ? [cur] : []);
+  const pas = semua.filter((k) => nz(namaSheetNilai(k)) === n); if (pas.length === 1) return { k: pas[0] };
+  const ada = (k) => { const q = nz(k.nama), i = (' ' + n + ' ').indexOf(q); if (i < 0) return false; const s = ' ' + n + ' '; return !/[a-z0-9.]/.test(s[i - 1] || ' ') && !/[a-z0-9.]/.test(s[i + q.length] || ' '); };
+  let c = semua.filter(ada); if (!c.length) return { k: null };
+  const pj = Math.max.apply(null, c.map((k) => k.nama.length)); c = c.filter((k) => k.nama.length === pj);
+  if (c.length > 1) { const m = c.filter((k) => n.indexOf(nz(k.mapel)) >= 0); if (m.length) c = m; }
+  if (c.length === 1) return { k: c[0] };
+  if (cur && c.indexOf(cur) >= 0) return { k: cur };
+  return { k: null, ganda: true };
+}
+function nilaiImpor() {
+  const k = kelasById(U.rekap.kelasId), L = labelNilai();
+  Sheet.show({
+    title: 'Impor nilai dari Excel',
+    body: '<p class="note" style="font-size:14px;color:var(--ink)">Cara termudah: unduh templat yang sudah berisi nama siswa, isi kolom <b>' + esc(L[0]) + '</b> dan <b>' + esc(L[1]) + '</b>, simpan, lalu pilih berkasnya di sini.</p>' +
+      '<p class="note">Berkas Anda sendiri juga bisa, asal ada judul kolom Nama atau NIS serta kolom ' + esc(L[0]) + ' atau ' + esc(L[1]) + '. Satu berkas boleh berisi beberapa kelas, satu sheet per kelas. Anda melihat pratinjau dulu sebelum nilai disimpan.</p>' +
+      '<div class="menu-ex"><button class="mx" data-act="nilaiXlsKelas"><span class="mx-i">' + ico('down') + '</span><span><b>Templat kelas ' + esc(k.nama) + ', ' + esc(k.mapel) + '</b><small>Nama siswa sudah terisi, tinggal isi nilai</small></span></button><button class="mx" data-act="nilaiXlsSemua"><span class="mx-i">' + ico('down') + '</span><span><b>Templat semua kelas</b><small>Satu berkas, satu sheet per kelas</small></span></button></div>',
+    foot: '<button class="btn primary" data-act="nilaiPilih">' + ico('up') + 'Pilih berkas</button>'
+  });
+}
+async function nilaiPilih() {
+  const f = await pilihBerkas('.xlsx,.xls,.csv'); if (!f) return;
+  let wb; try { wb = XLSX.read(await bacaBuffer(f), { type: 'array' }); } catch (e) { console.error(e); toast('Berkas tidak bisa dibaca. Pastikan formatnya .xlsx atau .csv'); return; }
+  nilaiPratinjau(rencanaNilai(wb), f.name);
+}
+function rencanaNilai(wb) {
+  const cur = kelasById(U.rekap.kelasId), sem = semNilai(cur), L = labelNilai(), out = { sem, kelas: [], lewat: [], semLain: '' };
+  const sh = wb.SheetNames.map((n) => ({ n, p: Core.parseNilai(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '', blankrows: false }), L) })).filter((x) => x.p.ok);
+  out.terbaca = sh.length;
+  const terpakai = {};
+  sh.forEach((x) => {
+    const g = kelasDariSheet(x.n, cur); let k = g.k;
+    if (!k && !g.ganda && sh.length === 1) k = cur;
+    if (!k || terpakai[k.id]) { out.lewat.push(x.n); return; }
+    terpakai[k.id] = 1;
+    if (x.p.sem && x.p.sem !== sem) out.semLain = x.p.sem;
+    const ms = siswaKelas(k.id, false), c = Core.cocokNilai(ms, x.p.items), lama = nilaiKelas(k.id, sem), ubah = [];
+    let baru = 0, ganti = 0;
+    c.cocok.forEach((q) => {
+      const o = lama[q.m.id] || {}, set = {};
+      NK.forEach((j) => { const v = q.it[j]; if (v == null || v === o[j]) return; set[j] = v; if (o[j] == null) baru++; else ganti++; });
+      if (Object.keys(set).length) ubah.push({ m: q.m, set, o });
+    });
+    out.kelas.push({ k, ubah, baru, ganti, tak: c.tak, salah: x.p.salah, cocok: c.cocok.length });
+  });
+  return out;
+}
+function nilaiPratinjau(R, nama) {
+  const L = labelNilai(), total = R.kelas.reduce((a, x) => a + x.baru + x.ganti, 0), ganti = R.kelas.reduce((a, x) => a + x.ganti, 0);
+  if (!R.kelas.length) {
+    Sheet.show({ title: 'Nilai tidak terbaca', body: '<p class="note">' + (R.terbaca ? 'Nama sheet di ' + esc(nama) + ' tidak cocok dengan satu kelas pun: ' + esc(R.lewat.join(', ')) + '. Beri nama sheet sesuai nama kelas dan mapel, misalnya 11.4 Falak.' : 'Di ' + esc(nama) + ' tidak ditemukan judul kolom Nama atau NIS yang disertai kolom ' + esc(L[0]) + ' atau ' + esc(L[1]) + '. Coba pakai templatnya.') + '</p>', foot: '<button class="btn primary" data-act="nilaiImpor">Kembali</button>' });
+    return;
+  }
+  const daftar = (a, f) => a.slice(0, 8).map(f).join(', ') + (a.length > 8 ? ', dan ' + (a.length - 8) + ' lainnya' : '');
+  const pr = (t) => '<p class="nl-warn">' + t + '</p>';
+  let b = '<p class="note">Disimpan ke <b>Semester ' + esc(namaSem(R.sem)) + '</b>. Kotak kosong di Excel tidak menghapus nilai yang sudah ada.</p>';
+  if (R.semLain) b += pr('Berkas ini berasal dari Semester ' + esc(namaSem(R.semLain)) + ', berbeda dari semester tujuan. Batalkan dan ganti semester di tab Rekap kalau keliru.');
+  if (R.lewat.length) b += pr('Sheet dilewati karena kelasnya tidak dikenali: ' + esc(R.lewat.join(', ')) + '.');
+  const diam = R.kelas.length > 1 ? R.kelas.filter((x) => !x.ubah.length && !x.tak.length && !x.salah.length) : [];
+  if (diam.length) b += '<p class="note">Tanpa perubahan: ' + esc(diam.map((x) => x.k.nama + ' ' + x.k.mapel).join(', ')) + '.</p>';
+  R.kelas.filter((x) => diam.indexOf(x) < 0).forEach((x) => {
+    b += '<div class="nl-pk"><b>Kelas ' + esc(x.k.nama) + ', ' + esc(x.k.mapel) + '</b><span>' + ([x.baru && x.baru + ' nilai baru', x.ganti && x.ganti + ' nilai diganti'].filter(Boolean).join(', ') || 'Tidak ada perubahan') + '</span></div>';
+    if (x.tak.length) b += pr('Tidak cocok dengan siswa di kelas ini, dilewati: ' + esc(daftar(x.tak, (q) => q.nama || 'NIS ' + q.nis)) + '.');
+    if (x.salah.length) b += pr('Bukan angka 0 sampai 100, dilewati: ' + esc(daftar(x.salah, (q) => (q.nama || q.nis) + ' (' + q.v + ')')) + '.');
+    if (x.ubah.length) b += '<div class="prev">' + x.ubah.slice(0, 60).map((u) => '<div class="srow"><span class="row-main"><b>' + esc(u.m.nama) + '</b><span>' + NK.map((j, i) => (u.set[j] == null ? '' : esc(L[i]) + ' ' + (u.o[j] != null ? fmtN(u.o[j]) + ' menjadi ' : '') + '<strong>' + fmtN(u.set[j]) + '</strong>')).filter(Boolean).join(', ') + '</span></span></div>').join('') + (x.ubah.length > 60 ? '<p class="note" style="padding:8px 12px">dan ' + (x.ubah.length - 60) + ' siswa lainnya</p>' : '') + '</div>';
+  });
+  Sheet.show({
+    title: 'Pratinjau nilai', body: b,
+    foot: '<button class="btn ghost" data-act="tutup">Batal</button>' + (total ? '<button class="btn primary" id="nl-ok">Simpan ' + total + ' nilai' + '</button>' : ''),
+    onMount: (s) => { const t = $('#nl-ok', s); if (t) t.addEventListener('click', () => { t.disabled = true; R.kelas.forEach((x) => { x.ubah.forEach((u) => setNilai(x.k.id, R.sem, u.m.id, u.set)); if (x.ubah.length) simpanNilaiKelas(kunciNilai(x.k.id, R.sem)); }); Sheet.close().then(() => { toast(total + ' nilai tersimpan' + (ganti ? ', ' + ganti + ' di antaranya mengganti nilai lama' : '')); refresh(); }); }); }
+  });
+}
+
+/* ======================= CETAK ======================= */
+function htmlNilai(d) {
+  const L = labelNilai(), st = stDari(d.sem), r = d.r;
+  const meta = [['Kelas', d.k.nama], ['Mata pelajaran', d.k.mapel], ['Tahun ajaran', st.tahun + ', Semester ' + st.semester], ['KKTP', fmtN(d.kktp)], ['Guru', S.set.nama || '-']];
+  const c = (v, low) => '<td class="c' + (low ? ' al' : '') + '">' + (v == null ? '-' : v) + '</td>';
+  return '<section class="lp' + (d.rows.length > 20 ? ' padat' : '') + '"><header class="lp-kop"><div class="lp-brand">' + (S.set.sekolah ? '<b>' + hx(S.set.sekolah.toUpperCase()) + '</b>' : '') + '<span>Rekap nilai siswa</span></div><div class="lp-mark">Absen Siswa</div></header>' +
+    '<h1 class="lp-h">REKAP NILAI ' + hx(L[0].toUpperCase()) + ' DAN ' + hx(L[1].toUpperCase()) + '</h1><dl class="lp-meta">' + meta.map((b) => '<div><dt>' + hx(b[0]) + '</dt><dd>' + hx(b[1]) + '</dd></div>').join('') + '</dl>' +
+    '<div class="lp-sum"><div><b>' + fmtR(r.asts.rata) + '</b><span>Rata-rata ' + hx(L[0]) + '</span></div><div><b>' + fmtR(r.asat.rata) + '</b><span>Rata-rata ' + hx(L[1]) + '</span></div><div><b>' + r.tuntas + '</b><span>Tuntas</span></div><div class="' + (r.lengkap - r.tuntas ? 'warn' : '') + '"><b>' + (r.lengkap - r.tuntas) + '</b><span>Belum tuntas</span></div></div>' +
+    '<table class="lp-t lp-nl"><thead><tr><th class="c">No</th><th class="c">NIS</th><th>Nama siswa</th><th class="c">L/P</th><th class="c">' + hx(L[0]) + '</th><th class="c">' + hx(L[1]) + '</th><th class="c">Rata-rata</th><th>Keterangan</th></tr></thead><tbody>' +
+    d.rows.map((o) => '<tr><td class="c">' + o.i + '</td><td class="c">' + hx(o.m.nis || '') + '</td><td class="nm">' + hx(o.m.nama) + '</td><td class="c">' + hx(o.m.jk || '') + '</td>' + c(o.asts == null ? null : fmtN(o.asts), o.asts != null && o.asts < d.kktp) + c(o.asat == null ? null : fmtN(o.asat), o.asat != null && o.asat < d.kktp) + '<td class="c"><b>' + (o.rata == null ? '-' : fmtR(o.rata)) + '</b></td><td>' + (o.rata == null ? '<span class="lb lb-n">Belum lengkap</span>' : o.tuntas ? '<span class="lb lb-s">Tuntas</span>' : '<span class="lb lb-k">Belum tuntas</span>') + '</td></tr>').join('') +
+    '</tbody></table><p class="lp-fn">Rata-rata dihitung sama besar dari kedua nilai. Angka merah berada di bawah KKTP.</p>' +
+    '<div class="lp-ttd"><div><span>Mengetahui,</span><span>Kepala Madrasah</span><i></i><span class="gr">(................................)</span></div><div><span>' + hx(Core.fmtPanjang(today())) + '</span><span>Guru ' + hx(d.k.mapel) + '</span><i></i><span class="gr"><b>' + hx(S.set.nama || '................................') + '</b></span></div></div></section>';
+}
+function cetakNilai(semua) {
+  const cur = kelasById(U.rekap.kelasId), sem = semNilai(cur), ks = (semua ? kelasUrut() : [cur]).filter((k) => k && siswaKelas(k.id, false).length);
+  if (!ks.length) { toast('Belum ada siswa untuk dicetak'); return; }
+  Sheet.close().then(() => jalankanCetak(ks.map((k) => htmlNilai(dataNilai(k, sem))).join(''), bersih('Nilai ' + (semua ? 'semua kelas' : cur.nama + ' ' + cur.mapel) + ' ' + namaSem(sem))));
+}
+function nilaiEkspor() {
+  const k = kelasById(U.rekap.kelasId), mx = (a, i, t, s) => '<button class="mx" data-act="' + a + '"><span class="mx-i">' + ico(i) + '</span><span><b>' + t + '</b><small>' + s + '</small></span></button>';
+  Sheet.show({
+    title: 'Ekspor dan cetak nilai',
+    body: '<p class="note" style="margin-top:0">Semester <b>' + esc(namaSem(semNilai(k))) + '</b>. Kelas: <b>' + esc(k.nama + ', ' + k.mapel) + '</b>.</p><div class="menu-ex">' +
+      mx('nilaiXlsKelas', 'down', 'Excel kelas ini', 'Bisa diedit di Excel lalu diimpor kembali') + mx('nilaiXlsSemua', 'down', 'Excel semua kelas', 'Satu berkas, satu sheet per kelas') +
+      mx('nilaiPdfKelas', 'up', 'Cetak atau simpan PDF', 'Laporan nilai kelas ini dengan kop dan tanda tangan') + mx('nilaiPdfSemua', 'up', 'PDF semua kelas', 'Satu laporan per kelas') + '</div>'
+  });
+}
+/* ringkas nilai di profil siswa, satu baris per mapel */
+function nilaiProfil(m) {
+  const L = labelNilai(), sem = Core.semKey(S.set), k = kelasById(m.kelasId);
+  const t = [k].concat(kelasSerumpun(k)).map((q) => ({ q, n: nilaiKelas(q.id, sem)[m.id] })).filter((x) => x.n);
+  return t.length ? '<p class="note">' + t.map((x) => 'Nilai ' + esc(x.q.mapel) + ': ' + NK.map((c, i) => esc(L[i]) + ' <b>' + (x.n[c] == null ? '–' : fmtN(x.n[c])) + '</b>').join(', ')).join('<br>') + '</p>' : '';
 }
 
 ;
@@ -2601,7 +2989,22 @@ async function keluarkan(blob, nama) {
   return true;
 }
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-function xlsxBlob(wb) { return new Blob([XLSX.write(wb, { bookType: 'xlsx', type: 'array' })], { type: XLSX_MIME }); }
+/* pustaka Excel tidak menulis panel beku, jadi disisipkan sendiri ke XML tiap sheet */
+function bekukan(buf, wb) {
+  try {
+    const z = XLSX.CFB.read(new Uint8Array(buf), { type: 'array' });
+    wb.SheetNames.forEach((n, i) => {
+      const v = (wb.Sheets[n]['!views'] || [])[0], e = v && XLSX.CFB.find(z, '/xl/worksheets/sheet' + (i + 1) + '.xml'); if (!e) return;
+      const kiri = XLSX.utils.encode_cell({ r: v.ySplit, c: v.xSplit });
+      const x = new TextDecoder().decode(new Uint8Array(e.content)).replace(/<sheetView workbookViewId="0"\/>/, '<sheetView workbookViewId="0"><pane xSplit="' + v.xSplit + '" ySplit="' + v.ySplit + '" topLeftCell="' + kiri + '" activePane="bottomRight" state="frozen"/><selection pane="bottomRight" activeCell="' + kiri + '" sqref="' + kiri + '"/></sheetView>')
+        .replace('<dimension', '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension')
+        .replace(/(<ignoredErrors|<\/worksheet>)/, '<pageMargins left="0.5" right="0.5" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" fitToHeight="0" orientation="' + ((wb.Sheets[n]['!cols'] || []).length > 9 ? 'landscape' : 'portrait') + '"/>$1');
+      e.content = new TextEncoder().encode(x); e.size = e.content.length;
+    });
+    return XLSX.CFB.write(z, { type: 'array', fileType: 'zip', compression: true });
+  } catch (e) { console.error(e); return buf; }
+}
+function xlsxBlob(wb) { return new Blob([bekukan(XLSX.write(wb, { bookType: 'xlsx', type: 'array' }), wb)], { type: XLSX_MIME }); }
 
 function templatExcel() {
   const wb = XLSX.utils.book_new(), pakai = {};
@@ -2631,7 +3034,7 @@ function templatExcel() {
   keluarkan(xlsxBlob(wb), 'Templat daftar siswa.xlsx');
 }
 function cadangkan() {
-  const o = { app: 'hudur', versi: 2, dibuat: new Date().toISOString(), set: S.set, tampil: { heroOv: S.ui.heroOv, heroPy: S.ui.heroPy, heroPx: S.ui.heroPx, heroZ: S.ui.heroZ, heroTint: S.ui.heroTint, alarm: S.ui.alarm, pdfFoot: S.ui.pdfFoot }, foto: S.foto, kelas: S.kelas, siswa: S.siswa, sesi: S.sesi, rekam: S.rekam };
+  const o = { app: 'hudur', versi: 2, dibuat: new Date().toISOString(), set: S.set, tampil: { heroOv: S.ui.heroOv, heroPy: S.ui.heroPy, heroPx: S.ui.heroPx, heroZ: S.ui.heroZ, heroTint: S.ui.heroTint, alarm: S.ui.alarm, pdfFoot: S.ui.pdfFoot }, foto: S.foto, kelas: S.kelas, siswa: S.siswa, sesi: S.sesi, rekam: S.rekam, nilai: S.nilai };
   keluarkan(new Blob([JSON.stringify(o)], { type: 'application/json' }), 'Cadangan Absen Siswa ' + today() + '.json').then((ok) => { if (ok) { S.ui.lastBackup = new Date().toISOString(); saveUi(); if (U.tab === 'home') renderHome(); } });
 }
 function hariCadangan() { const t = S.ui.lastBackup; return t ? Math.floor((Date.now() - new Date(t).getTime()) / 86400000) : 9999; }
@@ -2639,10 +3042,12 @@ async function pulihkan() {
   const f = await pilihBerkas('.json,application/json'); if (!f) return;
   let o; try { o = JSON.parse(await bacaTeks(f)); } catch (e) { toast('Berkas cadangan tidak valid'); return; }
   if (!Core.validBackup(o)) { toast('Ini bukan berkas cadangan Absen Siswa'); return; }
-  const ya = await tanya({ title: 'Pulihkan cadangan?', text: 'Data sekarang diganti dengan cadangan: ' + o.kelas.length + ' kelas, ' + o.siswa.length + ' siswa, ' + o.sesi.length + ' pertemuan.', ya: 'Pulihkan', bahaya: true });
+  const ya = await tanya({ title: 'Pulihkan cadangan?', text: 'Data sekarang diganti dengan cadangan: ' + o.kelas.length + ' kelas, ' + o.siswa.length + ' siswa, ' + o.sesi.length + ' pertemuan, ' + jumlahNilai(o.nilai) + ' data nilai.' + (!jumlahNilai(o.nilai) && jumlahNilai(S.nilai) ? ' Cadangan ini tidak berisi nilai, jadi nilai yang ada sekarang akan terhapus.' : ''), ya: 'Pulihkan', bahaya: true });
   if (!ya) return;
   await DB.kosongkan(['kelas', 'siswa', 'sesi', 'rekam']);
   S.kelas = o.kelas; S.siswa = o.siswa; S.sesi = o.sesi; S.rekam = o.rekam; S.set = Object.assign({}, Core.DEFAULTS, o.set || {}); reindex();
+  const nl = Object.keys(S.nilai).map((q) => 'nilai:' + q); S.nilai = {}; if (nl.length) await DB.hapus('meta', nl);
+  S.nilai = o.nilai && typeof o.nilai === 'object' ? o.nilai : {}; await DB.taruh('meta', Object.keys(S.nilai).map((q) => ({ k: 'nilai:' + q, v: S.nilai[q] })));
   S.foto = Object.assign({ avatar: '', hero: '' }, o.foto || {}); persist('meta', { k: 'foto', v: S.foto });
   if (o.tampil) { Object.assign(S.ui, o.tampil); saveUi(); }
   await DB.taruh('kelas', S.kelas); await DB.taruh('siswa', S.siswa); await DB.taruh('sesi', S.sesi); await DB.taruh('rekam', S.rekam); saveSet();
@@ -2655,6 +3060,9 @@ async function muatContoh() {
   const d = Core.sampleData(today(), Core.semKey(S.set));
   S.kelas.push.apply(S.kelas, d.kelas); S.siswa.push.apply(S.siswa, d.siswa); S.sesi.push.apply(S.sesi, d.sesi); S.rekam.push.apply(S.rekam, d.rekam); reindex();
   await DB.taruh('kelas', d.kelas); await DB.taruh('siswa', d.siswa); await DB.taruh('sesi', d.sesi); await DB.taruh('rekam', d.rekam);
+  /* nilai contoh: ASTS terisi semua, ASAT sebagian */
+  const rnd = Core.mulberry32(77), sem = Core.semKey(S.set), nl = (k) => Math.round(68 + k * 30);
+  d.kelas.forEach((k, i) => { d.siswa.filter((m) => m.kelasId === k.id).forEach((m) => setNilai(k.id, sem, m.id, { asts: nl(rnd()), asat: i < 3 ? nl(rnd()) : null })); simpanNilaiKelas(kunciNilai(k.id, sem)); });
 }
 async function hapusContoh() {
   const ks = S.kelas.filter((k) => k.contoh).map((k) => k.id);
@@ -2843,6 +3251,8 @@ function catatanRingkas(m, n) {
 
 /* ---------- aksi ---------- */
 const AKSI = {
+  modeRekap: (d) => { if (U.rekap.mode === d.v) return; U.rekap.mode = d.v; refresh(); $('#rekap-scroll').scrollTop = 0; },
+  nilaiAtur, nilaiAturSimpan, nilaiImpor, nilaiPilih, nilaiEkspor, nilaiXlsKelas: () => eksporNilai(false), nilaiXlsSemua: () => eksporNilai(true), nilaiPdfKelas: () => cetakNilai(false), nilaiPdfSemua: () => cetakNilai(true),
   alarmToggle, eksporIcs, alarmUji: () => { if (!Bunyi.uji()) toast('Bunyi tidak tersedia di perangkat ini'); else toast('Beginilah bunyi alarm. Pastikan volume media menyala.'); },
   slotTambah: () => { const w = $('#f-slots'); const t = document.createElement('div'); t.innerHTML = slotRow({ h: (new Date().getDay() || 1), mulai: '', selesai: '' }); w.appendChild(t.firstChild); },
   slotHapus: (d, el) => { const r = el.closest('.slot'); if (r) r.remove(); },
@@ -2854,7 +3264,7 @@ const AKSI = {
   siswaBaru: (d) => formSiswa(d.k), siswaUbah: (d) => formSiswa(null, d.m), simpanSiswa: (d) => simpanSiswa(d.k, d.m || null), hapusSiswa: (d) => hapusSiswa(d.m),
   tempel: (d) => formTempel(d.k), tempelLanjut: (d) => tempelLanjut(d.k), impor: (d) => formImpor(d.k), imporPilih: (d) => impor(d.k), imporBuku, templat: templatExcel, ekspor: eksporRekap, eksporSemua,
   tampilan, pilihAvatar: pilihFotoAvatar, hapusAvatar: () => { S.foto.avatar = ''; S.foto.avatarSrc = ''; S.foto.avatarPos = null; simpanFoto(); tampilan(); }, atur: () => { const f = S.foto; Sheet.close().then(() => editAvatar(f.avatarSrc, f.avatarPos)); }, cpBatal: () => Sheet.close().then(() => tampilan()), pilihHero: pilihFotoHero, hapusHero: () => { S.foto.hero = ''; simpanFoto(); tampilan(); },
-  pilihSem, tahunBaru, terapkanTahun, arsipBuka: (d) => arsipBuka(d.k), arsipRekap: (d) => { U.rekap.kelasId = d.k; U.rekap.periode = 'semua'; Sheet.close().then(() => go('rekap')); },
+  pilihSem, tahunBaru, terapkanTahun, arsipBuka: (d) => arsipBuka(d.k), arsipRekap: (d) => { U.rekap.kelasId = d.k; U.rekap.periode = 'semua'; U.rekap.sem = null; Sheet.close().then(() => go('rekap')); },
   arsipPulih: (d) => { const k = kelasById(d.k); if (k) { k.arsip = false; k.arsipSem = ''; persist('kelas', k); } Sheet.close().then(() => { toast('Kelas dipulihkan'); refresh(); }); },
   arsipHapus: (d) => hapusKelas(d.k),
   cadangkan, pulihkan, muatContoh: async () => { await muatContoh(); await Sheet.close(); toast('Data contoh dimuat. Hapus kapan saja dari Pengaturan.', 3600); refresh(); },
@@ -2903,7 +3313,7 @@ async function boot() {
   await DB.buka();
   const [kl, sw, ss, rk, mt] = await Promise.all(['kelas', 'siswa', 'sesi', 'rekam', 'meta'].map((s) => DB.semua(s)));
   S.kelas = kl; S.siswa = sw; S.sesi = ss; S.rekam = rk;
-  mt.forEach((m) => { if (m.k === 'foto') S.foto = Object.assign({ avatar: '', hero: '' }, m.v || {}); if (m.k === 'settings') S.set = Object.assign({}, Core.DEFAULTS, m.v); if (m.k === 'ui') S.ui = m.v || {}; });
+  mt.forEach((m) => { if (String(m.k).indexOf('nilai:') === 0) S.nilai[m.k.slice(6)] = m.v || {}; if (m.k === 'foto') S.foto = Object.assign({ avatar: '', hero: '' }, m.v || {}); if (m.k === 'settings') S.set = Object.assign({}, Core.DEFAULTS, m.v); if (m.k === 'ui') S.ui = m.v || {}; });
   reindex();
   $('#tab-ind').style.transform = 'translateX(0)';
   if (!S.ui.welcomed && !S.kelas.length) sambutan(); else go('home');
@@ -3039,11 +3449,13 @@ function tampilan() {
 /* ---------- semester, arsip, tahun ajaran baru ---------- */
 function pilihSem() {
   const cur = Core.semKey(S.set), set = {}; set[cur] = 1; S.sesi.forEach((s) => { if (s.sem) set[s.sem] = 1; });
-  const list = Object.keys(set).sort().reverse(), now = U.rekap.sem || cur;
+  Object.keys(S.nilai).forEach((q) => { if (Object.keys(S.nilai[q]).length) set[q.slice(q.indexOf('|') + 1)] = 1; });
+  if (U.rekap.mode === 'nilai') ['Ganjil', 'Genap'].forEach((s) => { set[S.set.tahun + ' ' + s] = 1; });
+  const list = Object.keys(set).sort().reverse(), now = U.rekap.mode === 'nilai' ? semNilai(kelasById(U.rekap.kelasId)) : U.rekap.sem || cur;
   Sheet.show({
     title: 'Pilih semester',
     body: '<div class="picks" style="flex-direction:column;align-items:stretch">' + list.map((k) => '<button class="pick' + (k === now ? ' on' : '') + '" data-ps="' + esc(k) + '" style="text-align:left">' + esc(Core.semNama(stDari(k))) + (k === cur ? ' (berjalan)' : '') + '</button>').join('') + '</div>',
-    onMount: (s) => s.addEventListener('click', (e) => { const b = e.target.closest('[data-ps]'); if (!b) return; U.rekap.sem = b.dataset.ps === cur ? null : b.dataset.ps; Sheet.close().then(refresh); })
+    onMount: (s) => s.addEventListener('click', (e) => { const b = e.target.closest('[data-ps]'); if (!b) return; U.rekap.sem = b.dataset.ps; Sheet.close().then(refresh); })
   });
 }
 function arsipBuka(kid) {
