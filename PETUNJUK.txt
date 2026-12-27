@@ -51,3 +51,5 @@ Versi 14: koreksi ujian pilihan ganda dengan kamera (Rekap > Nilai > Koreksi den
 - Urutannya: buat ujian, isi kunci, cetak lembar dari aplikasi, pindai, periksa yang ragu, lalu masukkan ke nilai.
 - Pembacaan berjalan di HP tanpa internet. Foto kertas hanya ada di HP itu dan tidak ikut cadangan.
 - Bandingkan dulu dengan koreksi tangan sebelum dipakai sebagai satu-satunya cara menilai.
+
+Versi 14.1: lembar ujian madrasah (50 soal, nomor tes 5 digit) bisa dikoreksi. Siswa dikenali dari nomor tes, lalu nama tulisan tangannya dicocokkan.
