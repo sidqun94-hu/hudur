@@ -1512,7 +1512,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '10.0', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '10.1', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -1932,7 +1932,7 @@ function renderHome() {
   const el = $('#home-scroll'), w = WIB(), ks = kelasUrut(), idk = new Set(ks.map((k) => k.id)), np = pecahNama(S.set.nama);
   let h = '<header class="a-band">' +
     '<div class="a-top"><button class="avatar' + (S.foto.avatar ? ' has' : '') + '"' + (S.foto.avatar ? ' style="background-image:url(' + S.foto.avatar + ')"' : '') + ' data-act="tampilan" aria-label="Foto profil dan tampilan beranda">' + (S.foto.avatar ? '' : esc(inisial(S.set.nama))) + '</button>' +
-    '<button class="a-id" data-act="profilGuru" aria-label="Ubah sebutan dan nama"><span>Assalamu\u2019alaikum, ' + esc(S.set.sebutan || 'Guru') + '</span><b>' + (S.set.nama ? esc(np[0].replace(/,$/, '')) : 'Ketuk untuk mengisi nama') + '</b>' + (np[1] ? '<span>' + esc(np[1]) + '</span>' : '') + '</button>' +
+    '<button class="a-id" data-act="profilGuru" aria-label="Ubah sebutan dan nama"><span>' + esc(S.set.sebutan || 'Guru') + '</span><b>' + (S.set.nama ? esc(np[0].replace(/,$/, '')) : 'Ketuk untuk mengisi nama') + '</b>' + (np[1] ? '<span>' + esc(np[1]) + '</span>' : '') + '</button>' +
     '<button class="gear" data-act="pengaturan" aria-label="Pengaturan">' + ico('gear') + '</button></div>' +
     '<div class="a-tgl"><b id="clk-d" data-d="' + w.ymd + '">' + Core.fmtPanjang(w.ymd) + '</b><span role="timer" aria-label="Waktu sekarang, Waktu Indonesia Barat"><span id="clk">' + w.hms + '</span> WIB</span></div></header>';
   let peringatan = '';
