@@ -6,7 +6,7 @@ Cara memasang di Android:
 3. Setelah terpasang, aplikasi bekerja tanpa sinyal. Data tersimpan di ponsel itu saja.
 4. Cadangkan data lewat Pengaturan > Cadangkan data secara berkala.
 
-Berkas yang harus ikut diunggah: index.html, manifest.webmanifest, sw.js, icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png.
+Berkas yang harus ikut diunggah: index.html, manifest.webmanifest, sw.js, icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, xlsx.js, dan folder fonts.
 
 Memperbarui aplikasi:
 - Timpa semua berkas di hosting dengan versi baru. Jangan ganti alamat situs: data siswa terikat pada alamat itu.
@@ -34,3 +34,6 @@ Versi 9: pilihan jenis nilai (harian, ASTS, ASAS, ASAT) di Rekap > Nilai > Isi n
 - Bobot nilai akhir dan KKTP diatur lewat tombol "KKTP dan bobot".
 
 Versi 10: beranda baru. Header ringkas, kartu kelas seperti sebelumnya, tombol cepat (Isi nilai, Wali kelas, Cetak, Perhatian), jadwal berikutnya, dan kehadiran pekan ini.
+
+Versi 11: tombol kembali ditata ulang (tidak langsung keluar), pembukaan lebih cepat dengan animasi, Pengaturan berkelompok, kepala Absensi ringkas.
+- Setelah versi baru terunduh muncul pesan. Tutup lalu buka lagi aplikasi untuk memakainya.
