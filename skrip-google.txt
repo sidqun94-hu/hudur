@@ -1,0 +1,120 @@
+/* =====================================================================
+   SKRIP GOOGLE UNTUK APLIKASI ABSEN SISWA            oleh Nur Sidqon
+   ---------------------------------------------------------------------
+   Tugasnya hanya dua:
+   1. Membaca nomor, NIS, nama, L/P, dan kelas dari Google Sheet madrasah.
+      Sheet tidak pernah diubah. NIK, KK, alamat, dan data orang tua
+      tidak pernah dikirim.
+   2. Menyimpan berkas cadangan (sudah terkunci kata sandi) ke folder
+      "Cadangan Absen Siswa" di Google Drive Anda sendiri.
+
+   CARA MEMASANG (sekali saja, sebaiknya lewat laptop)
+   1. Buka script.google.com dengan akun yang bisa melihat Sheet itu,
+      klik "Project baru", hapus isinya, lalu tempel seluruh skrip ini.
+   2. Isi TAUTAN_SHEET di bawah (biarkan bila sudah terisi). Simpan.
+   3. Di atas, pilih fungsi "siapkan", klik "Jalankan", lalu beri izin.
+      Bila muncul "Google belum memverifikasi aplikasi ini", klik Lanjutan
+      lalu "Buka ..." karena ini skrip milik Anda sendiri.
+      KODE RAHASIA muncul di Log eksekusi. Salin.
+   4. Klik "Deploy" > "Deployment baru" > jenis "Aplikasi web".
+      Jalankan sebagai: Saya. Yang memiliki akses: Siapa saja.
+      Klik Deploy, lalu salin URL yang berakhiran /exec.
+   5. Di aplikasi: Pengaturan > Google Sheet dan Drive. Tempel URL dan kode.
+
+   "Siapa saja" di langkah 4 perlu agar HP Anda bisa menghubungi skrip.
+   Tanpa kode rahasia, skrip tidak memberikan data apa pun.
+   Bila kode bocor: jalankan fungsi "gantiKode".
+   ===================================================================== */
+
+var TAUTAN_SHEET = 'TEMPEL_TAUTAN_GOOGLE_SHEET_DI_SINI';
+var TAB_TINGKAT = ['10', '11', '12'];          /* nama tab di Sheet */
+var FOLDER = 'Cadangan Absen Siswa', SIMPAN_MAKS = 14;
+
+function siapkan() {
+  var p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('kode')) p.setProperty('kode', kodeBaru_());
+  folder_();
+  var h = bacaSemua_();
+  Object.keys(h.kelas).forEach(function (k) { console.log('Kelas ' + k + ': ' + h.kelas[k].length + ' siswa' + (h.tebakan.indexOf(k) >= 0 ? ' (nama kelas ditebak dari urutan, mohon dicocokkan)' : '')); });
+  h.masalah.forEach(function (m) { console.log('PERHATIAN: ' + m); });
+  console.log('KODE RAHASIA (salin ke aplikasi, jangan dibagikan): ' + p.getProperty('kode'));
+}
+function gantiKode() { PropertiesService.getScriptProperties().setProperty('kode', kodeBaru_()); siapkan(); }
+function kodeBaru_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 40); }
+
+function doGet() { return ContentService.createTextOutput('Skrip Absen Siswa aktif.'); }
+function doPost(e) {
+  var o;
+  try {
+    var q = JSON.parse(e.postData.contents), kode = PropertiesService.getScriptProperties().getProperty('kode');
+    if (!kode) o = { galat: 'belum-siap' };
+    else if (String(q.kode || '') !== kode) { Utilities.sleep(800); o = { galat: 'kode-salah' }; }
+    else if (q.aksi === 'cek') o = { ok: true, versi: 1 };
+    else if (q.aksi === 'siswa') o = kirimSiswa_(q);
+    else if (q.aksi === 'simpan') o = simpanCadangan_(q);
+    else if (q.aksi === 'daftar') o = { ok: true, berkas: daftar_() };
+    else if (q.aksi === 'ambil') o = ambil_(q);
+    else o = { galat: 'aksi-tidak-dikenal' };
+  } catch (x) { o = { galat: 'gagal', pesan: String((x && x.message) || x).slice(0, 200) }; }
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- membaca Sheet ---------- */
+function idSheet_() { var m = /\/d\/([\w-]{20,})/.exec(TAUTAN_SHEET); return m ? m[1] : TAUTAN_SHEET; }
+function kirimSiswa_(q) {
+  var h = bacaSemua_(), minta = (q.kelas || []).map(String), out = {};
+  minta.forEach(function (k) { if (h.kelas[k]) out[k] = h.kelas[k]; });
+  return { ok: true, kelas: out, tebakan: h.tebakan.filter(function (k) { return out[k]; }), masalah: h.masalah };
+}
+function bacaSemua_() {
+  var ss = SpreadsheetApp.openById(idSheet_()), h = { kelas: {}, tebakan: [], masalah: [] };
+  TAB_TINGKAT.forEach(function (t) {
+    var sh = ss.getSheetByName(t); if (!sh) { h.masalah.push('Tab "' + t + '" tidak ditemukan'); return; }
+    var r = bacaTab(sh.getDataRange().getDisplayValues(), t);
+    if (r.galat) { h.masalah.push('Tab "' + t + '": ' + r.galat); return; }
+    Object.keys(r.kelas).forEach(function (k) { h.kelas[k] = r.kelas[k]; }); h.tebakan = h.tebakan.concat(r.tebakan);
+  });
+  return h;
+}
+/* Tiap kelas diawali baris penanda seperti "11.2" (kolomnya bisa berbeda-beda). Bila penanda tidak ada tetapi
+   nomor urut kembali ke 1, kelas dianggap kelas berikutnya dan ditandai sebagai tebakan. */
+function bacaTab(v, tingkat) {
+  var bersih = function (x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); };
+  var pola = { nama: /^nama( lengkap)? siswa\b/i, nis: /^nis( lokal)?$/i, jk: /^(jenis kelamin|l ?\/ ?p)$/i }, kol = {}, akhir = -1, i, j, c;
+  for (i = 0; i < Math.min(v.length, 12); i++) for (j = 0; j < v[i].length; j++) { c = bersih(v[i][j]); Object.keys(pola).forEach(function (n) { if (kol[n] == null && pola[n].test(c)) { kol[n] = j; if (n === 'nama') akhir = i; } }); }
+  if (kol.nama == null) return { galat: 'kolom "Nama Siswa" tidak ditemukan' };
+  var tanda = new RegExp('^(?:kelas )?' + tingkat + ' ?[.,] ?(\\d{1,2})$', 'i'), out = {}, tebakan = [], kelas = null, urut = 0, jumlah = 0;
+  for (i = akhir + 1; i < v.length; i++) {
+    var b = v[i], nama = bersih(b[kol.nama]), no = /^\d{1,3}$/.test(bersih(b[0])) ? +bersih(b[0]) : null, siswa = /[A-Za-z]{2}/.test(nama) && !/^(nama|jumlah|total)\b/i.test(nama) && (no != null || (kol.nis != null && /\d{3}/.test(bersih(b[kol.nis]))));
+    if (!siswa) {
+      for (j = 0; j < b.length; j++) { var m = tanda.exec(bersih(b[j])); if (m) { urut = +m[1]; kelas = tingkat + '.' + urut; if (!out[kelas]) out[kelas] = []; break; } }
+      continue;
+    }
+    if (!kelas || (no === 1 && out[kelas].length)) { urut++; kelas = tingkat + '.' + urut; tebakan.push(kelas); if (!out[kelas]) out[kelas] = []; }
+    var jk = kol.jk == null ? '' : bersih(b[kol.jk]).toUpperCase().charAt(0);
+    out[kelas].push({ no: no || out[kelas].length + 1, nis: kol.nis == null ? '' : bersih(b[kol.nis]).replace(/^'/, ''), nama: nama, jk: jk === 'L' || jk === 'P' ? jk : '' }); jumlah++;
+  }
+  Object.keys(out).forEach(function (k) { if (!out[k].length) delete out[k]; });
+  return jumlah ? { kelas: out, tebakan: tebakan } : { galat: 'tidak ada baris siswa yang terbaca' };
+}
+
+/* ---------- cadangan di Drive ---------- */
+function folder_() {
+  var p = PropertiesService.getScriptProperties(), id = p.getProperty('folder');
+  if (id) { try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) { /* buat lagi */ } }
+  var b = DriveApp.createFolder(FOLDER); p.setProperty('folder', b.getId()); return b;
+}
+function berkas_() { var it = folder_().getFiles(), a = []; while (it.hasNext()) { var f = it.next(); if (/^Absen Siswa .*\.absen$/.test(f.getName())) a.push(f); } return a.sort(function (x, y) { return y.getDateCreated() - x.getDateCreated(); }); }
+function daftar_() { return berkas_().map(function (f) { return { id: f.getId(), nama: f.getName(), t: f.getDateCreated().getTime(), besar: f.getSize() }; }); }
+function simpanCadangan_(q) {
+  var isi = String(q.isi || ''), nama = String(q.nama || '').replace(/[^\w .-]/g, '');
+  if (isi.indexOf('{"app":"absen-siswa-kunci"') !== 0) return { galat: 'cadangan-tidak-terkunci' };
+  if (!/^Absen Siswa .*\.absen$/.test(nama)) return { galat: 'nama-tidak-sesuai' };
+  var kunci = LockService.getScriptLock(); kunci.waitLock(20000);
+  try { folder_().createFile(nama, isi, 'application/json'); berkas_().slice(SIMPAN_MAKS).forEach(function (f) { f.setTrashed(true); }); } finally { kunci.releaseLock(); }
+  return { ok: true };
+}
+function ambil_(q) {
+  var f = berkas_().filter(function (x) { return x.getId() === q.id; })[0];
+  return f ? { ok: true, isi: f.getBlob().getDataAsString() } : { galat: 'berkas-tidak-ada' };
+}

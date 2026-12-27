@@ -6,7 +6,7 @@ Cara memasang di Android:
 3. Setelah terpasang, aplikasi bekerja tanpa sinyal. Data tersimpan di ponsel itu saja.
 4. Cadangkan data lewat Pengaturan > Cadangkan data secara berkala.
 
-Berkas yang harus ikut diunggah: index.html, manifest.webmanifest, sw.js, icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, xlsx.js, dan folder fonts.
+Berkas yang harus ikut diunggah: index.html, manifest.webmanifest, sw.js, icon.svg, icon-192.png, icon-512.png, icon-maskable-512.png, xlsx.js, skrip-google.txt, dan folder fonts.
 
 Memperbarui aplikasi:
 - Timpa semua berkas di hosting dengan versi baru. Jangan ganti alamat situs: data siswa terikat pada alamat itu.
@@ -41,3 +41,7 @@ Versi 11: tombol kembali ditata ulang (tidak langsung keluar), pembukaan lebih c
 Versi 12: tombol H/I/S/A langsung di Absen, pekan mulai Sabtu, kalender dan hari libur (bawaan libur Jumat), rapikan nama siswa, mode gelap, cadangan otomatis di HP.
 - Kalender, rapikan nama, dan mode gelap ada di Pengaturan > Tampilan dan kelas. Cadangan otomatis ada di Pengaturan > Data dan cadangan.
 - Cadangan otomatis tersimpan di HP yang sama. Tetap simpan berkas cadangan di luar HP secara berkala.
+
+Versi 13: ambil daftar siswa dari Google Sheet dan cadangan terkunci ke Google Drive (Pengaturan > Google Sheet dan Drive).
+- Skrip Google dan panduan pemasangannya ada di skrip-google.txt. Alamat skrip dan kode rahasia hanya diisi di HP, jangan pernah ditulis di hosting ini.
+- Kata sandi cadangan tidak bisa dipulihkan bila lupa.

@@ -1058,6 +1058,17 @@ h1 small, h2 small { word-spacing: 0; }
   :root[data-tema="gelap"] .stat.warn b > svg { color: #FFB787; }
   :root[data-tema="gelap"] .toast { background: #E2F3EF; color: #0C2D2A; }
 }
+
+/* ===== putaran 13: Google Sheet dan Drive ===== */
+.gg-st { display: grid; gap: 3px; padding: 12px 14px; margin-bottom: 14px; border-radius: 16px; background: var(--tint); font-size: 13.5px; line-height: 1.4; } .gg-st b { display: flex; align-items: center; gap: 6px; font: 700 15px var(--ui); color: var(--blue-d); } .gg-st svg { width: 18px; height: 18px; }
+.gg-d summary { min-height: 44px; display: flex; align-items: center; font: 600 14.5px var(--ui); color: var(--blue-d); cursor: pointer; } .gg-d[open] summary { margin-bottom: 6px; }
+.tools-row.gg-k { grid-template-columns: 1fr; display: grid; margin-bottom: -2px; }
+.gg-w { margin: 0 0 10px; }
+.gg-g { margin: 0 0 18px; } .gg-g h3 { display: flex; align-items: center; justify-content: space-between; font: 700 15.5px var(--ui); margin: 0 0 2px; word-spacing: 0; } .gg-g h3 span { min-width: 26px; padding: 3px 8px; border-radius: 13px; background: var(--tint); color: var(--blue-d); font-size: 12.5px; text-align: center; }
+.gg-g .note { margin: 0 0 2px; }
+.gg-r { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--line); } .gg-r input { flex: none; width: 21px; height: 21px; accent-color: var(--blue); } .gg-r b { display: block; font: 600 14.5px/1.3 var(--ui); } .gg-r small { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 1px; }
+.gg-tg { display: grid; justify-items: center; gap: 14px; padding: 26px 0 30px; text-align: center; color: var(--ink-2); } .gg-tg i { width: 38px; height: 38px; border-radius: 50%; border: 3.5px solid var(--line-2); border-top-color: var(--blue); animation: ggPutar .8s linear infinite; } @keyframes ggPutar { to { transform: rotate(1turn); } }
+a.btn { text-decoration: none; }
 </style></head><body><div id="app">
   <section class="screen on" id="s-home" aria-label="Beranda"><div class="scroll" id="home-scroll"></div></section>
   <section class="screen" id="s-jadwal" aria-label="Jadwal"><div class="scroll" id="jadwal-scroll"></div></section>
@@ -1615,7 +1626,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '12.0', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '13.0', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -2306,7 +2317,7 @@ function renderKelas() {
   if (!ks.length) {
     h += '<div class="empty"><h3>Belum ada kelas</h3><p>Tambahkan kelas satu per satu, atau impor satu berkas Excel yang tiap sheet-nya adalah satu kelas.</p><div style="display:grid;gap:10px"><button class="btn primary" data-act="kelasBaru">' + ico('plus') + 'Tambah kelas</button><button class="btn ghost" data-act="templat">' + ico('down') + 'Unduh templat Excel</button><button class="btn ghost" data-act="imporBuku">' + ico('down') + 'Impor dari Excel</button></div></div>';
   } else {
-    h += '<div class="tools-row"><button class="btn ghost" data-act="imporBuku">' + ico('down') + 'Impor Excel</button><button class="btn ghost" data-act="templat">' + ico('down') + 'Unduh templat</button></div>' + kartuWali(false);
+    h += (GG.url ? '<div class="tools-row gg-k"><button class="btn primary" data-act="ambilSheet">' + ico('down') + 'Ambil siswa dari Google Sheet</button></div>' : '') + '<div class="tools-row"><button class="btn ghost" data-act="imporBuku">' + ico('down') + 'Impor Excel</button><button class="btn ghost" data-act="templat">' + ico('down') + 'Unduh templat</button></div>' + kartuWali(false);
     ml.forEach((mp) => {
       const g = ks.filter((k) => k.mapel === mp);
       if (!g.length) return;
@@ -3780,6 +3791,184 @@ async function cadangHpPulih(id) { let o = null; try { o = await Cadang.ambil(id
 const AKSI_TAMBAHAN = { kalender, liburTambah, liburHapus: (d) => liburHapus(d.id), rapikanNama, cadangHp, cadangHpBuat, cadangHpPulih: (d) => cadangHpPulih(d.id), jw: (d) => { U.jw = (U.jw || 0) + (+d.n); renderJadwal(); } };
 
 ;
+/* ======================= GOOGLE SHEET DAN DRIVE =======================
+   Terhubung lewat skrip Google milik guru sendiri. Alamat, kode, dan kunci sandi hanya disimpan di ponsel ini
+   (meta 'google'), tidak ikut berkas cadangan. Kata sandi tidak disimpan; yang disimpan kunci turunannya,
+   dalam bentuk yang tidak bisa dibaca keluar. */
+let GG = {}; /* { url, kode, sandi: CryptoKey, garam, t, sidik, galat } */
+const simpanGG = () => persist('meta', { k: 'google', v: GG });
+const GG_PESAN = { 'kode-salah': 'Kode rahasia tidak cocok. Periksa lagi di Pengaturan.', 'belum-siap': 'Jalankan dulu fungsi "siapkan" di skrip Google.', 'berkas-tidak-ada': 'Berkas cadangan itu sudah tidak ada di Drive.', 'aksi-tidak-dikenal': 'Skrip Google Anda versi lama. Tempel ulang skrip terbaru.' };
+async function tanyaGoogle(aksi, isi, cfg) {
+  const c = cfg || GG; if (!c.url || !c.kode) throw new Error('Google belum disambungkan');
+  if (navigator.onLine === false) throw new Error('Tidak ada internet. Coba lagi saat tersambung.');
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 60000); let r;
+  try { r = await (await fetch(c.url, { method: 'POST', body: JSON.stringify(Object.assign({ kode: c.kode, aksi }, isi || {})), redirect: 'follow', credentials: 'omit', signal: ac.signal })).json(); }
+  catch (e) { throw new Error(ac.signal.aborted ? 'Google terlalu lama menjawab. Coba lagi.' : 'Skrip Google tidak bisa dihubungi. Periksa internet, alamat /exec, dan akses "Siapa saja".'); }
+  finally { clearTimeout(tm); }
+  if (!r || !r.ok) throw new Error((r && GG_PESAN[r.galat]) || 'Google menolak: ' + ((r && (r.pesan || r.galat)) || 'jawaban tidak dikenal'));
+  return r;
+}
+
+/* ---------- pengaturan ---------- */
+const ggWaktu = (t) => { const d = new Date(t); return Core.fmtPendek(Core.ymd(d)) + ' ' + Core.pad(d.getHours()) + '.' + Core.pad(d.getMinutes()); };
+const ggRingkas = () => (!GG.url ? 'Belum disambungkan' : !GG.sandi ? 'Tersambung, cadangan Drive belum aktif' : GG.galat ? 'Cadangan terakhir gagal' : GG.t ? 'Cadangan Drive ' + ggWaktu(GG.t) : 'Tersambung');
+function googleAtur() {
+  const on = !!GG.url;
+  Sheet.show({
+    title: 'Google Sheet dan Drive',
+    body: (on ? '<div class="gg-st"><b>' + ico('check') + 'Tersambung</b><span>' + (GG.sandi ? (GG.t ? 'Cadangan terakhir ke Drive: ' + ggWaktu(GG.t) + '.' : 'Cadangan pertama belum dikirim.') : 'Cadangan ke Drive belum aktif.') + (GG.galat ? ' ' + esc(GG.galat) : '') + '</span></div><div style="display:grid;gap:10px;margin-bottom:16px"><button class="btn primary block" data-act="ambilSheet">' + ico('down') + 'Ambil siswa dari Google Sheet</button>' +
+        (GG.sandi ? '<button class="btn ghost block" data-act="driveKirim">' + ico('up') + 'Cadangkan ke Drive sekarang</button>' : '<button class="btn ghost block" data-act="driveSandi">' + ico('lock') + 'Aktifkan cadangan ke Drive</button>') + '<button class="btn ghost block" data-act="driveDaftar">' + ico('clock') + 'Pulihkan dari Drive</button>' + (GG.sandi ? '<button class="btn ghost block" data-act="driveSandi">' + ico('lock') + 'Ganti kata sandi cadangan</button>' : '') + '</div>'
+      : '<p class="note" style="margin-top:0">Aplikasi membaca daftar siswa lewat skrip kecil di akun Google Anda sendiri. Yang diambil hanya nomor, NIS, nama, L/P, dan kelas. Cara memasangnya tertulis di bagian atas skrip.</p><a class="btn ghost block" style="margin-bottom:16px" href="skrip-google.txt" target="_blank" rel="noopener">' + ico('link') + 'Buka skrip dan panduannya</a>') +
+      '<details class="gg-d"' + (on ? '' : ' open') + '><summary>' + (on ? 'Ubah sambungan' : 'Sambungkan') + '</summary><div class="field"><label for="gg-u">Alamat skrip (berakhiran /exec)</label><input id="gg-u" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(GG.url || '') + '"></div>' +
+      '<div class="field"><label for="gg-k">Kode rahasia</label><input id="gg-k" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="' + (on ? 'Biarkan kosong bila tidak berubah' : 'Dari log fungsi siapkan') + '"></div><button class="btn ' + (on ? 'ghost' : 'primary') + ' block" id="gg-ok">Sambungkan dan periksa</button>' + (on ? '<button class="linkbtn" style="margin-top:8px" data-act="googlePutus">Putuskan sambungan</button>' : '') + '</details>',
+    foot: '<button class="btn ghost" data-act="pengaturan">Kembali</button>',
+    onMount: (s) => $('#gg-ok', s).addEventListener('click', async (e) => {
+      const u = val('gg-u').replace(/\s/g, ''), k = val('gg-k').replace(/\s/g, '') || GG.kode, b = e.currentTarget;
+      if (!ggUrlBenar(u)) { toast('Alamat harus dimulai https://script.google.com dan berakhiran /exec', 4000); return; }
+      if (!k) { toast('Isi kode rahasianya'); return; }
+      b.disabled = true; b.textContent = 'Memeriksa…';
+      try { await tanyaGoogle('cek', null, { url: u, kode: k }); GG.url = u; GG.kode = k; GG.galat = ''; simpanGG(); toast('Tersambung ke Google'); googleAtur(); }
+      catch (x) { toast(x.message, 5000); b.disabled = false; b.textContent = 'Sambungkan dan periksa'; }
+    })
+  });
+}
+const ggUrlBenar = (u) => /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u) || (/^localhost$/.test(location.hostname) && /^http:\/\/localhost:\d+\/exec$/.test(u));
+async function googlePutus() { if (!(await tanya({ title: 'Putuskan sambungan?', text: 'Alamat, kode, dan kunci sandi dihapus dari HP ini. Berkas di Drive dan data siswa di aplikasi tidak terhapus.', ya: 'Putuskan', bahaya: true }))) return; GG = {}; persistDel('meta', ['google']); toast('Sambungan Google diputus'); googleAtur(); }
+
+/* ---------- siswa dari Sheet ---------- */
+/* bandingkan daftar aplikasi dengan Sheet; tidak mengubah apa pun */
+function bandingSiswa(kelas, sheet) {
+  const kn = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), kni = (t) => String(t || '').replace(/^0+/, '').trim();
+  const H = { baru: [], pindah: [], keluar: [], aktif: [], nama: [], rinci: [], ada: 0, takAda: [], curiga: [] };
+  kelas.forEach((k) => {
+    const src = sheet[k.nama]; if (!src || !src.length) { H.takAda.push(k.nama); return; }
+    const app = siswaKelas(k.id, false).filter((m) => !m.contoh), pakai = new Set(), pas = new Map();
+    const cari = (f) => src.forEach((r, i) => { if (pas.has(i)) return; const m = app.find((x) => !pakai.has(x.id) && f(r, x)); if (m) { pas.set(i, m); pakai.add(m.id); } });
+    cari((r, x) => kni(r.nis) && kni(r.nis) === kni(x.nis)); cari((r, x) => kn(r.nama) === kn(x.nama) && x.aktif !== false && !(kni(r.nis) && kni(x.nis))); cari((r, x) => kn(r.nama) === kn(x.nama) && !(kni(r.nis) && kni(x.nis)));
+    /* nama sama persis dan hanya satu di kedua daftar: siswa yang sama walau NIS-nya beda (mis. NISN tertulis di kolom NIS) */
+    const satu = (l, n) => l.filter((x) => kn(x.nama) === n).length === 1; cari((r, x) => kn(r.nama) === kn(x.nama) && satu(src, kn(r.nama)) && satu(app, kn(r.nama)));
+    src.forEach((r, i) => {
+      const m = pas.get(i), nama = Core.rapiNama(r.nama);
+      if (!m) { H.baru.push({ k, r: Object.assign({}, r, { nama }) }); return; }
+      H.ada++; if (m.aktif === false) H.aktif.push({ k, m, r });
+      if (kn(m.nama) !== kn(nama)) H.nama.push({ k, m, b: nama });
+      const u = {}; if (r.no && r.no !== m.no) u.no = r.no; if (r.nis && r.nis !== m.nis) u.nis = r.nis; if (r.jk && r.jk !== m.jk) u.jk = r.jk; if (Object.keys(u).length) H.rinci.push({ k, m, u });
+    });
+    const hl = app.filter((m) => m.aktif !== false && !pakai.has(m.id)), n = app.filter((m) => m.aktif !== false).length;
+    hl.forEach((m) => H.keluar.push({ k, m })); if (hl.length > 3 && hl.length > n * 0.3) H.curiga.push(k.nama);
+  });
+  /* hilang di satu kelas dan muncul di kelas lain = pindah */
+  H.keluar = H.keluar.filter((o) => { const i = H.baru.findIndex((b) => b.k !== o.k && (kni(b.r.nis) && kni(o.m.nis) ? kni(b.r.nis) === kni(o.m.nis) : kn(b.r.nama) === kn(o.m.nama))); if (i < 0) return true; const b = H.baru.splice(i, 1)[0]; H.pindah.push({ m: o.m, dari: o.k, k: b.k, r: b.r }); return false; });
+  return H;
+}
+function terapkanSiswa(p) {
+  const ub = new Map(), sen = (m) => ub.set(m.id, m), buat = (k, r, dari) => { const m = { id: 's' + Core.uid(), kelasId: k.id, no: r.no || null, nis: r.nis || '', nama: r.nama, jk: r.jk || '', aktif: true, contoh: false }; if (dari) ['hp', 'ortu', 'catatan'].forEach((q) => { if (dari[q]) m[q] = dari[q]; }); S.siswa.push(m); sen(m); };
+  p.baru.forEach((o) => buat(o.k, o.r)); p.pindah.forEach((o) => { o.m.aktif = false; sen(o.m); buat(o.k, o.r, o.m); }); p.keluar.forEach((o) => { o.m.aktif = false; sen(o.m); }); p.aktif.forEach((o) => { o.m.aktif = true; sen(o.m); });
+  p.nama.forEach((o) => { o.m.nama = o.b; sen(o.m); }); p.rinci.forEach((o) => { Object.assign(o.m, o.u); sen(o.m); });
+  persist('siswa', Array.from(ub.values())); return ub.size;
+}
+async function ambilSheet(kid) {
+  if (!GG.url) { googleAtur(); return; }
+  const lihat = new Set(), ks = (kid ? [kelasById(rid(kid))] : kelasUrut().map((k) => kelasById(rid(k.id)))).filter((k) => k && !k.contoh && !lihat.has(k.id) && lihat.add(k.id));
+  if (!ks.length) { toast('Tambahkan dulu kelas yang Anda ajar. Kelas contoh tidak ikut diambil.', 4000); return; }
+  Sheet.show({ title: 'Mengambil dari Google Sheet', body: '<div class="gg-tg"><i></i><p>Membaca ' + ks.length + ' kelas. Biasanya beberapa detik.</p></div>' });
+  let r; try { r = await tanyaGoogle('siswa', { kelas: ks.map((k) => k.nama) }); } catch (e) { Sheet.show({ title: 'Belum berhasil', body: '<p style="font-size:15px;line-height:1.5">' + esc(e.message) + '</p><p class="note">Daftar siswa di aplikasi tidak berubah dan absen tetap bisa dipakai.</p>', foot: '<button class="btn ghost" data-act="tutup">Tutup</button><button class="btn primary" data-act="ambilSheet"' + (kid ? ' data-k="' + kid + '"' : '') + '>Coba lagi</button>' }); return; }
+  pratinjauSheet(bandingSiswa(ks, r.kelas || {}), r);
+}
+function pratinjauSheet(H, r) {
+  const teb = r.tebakan || [], cg = new Set(H.curiga);
+  const hitung = () => H.baru.length + H.pindah.length + H.keluar.length + H.aktif.length + H.nama.length + H.rinci.length;
+  const grup = (id, judul, l, f, on, ket) => (l.length ? '<section class="gg-g"><h3>' + judul + '<span>' + l.length + '</span></h3>' + (ket ? '<p class="note">' + ket + '</p>' : '') + l.map((o, i) => { const t = f(o); return '<label class="gg-r"><input type="checkbox" data-g="' + id + '" data-i="' + i + '"' + (on(o) ? ' checked' : '') + '><span><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></span></label>'; }).join('') + '</section>' : '');
+  const ragu = (o) => teb.indexOf(o.k.nama) >= 0 || cg.has(o.k.nama); H.rinci = H.rinci.filter((o) => !ragu(o));
+  const jml = hitung();
+  const ya = (o) => teb.indexOf(o.k.nama) < 0, kel = (o) => 'Kelas ' + o.k.nama;
+  const warn = [].concat(teb.length ? ['Kelas ' + teb.join(', ') + ' tidak punya penanda di Sheet, jadi ditebak dari urutan. Cocokkan namanya dulu, lalu centang sendiri.'] : [], H.curiga.length ? ['Banyak siswa kelas ' + H.curiga.join(', ') + ' tidak ada di Sheet. Mungkin susunan Sheet berubah, jadi tidak dicentang otomatis.'] : [], H.takAda.length ? ['Kelas ' + H.takAda.join(', ') + ' tidak ditemukan di Sheet dan dibiarkan.'] : [], r.masalah || []);
+  Sheet.show({
+    title: jml ? 'Perubahan dari Sheet' : 'Hasil dari Sheet',
+    body: warn.map((w) => '<div class="banner-warn gg-w"><span>' + esc(w) + '</span></div>').join('') + '<p class="note" style="margin-top:0">' + H.ada + ' siswa sudah cocok.' + (jml ? ' Hilangkan centang untuk yang tidak ingin diterapkan.' : H.ada ? ' Tidak ada perubahan.' : '') + '</p>' +
+      grup('baru', 'Siswa baru', H.baru, (o) => [o.r.nama, kel(o) + (o.r.nis ? ', NIS ' + o.r.nis : '')], ya) +
+      grup('pindah', 'Pindah kelas', H.pindah, (o) => [o.m.nama, o.dari.nama + ' ke ' + o.k.nama], ya, 'Riwayat di kelas lama tetap tersimpan.') +
+      grup('keluar', 'Tidak ada lagi di Sheet', H.keluar, (o) => [o.m.nama, kel(o) + ', akan dinonaktifkan'], (o) => ya(o) && !cg.has(o.k.nama), 'Hanya dinonaktifkan. Riwayat absen dan nilai tetap tersimpan.') +
+      grup('aktif', 'Aktif kembali', H.aktif, (o) => [o.m.nama, kel(o)], ya) +
+      grup('nama', 'Nama berbeda', H.nama, (o) => [o.b, 'Sekarang: ' + o.m.nama], () => false, 'NIS sama, ejaan berbeda. Centang bila ingin memakai ejaan dari Sheet.') +
+      (H.rinci.length ? '<section class="gg-g"><h3>Nomor, NIS, dan L/P<span>' + H.rinci.length + '</span></h3><label class="gg-r"><input type="checkbox" data-g="rinci" checked><span><b>Samakan dengan Sheet</b><small>Nomor urut, NIS, atau L/P ' + H.rinci.length + ' siswa</small></span></label></section>' : ''),
+    foot: jml ? '<button class="btn ghost" data-act="tutup">Batal</button><button class="btn primary" id="gg-t">Terapkan</button>' : '<button class="btn primary" data-act="tutup">Selesai</button>',
+    onMount: (s) => { const b = $('#gg-t', s); if (b) b.addEventListener('click', () => {
+      const p = { baru: [], pindah: [], keluar: [], aktif: [], nama: [], rinci: [] }; $$('input[data-g]:checked', s).forEach((c) => { if (c.dataset.g === 'rinci') p.rinci = H.rinci; else p[c.dataset.g].push(H[c.dataset.g][+c.dataset.i]); });
+      if (!Object.keys(p).some((q) => p[q].length)) { toast('Belum ada yang dicentang'); return; }
+      Cadang.simpan('Sebelum mengambil dari Google Sheet'); terapkanSiswa(p);
+      Sheet.close().then(() => { toast([[p.baru, 'baru'], [p.pindah, 'pindah'], [p.keluar, 'dinonaktifkan'], [p.aktif, 'aktif lagi']].filter((x) => x[0].length).map((x) => x[0].length + ' ' + x[1]).join(', ') || 'Data siswa diperbarui', 4000); refresh(); });
+    }); }
+  });
+}
+
+/* ---------- cadangan terkunci ke Drive ---------- */
+const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
+const ub64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const ULANG = 310000;
+async function kunciSandi(sandi, garam, ulang) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(sandi.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: garam, iterations: ulang || ULANG }, k, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function tutupSandi(teks) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), gz = !!window.CompressionStream; let d = new TextEncoder().encode(teks);
+  if (gz) d = new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  return JSON.stringify({ app: 'absen-siswa-kunci', v: 1, garam: b64(GG.garam), ulang: ULANG, iv: b64(iv), gz, isi: b64(new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, GG.sandi, d))) });
+}
+async function bukaSandi(o, sandi) {
+  const k = typeof sandi === 'string' ? await kunciSandi(sandi, ub64(o.garam), Math.min(+o.ulang || ULANG, 2000000)) : sandi;
+  let d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ub64(o.iv) }, k, ub64(o.isi));
+  if (o.gz) d = await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  return JSON.parse(new TextDecoder().decode(d));
+}
+const adaDataAsli = () => S.siswa.some((m) => !m.contoh) || S.kelas.some((k) => !k.contoh);
+let kirimJalan = false;
+async function kirimDrive(paksa) {
+  if (kirimJalan || !GG.sandi || !GG.url || !adaDataAsli()) return false;
+  const o = bahanCadangan(), dibuat = o.dibuat; delete o.dibuat; const teks = JSON.stringify(o), sidik = heksa(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(teks)));
+  if (!paksa && (sidik === GG.sidik || (GG.t && Date.now() - GG.t < 20 * 3600000))) return false;
+  kirimJalan = true;
+  try {
+    const d = new Date(), cap = Core.ymd(d) + ' ' + Core.pad(d.getHours()) + '.' + Core.pad(d.getMinutes());
+    await tanyaGoogle('simpan', { nama: 'Absen Siswa ' + cap + '.absen', isi: await tutupSandi(JSON.stringify(Object.assign({ dibuat }, o))) });
+    GG.t = Date.now(); GG.sidik = sidik; GG.galat = ''; simpanGG(); S.ui.lastBackup = new Date().toISOString(); saveUi(); return true;
+  } catch (e) { GG.galat = e.message; simpanGG(); throw e; } finally { kirimJalan = false; }
+}
+/* paling sering sekali sehari, hanya bila ada perubahan */
+const driveBerkala = () => { if (GG.sandi && navigator.onLine !== false && !terkunci()) kirimDrive().then((ok) => { if (ok && U.tab === 'home' && !Sheet.open) renderHome(); }).catch((e) => console.warn('cadangan Drive', e.message)); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(driveBerkala, 3000); });
+async function driveKirim() { toast('Mengirim cadangan…', 20000); try { const ok = await kirimDrive(true); toast(ok ? 'Cadangan terkunci sudah ada di Drive Anda' : 'Belum ada data untuk dicadangkan'); if (ok && Sheet.open) googleAtur(); } catch (e) { toast(e.message, 5000); } }
+function driveSandi() {
+  Sheet.show({
+    title: GG.sandi ? 'Ganti kata sandi' : 'Kata sandi cadangan', fokus: true,
+    body: '<p class="note" style="margin-top:0">Cadangan dikunci dengan kata sandi ini sebelum dikirim. <b>Kata sandi yang lupa tidak bisa dipulihkan oleh siapa pun</b>, jadi catat di tempat aman.' + (GG.sandi ? ' Cadangan lama tetap memakai kata sandi lama.' : '') + '</p><div class="field"><label for="gs-a">Kata sandi (minimal 8 huruf atau angka)</label><input id="gs-a" type="password" autocomplete="new-password" autocapitalize="off"></div><div class="field"><label for="gs-b">Ulangi kata sandi</label><input id="gs-b" type="password" autocomplete="new-password" autocapitalize="off"></div><label class="chk"><input type="checkbox" id="gs-l"><span>Tampilkan kata sandi</span></label>',
+    foot: '<button class="btn ghost" data-act="googleAtur">Batal</button><button class="btn primary" id="gs-ok">Aktifkan</button>',
+    onMount: (s) => {
+      $('#gs-l', s).addEventListener('change', (e) => ['gs-a', 'gs-b'].forEach((i) => { $('#' + i).type = e.target.checked ? 'text' : 'password'; }));
+      $('#gs-ok', s).addEventListener('click', async (e) => {
+        const a = $('#gs-a').value, b = $('#gs-b').value; if (a.length < 8) { toast('Kata sandi minimal 8 karakter'); return; } if (a !== b) { toast('Kedua kata sandi belum sama'); return; }
+        e.currentTarget.disabled = true; GG.garam = crypto.getRandomValues(new Uint8Array(16)); GG.sandi = await kunciSandi(a, GG.garam); GG.sidik = ''; simpanGG(); await driveKirim(); googleAtur();
+      });
+    }
+  });
+}
+async function driveDaftar() {
+  Sheet.show({ title: 'Cadangan di Drive', body: '<div class="gg-tg"><i></i><p>Membaca daftar cadangan.</p></div>' });
+  let l; try { l = (await tanyaGoogle('daftar')).berkas; } catch (e) { toast(e.message, 5000); googleAtur(); return; }
+  Sheet.show({ title: 'Cadangan di Drive', body: l.length ? '<p class="note" style="margin-top:0">Disimpan 14 yang terbaru, di folder "Cadangan Absen Siswa".</p>' + l.map((x) => '<div class="kal-r"><span><b>' + Core.fmtPanjang(Core.ymd(new Date(x.t))) + '</b><small>' + ggWaktu(x.t).split(' ').pop() + ', ' + Math.max(1, Math.round(x.besar / 1024)) + ' KB</small></span><button class="btn ghost sm" data-act="driveAmbil" data-id="' + esc(x.id) + '">Pulihkan</button></div>').join('') : '<p class="note">Belum ada cadangan di Drive.</p>', foot: '<button class="btn ghost" data-act="googleAtur">Kembali</button>' });
+}
+async function driveAmbil(id) { toast('Mengambil cadangan…', 20000); let o; try { o = JSON.parse((await tanyaGoogle('ambil', { id })).isi); } catch (e) { toast(e.message, 5000); return; } toast('Cadangan diambil', 800); pulihkanTerkunci(o); }
+async function pulihkanTerkunci(o) {
+  if (GG.sandi && GG.garam && b64(GG.garam) === o.garam) { try { pulihkanDari(await bukaSandi(o, GG.sandi)); return; } catch (e) { /* minta kata sandi */ } }
+  Sheet.show({
+    title: 'Masukkan kata sandi', fokus: true, body: '<p class="note" style="margin-top:0">Cadangan ini terkunci. Pakai kata sandi yang berlaku saat cadangan dibuat.</p><div class="field"><label for="gs-p">Kata sandi cadangan</label><input id="gs-p" type="password" autocomplete="off" autocapitalize="off"></div>',
+    foot: '<button class="btn ghost" data-act="tutup">Batal</button><button class="btn primary" id="gs-bk">Buka</button>',
+    onMount: (s) => $('#gs-bk', s).addEventListener('click', async (e) => { const b = e.currentTarget, p = $('#gs-p').value; b.disabled = true; let d; try { d = await bukaSandi(o, p); } catch (x) { b.disabled = false; toast('Kata sandi tidak cocok'); return; } if (!Core.validBackup(d)) { toast('Isi cadangan tidak dikenali'); return; } pulihkanDari(d); })
+  });
+}
+const AKSI_GOOGLE = { googleAtur, googlePutus, ambilSheet: (d) => ambilSheet(d.k), driveKirim, driveSandi, driveDaftar, driveAmbil: (d) => driveAmbil(d.id) };
+
+;
 /* Hudur · formulir, impor/ekspor, pengaturan, aksi, dan boot */
 'use strict';
 
@@ -3937,7 +4126,7 @@ function formImpor(kid) {
   Sheet.show({
     title: 'Impor siswa kelas ' + k.nama,
     body: '<p class="note" style="font-size:14px;color:var(--ink)">Tidak perlu format khusus. Aplikasi mengenali kolom <b>Nama</b> (wajib), serta <b>NIS</b> dan <b>L/P</b> (opsional), dengan atau tanpa baris judul. Siswa yang nama atau NIS-nya sudah ada akan dilewati.</p>' +
-      '<p class="note">Cara paling mudah: unduh templat, isi di Excel, simpan, lalu impor. Berkas .xlsx, .xls, dan .csv bisa dibaca. Kalau berkasnya punya beberapa sheet, sheet yang bernama sama dengan kelas ini dipakai lebih dulu.</p>',
+      '<p class="note">Cara paling mudah: unduh templat, isi di Excel, simpan, lalu impor. Berkas .xlsx, .xls, dan .csv bisa dibaca. Kalau berkasnya punya beberapa sheet, sheet yang bernama sama dengan kelas ini dipakai lebih dulu.</p>' + (k.contoh ? '' : '<button class="btn ghost block" style="margin-top:12px" data-act="ambilSheet" data-k="' + k.id + '">' + ico('link') + 'Ambil dari Google Sheet</button>'),
     foot: '<button class="btn ghost" data-act="templat">' + ico('down') + 'Unduh templat</button><button class="btn primary" data-act="imporPilih" data-k="' + k.id + '">' + ico('up') + 'Pilih berkas</button>'
   });
 }
@@ -4058,8 +4247,9 @@ function cadangkan() {
 }
 function hariCadangan() { const t = S.ui.lastBackup; return t ? Math.floor((Date.now() - new Date(t).getTime()) / 86400000) : 9999; }
 async function pulihkan() {
-  const f = await pilihBerkas('.json,application/json'); if (!f) return;
+  const f = await pilihBerkas('.json,.absen,application/json'); if (!f) return;
   let o; try { o = JSON.parse(await bacaTeks(f)); } catch (e) { toast('Berkas cadangan tidak valid'); return; }
+  if (o && o.app === 'absen-siswa-kunci') { pulihkanTerkunci(o); return; }
   if (!Core.validBackup(o)) { toast('Ini bukan berkas cadangan Absen Siswa'); return; }
   return pulihkanDari(o);
 }
@@ -4153,11 +4343,12 @@ function pengaturan() {
       (ada ? '<button class="btn ghost block" data-act="hapusContoh">Hapus data contoh</button>' : (S.kelas.length ? '' : '<button class="btn ghost block" data-act="muatContoh">Muat data contoh</button>')) + '</div>' +
       '<p class="note" style="margin-top:14px">Data tersimpan di perangkat ini saja. Cadangkan secara berkala, terutama sebelum mengganti ponsel atau membersihkan data peramban. Penyimpanan permanen: ' + (S.ui.permanen ? 'aktif' : 'belum diberikan peramban') + '.</p>' +
       '<label class="chk" style="margin-top:16px"><input type="checkbox" id="p-foot"' + (S.ui.pdfFoot === false ? '' : ' checked') + '><span>Cantumkan catatan kaki aplikasi di PDF rekap</span></label>') +
+      grupSet('ggl', 'Google Sheet dan Drive', esc(ggRingkas()), '<p class="note" style="margin-top:0">Ambil daftar siswa dari Google Sheet madrasah, dan simpan cadangan terkunci ke Google Drive Anda sendiri.</p><button class="btn ghost block" data-act="googleAtur">' + ico('link') + (GG.url ? 'Buka' : 'Sambungkan') + '</button>') +
       grupSet('ttg', 'Tentang aplikasi', 'Versi ' + APP.ver + ', oleh ' + APP.pembuat, '<div class="tentang"><div class="tt-h"><span class="ic" style="background:var(--blue);display:grid;place-items:center">' + LOGO.replace('LOGOCLS', 'tt-logo') + '</span><div><b>' + APP.nama + '</b><span>Versi ' + APP.ver + ' · dibuat oleh ' + APP.pembuat + '</span></div></div>' +
       '<a class="tt-link" href="https://www.instagram.com/' + APP.ig + '/" target="_blank" rel="noopener noreferrer">' + ico('ig') + 'Instagram<small>@' + APP.ig + '</small></a>' +
       '<a class="tt-link" href="https://www.tiktok.com/@' + APP.tt + '" target="_blank" rel="noopener noreferrer">' + ico('tt') + 'TikTok<small>@' + APP.tt + '</small></a>' +
       '<a class="tt-link" href="https://' + APP.web + '" target="_blank" rel="noopener noreferrer">' + ico('link') + 'Web<small>' + APP.web + '</small></a>' +
-      '<p class="note" style="margin:4px 0 0">Data siswa disimpan di ponsel Anda dan tidak dikirim ke server mana pun.</p></div><button class="btn ghost block" style="margin-top:12px" data-act="cekKembali">Cek tombol kembali</button>'),
+      '<p class="note" style="margin:4px 0 0">Data siswa disimpan di ponsel Anda. Tidak ada yang dikirim keluar, kecuali cadangan terkunci ke Google Drive Anda sendiri bila Anda mengaktifkannya.</p></div><button class="btn ghost block" style="margin-top:12px" data-act="cekKembali">Cek tombol kembali</button>'),
     foot: '<button class="btn primary" data-act="simpanSet">Simpan</button>',
     onMount: (s) => { $$('.gs', s).forEach((d) => d.addEventListener('toggle', () => { if (!d.open) return; $$('.gs', s).forEach((x) => { if (x !== d) x.open = false; }); d.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }); })); s.addEventListener('click', (e) => { const b = e.target.closest('[data-sem]'); if (b) toggleOne(b); const tm = e.target.closest('.pick[data-tema]'); if (tm) { toggleOne(tm); S.ui.tema = tm.dataset.tema; saveUi(); terapTema(); } const l = e.target.closest('[data-lead]'); if (l) { $$('#p-lead .pick', s).forEach((x) => x.classList.toggle('on', x === l)); alarmSet({ lead: +l.dataset.lead }); } }); }
   });
@@ -4324,7 +4515,7 @@ const AKSI = {
   },
   wl: (d) => mulaiWl(d.m)
 };
-Object.assign(AKSI, AKSI_WALI, AKSI_TAMBAHAN);
+Object.assign(AKSI, AKSI_WALI, AKSI_TAMBAHAN, AKSI_GOOGLE);
 
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-act],[data-tab]'); if (!t) return;
@@ -4361,7 +4552,7 @@ async function boot() {
   await DB.buka();
   const [kl, sw, ss, rk, mt] = await Promise.all(['kelas', 'siswa', 'sesi', 'rekam', 'meta'].map((s) => DB.semua(s)));
   S.kelas = kl; S.siswa = sw; S.sesi = ss; S.rekam = rk;
-  mt.forEach((m) => { Object.keys(WP).forEach((j) => { if (String(m.k).indexOf(WP[j]) === 0) S.wali[j][m.k.slice(3)] = m.v; }); if (String(m.k).indexOf('nilai:') === 0) S.nilai[m.k.slice(6)] = m.v || {}; if (String(m.k).indexOf('nk:') === 0) S.nilaiKol[m.k.slice(3)] = m.v || []; if (m.k === 'foto') S.foto = Object.assign({ avatar: '', hero: '' }, m.v || {}); if (m.k === 'settings') S.set = Object.assign({}, Core.DEFAULTS, m.v); if (m.k === 'ui') S.ui = m.v || {}; });
+  mt.forEach((m) => { Object.keys(WP).forEach((j) => { if (String(m.k).indexOf(WP[j]) === 0) S.wali[j][m.k.slice(3)] = m.v; }); if (String(m.k).indexOf('nilai:') === 0) S.nilai[m.k.slice(6)] = m.v || {}; if (String(m.k).indexOf('nk:') === 0) S.nilaiKol[m.k.slice(3)] = m.v || []; if (m.k === 'foto') S.foto = Object.assign({ avatar: '', hero: '' }, m.v || {}); if (m.k === 'settings') S.set = Object.assign({}, Core.DEFAULTS, m.v); if (m.k === 'ui') S.ui = m.v || {}; if (m.k === 'google') GG = m.v || {}; });
   reindex(); migrasiNilai();
   $('#tab-ind').style.transform = 'translateX(0)';
   terapTema();
@@ -4372,7 +4563,7 @@ async function boot() {
   pasangKembali();
   alarmMulaiLoop();
   setTimeout(() => { muatXlsx().catch(() => {}); pasangSW(); }, 1600);
-  setTimeout(() => { Cadang.berkala(); }, 5000);
+  setTimeout(() => { Cadang.berkala(); driveBerkala(); }, 5000);
   window.__hudurSiap = true;
 }
 ready(boot);
