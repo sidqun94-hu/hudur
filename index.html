@@ -1069,6 +1069,14 @@ h1 small, h2 small { word-spacing: 0; }
 .gg-r { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--line); } .gg-r input { flex: none; width: 21px; height: 21px; accent-color: var(--blue); } .gg-r b { display: block; font: 600 14.5px/1.3 var(--ui); } .gg-r small { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 1px; }
 .gg-tg { display: grid; justify-items: center; gap: 14px; padding: 26px 0 30px; text-align: center; color: var(--ink-2); } .gg-tg i { width: 38px; height: 38px; border-radius: 50%; border: 3.5px solid var(--line-2); border-top-color: var(--blue); animation: ggPutar .8s linear infinite; } @keyframes ggPutar { to { transform: rotate(1turn); } }
 a.btn { text-decoration: none; }
+
+/* perbandingan urutan aplikasi dan Sheet */
+.ub-k { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px 12px; padding: 4px 20px; scrollbar-width: none; } .ub-k::-webkit-scrollbar { display: none; } .ub-k .pick { flex: none; display: inline-flex; align-items: center; gap: 6px; } .ub-k em { font: 700 11.5px/20px var(--ui); min-width: 20px; padding: 0 5px; border-radius: 10px; background: var(--i-bg); color: var(--i-fg); text-align: center; }
+.ub-r { margin: 0 0 8px; font-size: 14px; line-height: 1.45; }
+.ub { width: 100%; border-collapse: collapse; font-size: 14.5px; } .ub thead th { position: sticky; top: 0; z-index: 1; padding: 9px 6px; background: var(--tint); color: var(--blue-d); font: 700 12.5px var(--ui); text-align: center; } .ub thead th:last-child, .ub tbody th { text-align: left; padding-left: 12px; }
+.ub td { width: 62px; padding: 9px 6px; text-align: center; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); } .ub tbody th { padding: 9px 6px 9px 12px; font: 600 14.5px/1.3 var(--ui); border-bottom: 1px solid var(--line); } .ub small { display: block; margin-top: 1px; font: 500 12px var(--ui); }
+.ub .u-beda td, .ub .u-beda th { background: var(--i-bg); color: var(--i-fg); } .ub .u-beda td { font-weight: 700; } .ub .u-app td, .ub .u-app th { background: var(--a-bg); color: var(--a-fg); } .ub .u-sheet td, .ub .u-sheet th { background: var(--h-bg); color: var(--h-fg); }
+.ub { margin-bottom: 14px; }
 </style></head><body><div id="app">
   <section class="screen on" id="s-home" aria-label="Beranda"><div class="scroll" id="home-scroll"></div></section>
   <section class="screen" id="s-jadwal" aria-label="Jadwal"><div class="scroll" id="jadwal-scroll"></div></section>
@@ -1626,7 +1634,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '13.2', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '13.3', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -3816,7 +3824,7 @@ function googleAtur() {
   const on = !!GG.url;
   Sheet.show({
     title: 'Google Sheet dan Drive',
-    body: (on ? '<div class="gg-st"><b>' + ico('check') + 'Tersambung</b><span>' + (GG.sandi ? (GG.t ? 'Cadangan terakhir ke Drive: ' + ggWaktu(GG.t) + '.' : 'Cadangan pertama belum dikirim.') : 'Cadangan ke Drive belum aktif.') + (GG.galat ? ' ' + esc(GG.galat) : '') + '</span></div><div style="display:grid;gap:10px;margin-bottom:16px"><button class="btn primary block" data-act="ambilSheet">' + ico('down') + 'Ambil siswa dari Google Sheet</button>' +
+    body: (on ? '<div class="gg-st"><b>' + ico('check') + 'Tersambung</b><span>' + (GG.sandi ? (GG.t ? 'Cadangan terakhir ke Drive: ' + ggWaktu(GG.t) + '.' : 'Cadangan pertama belum dikirim.') : 'Cadangan ke Drive belum aktif.') + (GG.galat ? ' ' + esc(GG.galat) : '') + '</span></div><div style="display:grid;gap:10px;margin-bottom:16px"><button class="btn primary block" data-act="ambilSheet">' + ico('down') + 'Ambil siswa dari Google Sheet</button><button class="btn ghost block" data-act="urutanSheet">' + ico('users') + 'Bandingkan urutan siswa</button>' +
         (GG.sandi ? '<button class="btn ghost block" data-act="driveKirim">' + ico('up') + 'Cadangkan ke Drive sekarang</button>' : '<button class="btn ghost block" data-act="driveSandi">' + ico('lock') + 'Aktifkan cadangan ke Drive</button>') + '<button class="btn ghost block" data-act="driveDaftar">' + ico('clock') + 'Pulihkan dari Drive</button>' + (GG.sandi ? '<button class="btn ghost block" data-act="driveSandi">' + ico('lock') + 'Ganti kata sandi cadangan</button>' : '') + '</div>'
       : '<p class="note" style="margin-top:0">Aplikasi membaca daftar siswa lewat skrip kecil di akun Google Anda sendiri. Yang diambil hanya nomor, NIS, nama, L/P, dan kelas. Cara memasangnya tertulis di bagian atas skrip.</p><a class="btn ghost block" style="margin-bottom:16px" href="skrip-google.txt" target="_blank" rel="noopener">' + ico('link') + 'Buka skrip dan panduannya</a>') +
       '<details class="gg-d"' + (on ? '' : ' open') + '><summary>' + (on ? 'Ubah sambungan' : 'Sambungkan') + '</summary><div class="field"><label for="gg-u">Alamat skrip (berakhiran /exec)</label><input id="gg-u" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(GG.url || '') + '"></div>' +
@@ -3836,17 +3844,22 @@ const ggUrlBenar = (u) => /^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|m
 async function googlePutus() { if (!(await tanya({ title: 'Putuskan sambungan?', text: 'Alamat, kode, dan kunci sandi dihapus dari HP ini. Berkas di Drive dan data siswa di aplikasi tidak terhapus.', ya: 'Putuskan', bahaya: true }))) return; GG = {}; persistDel('meta', ['google']); toast('Sambungan Google diputus'); googleAtur(); }
 
 /* ---------- siswa dari Sheet ---------- */
+const kn = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), kni = (t) => String(t || '').replace(/^0+/, '').trim();
+/* pasangkan baris Sheet dengan siswa di aplikasi: Map(indeks baris -> siswa) */
+function pasangSiswa(app, src) {
+  const pakai = new Set(), pas = new Map(), satu = (l, n) => l.filter((x) => kn(x.nama) === n).length === 1;
+  const cari = (f) => src.forEach((r, i) => { if (pas.has(i)) return; const m = app.find((x) => !pakai.has(x.id) && f(r, x)); if (m) { pas.set(i, m); pakai.add(m.id); } });
+  cari((r, x) => kni(r.nis) && kni(r.nis) === kni(x.nis)); cari((r, x) => kn(r.nama) === kn(x.nama) && x.aktif !== false && !(kni(r.nis) && kni(x.nis))); cari((r, x) => kn(r.nama) === kn(x.nama) && !(kni(r.nis) && kni(x.nis)));
+  /* nama sama persis dan hanya satu di kedua daftar: siswa yang sama walau NIS-nya beda (mis. NISN tertulis di kolom NIS) */
+  cari((r, x) => kn(r.nama) === kn(x.nama) && satu(src, kn(r.nama)) && satu(app, kn(r.nama)));
+  return { pas, pakai };
+}
 /* bandingkan daftar aplikasi dengan Sheet; tidak mengubah apa pun */
 function bandingSiswa(kelas, sheet) {
-  const kn = (t) => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), kni = (t) => String(t || '').replace(/^0+/, '').trim();
   const H = { baru: [], pindah: [], keluar: [], aktif: [], nama: [], rinci: [], ada: 0, takAda: [], curiga: [] };
   kelas.forEach((k) => {
     const src = sheet[k.nama]; if (!src || !src.length) { H.takAda.push(k.nama); return; }
-    const app = siswaKelas(k.id, false).filter((m) => !m.contoh), pakai = new Set(), pas = new Map();
-    const cari = (f) => src.forEach((r, i) => { if (pas.has(i)) return; const m = app.find((x) => !pakai.has(x.id) && f(r, x)); if (m) { pas.set(i, m); pakai.add(m.id); } });
-    cari((r, x) => kni(r.nis) && kni(r.nis) === kni(x.nis)); cari((r, x) => kn(r.nama) === kn(x.nama) && x.aktif !== false && !(kni(r.nis) && kni(x.nis))); cari((r, x) => kn(r.nama) === kn(x.nama) && !(kni(r.nis) && kni(x.nis)));
-    /* nama sama persis dan hanya satu di kedua daftar: siswa yang sama walau NIS-nya beda (mis. NISN tertulis di kolom NIS) */
-    const satu = (l, n) => l.filter((x) => kn(x.nama) === n).length === 1; cari((r, x) => kn(r.nama) === kn(x.nama) && satu(src, kn(r.nama)) && satu(app, kn(r.nama)));
+    const app = siswaKelas(k.id, false).filter((m) => !m.contoh), { pas, pakai } = pasangSiswa(app, src);
     src.forEach((r, i) => {
       const m = pas.get(i), nama = Core.rapiNama(r.nama);
       if (!m) { H.baru.push({ k, r: Object.assign({}, r, { nama }) }); return; }
@@ -3869,9 +3882,36 @@ function terapkanSiswa(p) {
   p.nama.forEach((o) => { o.m.nama = o.b; sen(o.m); }); p.rinci.forEach((o) => { Object.assign(o.m, o.u); sen(o.m); });
   persist('siswa', Array.from(ub.values())); return ub.size;
 }
+const kelasSheet = (kid) => { const lihat = new Set(); return (kid ? [kelasById(rid(kid))] : kelasUrut().map((k) => kelasById(rid(k.id)))).filter((k) => k && !k.contoh && !lihat.has(k.id) && lihat.add(k.id)); };
+/* daftar urut berdampingan: hanya untuk dilihat */
+let UB = null;
+async function urutanSheet() {
+  if (!GG.url) { googleAtur(); return; }
+  const ks = kelasSheet(); if (!ks.length) { toast('Belum ada kelas untuk dibandingkan'); return; }
+  Sheet.show({ title: 'Bandingkan urutan', body: '<div class="gg-tg"><i></i><p>Membaca ' + ks.length + ' kelas dari Google Sheet.</p></div>' });
+  try { const r = await tanyaGoogle('siswa', { kelas: ks.map((k) => k.nama) }); UB = { t: Date.now(), kid: '', d: ks.map((k) => urutanKelas(k, r.kelas[k.nama] || [])) }; } catch (e) { toast(e.message, 5000); googleAtur(); return; }
+  UB.kid = (UB.d.find((x) => x.beda || x.app || x.sheet) || UB.d[0]).k.id; lihatUrutan();
+}
+function urutanKelas(k, src) {
+  const app = siswaKelas(k.id, true).filter((m) => !m.contoh), balik = new Map(); pasangSiswa(app, src).pas.forEach((m, i) => balik.set(m.id, src[i]));
+  const l = app.map((m, i) => { const r = balik.get(m.id); return { a: m.no || i + 1, s: r ? r.no : null, nama: m.nama, j: !r ? 'app' : r.no === (m.no || i + 1) ? 'sama' : 'beda' }; }), dipakai = new Set(balik.values());
+  src.forEach((r) => { if (!dipakai.has(r)) l.push({ a: null, s: r.no, nama: Core.rapiNama(r.nama), j: 'sheet' }); });
+  const n = (j) => l.filter((x) => x.j === j).length; return { k, l, ada: src.length > 0, sama: n('sama'), beda: n('beda'), app: n('app'), sheet: n('sheet') };
+}
+function lihatUrutan(kid) {
+  if (!UB) { urutanSheet(); return; } if (kid) UB.kid = kid;
+  const o = UB.d.find((x) => x.k.id === UB.kid), jmlBeda = (x) => x.beda + x.app + x.sheet, KET = { beda: 'Nomor berbeda', app: 'Tidak ada di Sheet', sheet: 'Belum ada atau nonaktif di aplikasi' };
+  Sheet.show({
+    title: 'Bandingkan urutan',
+    body: '<div class="ub-k">' + UB.d.map((x) => '<button class="pick' + (x === o ? ' on' : '') + '" data-act="lihatUrutan" data-k="' + x.k.id + '">' + esc(x.k.nama) + (x.ada && jmlBeda(x) ? '<em>' + jmlBeda(x) + '</em>' : '') + '</button>').join('') + '</div>' +
+      (!o.ada ? '<p class="note">Kelas ' + esc(o.k.nama) + ' tidak ditemukan di Sheet.</p>' : '<p class="ub-r">' + (jmlBeda(o) ? [[o.sama, 'sama'], [o.beda, 'nomor berbeda'], [o.app, 'tidak ada di Sheet'], [o.sheet, 'belum ada di aplikasi']].filter((x) => x[0]).map((x) => '<b>' + x[0] + '</b> ' + x[1]).join(', ') : 'Semua ' + o.sama + ' siswa urutannya sama') + '.</p>' +
+        '<table class="ub"><thead><tr><th scope="col">Aplikasi</th><th scope="col">Sheet</th><th scope="col">Nama siswa</th></tr></thead><tbody>' + o.l.map((x) => '<tr class="u-' + x.j + '"><td>' + (x.a == null ? '–' : x.a) + '</td><td>' + (x.s == null ? '–' : x.s) + '</td><th scope="row">' + esc(x.nama) + (KET[x.j] ? '<small>' + KET[x.j] + '</small>' : '') + '</th></tr>').join('') + '</tbody></table>') + '<p class="note">Halaman ini hanya untuk melihat, tidak ada yang diubah.</p>',
+    foot: '<button class="btn ghost" data-act="googleAtur">Kembali</button><button class="btn primary" data-act="ambilSheet">Lihat perubahan</button>'
+  });
+}
 async function ambilSheet(kid) {
   if (!GG.url) { googleAtur(); return; }
-  const lihat = new Set(), ks = (kid ? [kelasById(rid(kid))] : kelasUrut().map((k) => kelasById(rid(k.id)))).filter((k) => k && !k.contoh && !lihat.has(k.id) && lihat.add(k.id));
+  const ks = kelasSheet(kid);
   if (!ks.length) { toast('Tambahkan dulu kelas yang Anda ajar. Kelas contoh tidak ikut diambil.', 4000); return; }
   Sheet.show({ title: 'Mengambil dari Google Sheet', body: '<div class="gg-tg"><i></i><p>Membaca ' + ks.length + ' kelas. Biasanya beberapa detik.</p></div>' });
   let r; try { r = await tanyaGoogle('siswa', { kelas: ks.map((k) => k.nama) }); } catch (e) { Sheet.show({ title: 'Belum berhasil', body: '<p style="font-size:15px;line-height:1.5">' + esc(e.message) + '</p><p class="note">Daftar siswa di aplikasi tidak berubah dan absen tetap bisa dipakai.</p>', foot: '<button class="btn ghost" data-act="tutup">Tutup</button><button class="btn primary" data-act="ambilSheet"' + (kid ? ' data-k="' + kid + '"' : '') + '>Coba lagi</button>' }); return; }
@@ -3968,7 +4008,7 @@ async function pulihkanTerkunci(o) {
     onMount: (s) => $('#gs-bk', s).addEventListener('click', async (e) => { const b = e.currentTarget, p = $('#gs-p').value; b.disabled = true; let d; try { d = await bukaSandi(o, p); } catch (x) { b.disabled = false; toast('Kata sandi tidak cocok'); return; } if (!Core.validBackup(d)) { toast('Isi cadangan tidak dikenali'); return; } pulihkanDari(d); })
   });
 }
-const AKSI_GOOGLE = { googleAtur, googlePutus, ambilSheet: (d) => ambilSheet(d.k), driveKirim, driveSandi, driveDaftar, driveAmbil: (d) => driveAmbil(d.id) };
+const AKSI_GOOGLE = { urutanSheet, lihatUrutan: (d) => lihatUrutan(d.k), googleAtur, googlePutus, ambilSheet: (d) => ambilSheet(d.k), driveKirim, driveSandi, driveDaftar, driveAmbil: (d) => driveAmbil(d.id) };
 
 ;
 /* Hudur · formulir, impor/ekspor, pengaturan, aksi, dan boot */
