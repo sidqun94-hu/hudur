@@ -1634,7 +1634,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '13.3', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '13.4', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -3852,34 +3852,51 @@ function pasangSiswa(app, src) {
   cari((r, x) => kni(r.nis) && kni(r.nis) === kni(x.nis)); cari((r, x) => kn(r.nama) === kn(x.nama) && x.aktif !== false && !(kni(r.nis) && kni(x.nis))); cari((r, x) => kn(r.nama) === kn(x.nama) && !(kni(r.nis) && kni(x.nis)));
   /* nama sama persis dan hanya satu di kedua daftar: siswa yang sama walau NIS-nya beda (mis. NISN tertulis di kolom NIS) */
   cari((r, x) => kn(r.nama) === kn(x.nama) && satu(src, kn(r.nama)) && satu(app, kn(r.nama)));
-  return { pas, pakai };
+  /* ejaan sangat mirip (mis. 'M. Fauzi' dan 'Muhammad Fauzi'), hanya bila pasangannya tunggal dan NIS tidak bertentangan */
+  const mirip = new Set(), sisa = app.filter((x) => !pakai.has(x.id) && x.aktif !== false), cocok = (r, x) => !(kni(r.nis) && kni(x.nis)) && namaMirip(r.nama, x.nama);
+  src.forEach((r, i) => { if (pas.has(i)) return; const a = sisa.filter((x) => !pakai.has(x.id) && cocok(r, x)); if (a.length !== 1 || src.filter((q, j) => !pas.has(j) && cocok(q, a[0])).length !== 1) return; pas.set(i, a[0]); pakai.add(a[0].id); mirip.add(a[0].id); });
+  return { pas, pakai, mirip };
+}
+function namaMirip(a, b) {
+  const f = (t) => kn(String(t || '').toLowerCase().replace(/\b(m|mu?h|mo?h|muh?a?mm?ad|moh?a?mm?ad|mocha?mm?ad)\b\.?/g, 'muhammad')), x = f(a), y = f(b);
+  if (!x || !y) return false; if (x === y) return true; const n = Math.max(x.length, y.length); if (Math.abs(x.length - y.length) > 2 || n < 8) return false;
+  let p = Array.from({ length: y.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= x.length; i++) { const c = [i]; for (let j = 1; j <= y.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); p = c; }
+  return p[y.length] <= 2 && p[y.length] / n <= 0.15;
 }
 /* bandingkan daftar aplikasi dengan Sheet; tidak mengubah apa pun */
 function bandingSiswa(kelas, sheet) {
-  const H = { baru: [], pindah: [], keluar: [], aktif: [], nama: [], rinci: [], ada: 0, takAda: [], curiga: [] };
+  const H = { baru: [], pindah: [], keluar: [], aktif: [], nama: [], rinci: [], urut: [], ada: 0, takAda: [], curiga: [] };
   kelas.forEach((k) => {
     const src = sheet[k.nama]; if (!src || !src.length) { H.takAda.push(k.nama); return; }
-    const app = siswaKelas(k.id, false).filter((m) => !m.contoh), { pas, pakai } = pasangSiswa(app, src);
+    const app = siswaKelas(k.id, false).filter((m) => !m.contoh), { pas, pakai, mirip } = pasangSiswa(app, src); H.urut.push({ k, src, pas });
     src.forEach((r, i) => {
       const m = pas.get(i), nama = Core.rapiNama(r.nama);
-      if (!m) { H.baru.push({ k, r: Object.assign({}, r, { nama }) }); return; }
+      if (!m) { H.baru.push({ k, asal: r, r: Object.assign({}, r, { nama }) }); return; }
       H.ada++; if (m.aktif === false) H.aktif.push({ k, m, r });
       if (kn(m.nama) !== kn(nama)) H.nama.push({ k, m, b: nama });
-      const u = {}; /* nomor urut di aplikasi menjadi acuan, tidak disamakan dengan Sheet */ if (r.nis && r.nis !== m.nis) u.nis = r.nis; if (r.jk && r.jk !== m.jk) u.jk = r.jk; if (Object.keys(u).length) H.rinci.push({ k, m, u });
+      const u = {}; /* nomor urut di aplikasi menjadi acuan, tidak disamakan dengan Sheet */ if (r.nis && r.nis !== m.nis && !mirip.has(m.id)) u.nis = r.nis; if (r.jk && r.jk !== m.jk) u.jk = r.jk; if (Object.keys(u).length) H.rinci.push({ k, m, u });
     });
     const hl = app.filter((m) => m.aktif !== false && !pakai.has(m.id)), n = app.filter((m) => m.aktif !== false).length;
     hl.forEach((m) => H.keluar.push({ k, m })); if (hl.length > 3 && hl.length > n * 0.3) H.curiga.push(k.nama);
   });
   /* hilang di satu kelas dan muncul di kelas lain = pindah */
-  H.keluar = H.keluar.filter((o) => { const i = H.baru.findIndex((b) => b.k !== o.k && (kni(b.r.nis) && kni(o.m.nis) ? kni(b.r.nis) === kni(o.m.nis) : kn(b.r.nama) === kn(o.m.nama))); if (i < 0) return true; const b = H.baru.splice(i, 1)[0]; H.pindah.push({ m: o.m, dari: o.k, k: b.k, r: b.r }); return false; });
+  H.keluar = H.keluar.filter((o) => { const i = H.baru.findIndex((b) => b.k !== o.k && (kni(b.r.nis) && kni(o.m.nis) ? kni(b.r.nis) === kni(o.m.nis) : kn(b.r.nama) === kn(o.m.nama))); if (i < 0) return true; const b = H.baru.splice(i, 1)[0]; H.pindah.push({ m: o.m, dari: o.k, k: b.k, r: b.r, asal: b.asal }); return false; });
   return H;
 }
-function terapkanSiswa(p) {
+/* nomor tujuan bila mengikuti sumber: nomor dari sumber bila lengkap dan tidak ganda, selain itu urutan barisnya */
+const nomorSumber = (src) => { const a = src.map((r) => r.no), rapi = a.every((n) => n > 0) && new Set(a).size === a.length; return src.map((r, i) => (rapi ? r.no : i + 1)); };
+function terapkanSiswa(p, urut) {
   /* kelas yang masih kosong memakai nomor dari Sheet; kelas yang sudah berisi: siswa baru ditaruh di urutan paling akhir */
   const kosong = new Set(p.baru.concat(p.pindah).filter((o) => !siswaKelas(o.k.id, false).length).map((o) => o.k.id)), akhir = (kid) => siswaKelas(kid, true).reduce((a, m) => Math.max(a, m.no || 0), 0) + 1;
-  const ub = new Map(), sen = (m) => ub.set(m.id, m), buat = (k, r, dari) => { const m = { id: 's' + Core.uid(), kelasId: k.id, no: kosong.has(k.id) && r.no ? r.no : akhir(k.id), nis: r.nis || '', nama: r.nama, jk: r.jk || '', aktif: true, contoh: false }; if (dari) ['hp', 'ortu', 'catatan'].forEach((q) => { if (dari[q]) m[q] = dari[q]; }); S.siswa.push(m); sen(m); };
-  p.pindah.concat(p.keluar).forEach((o) => { o.m.aktif = false; sen(o.m); }); p.aktif.forEach((o) => { o.m.aktif = true; sen(o.m); }); p.pindah.forEach((o) => buat(o.k, o.r, o.m)); p.baru.forEach((o) => buat(o.k, o.r));
+  const ub = new Map(), jadi = new Map(), sen = (m) => ub.set(m.id, m), buat = (k, r, dari, asal) => { const m = { id: 's' + Core.uid(), kelasId: k.id, no: kosong.has(k.id) && r.no ? r.no : akhir(k.id), nis: r.nis || '', nama: r.nama, jk: r.jk || '', aktif: true, contoh: false }; if (dari) ['hp', 'ortu', 'catatan'].forEach((q) => { if (dari[q]) m[q] = dari[q]; }); S.siswa.push(m); sen(m); if (asal) jadi.set(asal, m); };
+  p.pindah.concat(p.keluar).forEach((o) => { o.m.aktif = false; sen(o.m); }); p.aktif.forEach((o) => { o.m.aktif = true; sen(o.m); }); p.pindah.forEach((o) => buat(o.k, o.r, o.m, o.asal)); p.baru.forEach((o) => buat(o.k, o.r, null, o.asal));
   p.nama.forEach((o) => { o.m.nama = o.b; sen(o.m); }); p.rinci.forEach((o) => { Object.assign(o.m, o.u); sen(o.m); });
+  (urut || []).forEach((u) => {
+    const no = nomorSumber(u.src), kena = new Set(); let akh = 0;
+    u.src.forEach((r, i) => { const m = u.pas.get(i) || jadi.get(r); if (!m || m.aktif === false) return; kena.add(m.id); akh = Math.max(akh, no[i]); if (m.no !== no[i]) { m.no = no[i]; sen(m); } });
+    siswaKelas(u.k.id, true).filter((m) => !kena.has(m.id)).forEach((m) => { m.no = ++akh; sen(m); });
+  });
   persist('siswa', Array.from(ub.values())); return ub.size;
 }
 const kelasSheet = (kid) => { const lihat = new Set(); return (kid ? [kelasById(rid(kid))] : kelasUrut().map((k) => kelasById(rid(k.id)))).filter((k) => k && !k.contoh && !lihat.has(k.id) && lihat.add(k.id)); };
@@ -3917,29 +3934,35 @@ async function ambilSheet(kid) {
   let r; try { r = await tanyaGoogle('siswa', { kelas: ks.map((k) => k.nama) }); } catch (e) { Sheet.show({ title: 'Belum berhasil', body: '<p style="font-size:15px;line-height:1.5">' + esc(e.message) + '</p><p class="note">Daftar siswa di aplikasi tidak berubah dan absen tetap bisa dipakai.</p>', foot: '<button class="btn ghost" data-act="tutup">Tutup</button><button class="btn primary" data-act="ambilSheet"' + (kid ? ' data-k="' + kid + '"' : '') + '>Coba lagi</button>' }); return; }
   pratinjauSheet(bandingSiswa(ks, r.kelas || {}), r);
 }
-function pratinjauSheet(H, r) {
+function pratinjauSheet(H, r, op) {
+  const sb = (op && op.sumber) || 'Sheet', kb = (op && op.kelasBaru) || [];
   const teb = r.tebakan || [], cg = new Set(H.curiga);
   const hitung = () => H.baru.length + H.pindah.length + H.keluar.length + H.aktif.length + H.nama.length + H.rinci.length;
   const grup = (id, judul, l, f, on, ket) => (l.length ? '<section class="gg-g"><h3>' + judul + '<span>' + l.length + '</span></h3>' + (ket ? '<p class="note">' + ket + '</p>' : '') + l.map((o, i) => { const t = f(o); return '<label class="gg-r"><input type="checkbox" data-g="' + id + '" data-i="' + i + '"' + (on(o) ? ' checked' : '') + '><span><b>' + esc(t[0]) + '</b><small>' + esc(t[1]) + '</small></span></label>'; }).join('') + '</section>' : '');
-  const ragu = (o) => teb.indexOf(o.k.nama) >= 0 || cg.has(o.k.nama); H.rinci = H.rinci.filter((o) => !ragu(o));
+  const ragu = (o) => teb.indexOf(o.k.nama) >= 0 || cg.has(o.k.nama); H.rinci = H.rinci.filter((o) => !ragu(o)); H.urut = H.urut.filter((o) => !ragu(o));
+  const geser = H.urut.reduce((a, u) => { const no = nomorSumber(u.src); return a + u.src.filter((q, i) => u.pas.get(i) && u.pas.get(i).no !== no[i]).length; }, 0);
   const jml = hitung();
   const ya = (o) => teb.indexOf(o.k.nama) < 0, kel = (o) => 'Kelas ' + o.k.nama;
-  const warn = [].concat(teb.length ? ['Kelas ' + teb.join(', ') + ' tidak punya penanda di Sheet, jadi ditebak dari urutan. Cocokkan namanya dulu, lalu centang sendiri.'] : [], H.curiga.length ? ['Banyak siswa kelas ' + H.curiga.join(', ') + ' tidak ada di Sheet. Mungkin susunan Sheet berubah, jadi tidak dicentang otomatis.'] : [], H.takAda.length ? ['Kelas ' + H.takAda.join(', ') + ' tidak ditemukan di Sheet dan dibiarkan.'] : [], r.masalah || []);
+  const warn = [].concat(teb.length ? ['Kelas ' + teb.join(', ') + ' tidak punya penanda di ' + sb + ', jadi ditebak dari urutan. Cocokkan namanya dulu, lalu centang sendiri.'] : [], H.curiga.length ? ['Banyak siswa kelas ' + H.curiga.join(', ') + ' tidak ada di ' + sb + '. ' + (sb === 'Excel' ? 'Biarkan tanpa centang bila berkas ini hanya berisi sebagian siswa.' : 'Mungkin susunan Sheet berubah, jadi tidak dicentang otomatis.')] : [], H.takAda.length ? ['Kelas ' + H.takAda.join(', ') + ' tidak ditemukan di ' + sb + ' dan dibiarkan.'] : [], r.masalah || []);
   Sheet.show({
-    title: jml ? 'Perubahan dari Sheet' : 'Hasil dari Sheet',
-    body: warn.map((w) => '<div class="banner-warn gg-w"><span>' + esc(w) + '</span></div>').join('') + '<p class="note" style="margin-top:0">' + H.ada + ' siswa sudah cocok.' + (jml ? ' Hilangkan centang untuk yang tidak ingin diterapkan. Urutan siswa di aplikasi tidak berubah, siswa baru ditambahkan di akhir.' : H.ada ? ' Tidak ada perubahan.' : '') + '</p>' +
+    title: jml || kb.length || geser ? 'Perubahan dari ' + sb : 'Hasil dari ' + sb,
+    body: warn.map((w) => '<div class="banner-warn gg-w"><span>' + esc(w) + '</span></div>').join('') + '<p class="note" style="margin-top:0">' + H.ada + ' siswa sudah cocok.' + (jml ? ' Hilangkan centang untuk yang tidak ingin diterapkan.' : H.ada && !geser && !kb.length ? ' Tidak ada perubahan.' : '') + '</p>' +
+      (geser ? '<section class="gg-g"><h3>Urutan siswa<span>' + geser + '</span></h3><p class="note" style="margin-bottom:8px">Nomor urut ' + geser + ' siswa di ' + sb + ' berbeda dengan di aplikasi.</p><div id="gg-u2">' + picks([['tetap', 'Pertahankan sekarang'], ['ikut', 'Ikuti ' + sb]], (v) => v === 'tetap', 'data-ur') + '</div></section>' : '') +
+      (kb.length ? '<section class="gg-g"><h3>Kelas yang belum ada di aplikasi<span>' + kb.length + '</span></h3><p class="note">Centang hanya kelas yang Anda ajar.</p>' + kb.map((x, i) => '<label class="gg-r"><input type="checkbox" data-g="kelas" data-i="' + i + '"><span><b>Kelas ' + esc(x.nama) + '</b><small>' + x.siswa.length + ' siswa</small></span></label>').join('') + '<div class="field" style="margin-top:12px"><span class="lbl">Mata pelajaran kelas baru</span>' + picks(mapelList().map((m) => [m, m]), (m) => m === mapelList()[0], 'data-mp') + '</div></section>' : '') +
       grup('baru', 'Siswa baru', H.baru, (o) => [o.r.nama, kel(o) + (o.r.nis ? ', NIS ' + o.r.nis : '')], ya) +
       grup('pindah', 'Pindah kelas', H.pindah, (o) => [o.m.nama, o.dari.nama + ' ke ' + o.k.nama], ya, 'Riwayat di kelas lama tetap tersimpan.') +
-      grup('keluar', 'Tidak ada lagi di Sheet', H.keluar, (o) => [o.m.nama, kel(o) + ', akan dinonaktifkan'], (o) => ya(o) && !cg.has(o.k.nama), 'Hanya dinonaktifkan. Riwayat absen dan nilai tetap tersimpan.') +
+      grup('keluar', 'Tidak ada lagi di ' + sb, H.keluar, (o) => [o.m.nama, kel(o) + ', akan dinonaktifkan'], (o) => ya(o) && !cg.has(o.k.nama), 'Hanya dinonaktifkan. Riwayat absen dan nilai tetap tersimpan.') +
       grup('aktif', 'Aktif kembali', H.aktif, (o) => [o.m.nama, kel(o)], ya) +
-      grup('nama', 'Nama berbeda', H.nama, (o) => [o.b, 'Sekarang: ' + o.m.nama], () => false, 'NIS sama, ejaan berbeda. Centang bila ingin memakai ejaan dari Sheet.') +
-      (H.rinci.length ? '<section class="gg-g"><h3>NIS dan L/P<span>' + H.rinci.length + '</span></h3><label class="gg-r"><input type="checkbox" data-g="rinci" checked><span><b>Samakan dengan Sheet</b><small>NIS atau L/P ' + H.rinci.length + ' siswa</small></span></label></section>' : ''),
-    foot: jml ? '<button class="btn ghost" data-act="tutup">Batal</button><button class="btn primary" id="gg-t">Terapkan</button>' : '<button class="btn primary" data-act="tutup">Selesai</button>',
-    onMount: (s) => { const b = $('#gg-t', s); if (b) b.addEventListener('click', () => {
-      const p = { baru: [], pindah: [], keluar: [], aktif: [], nama: [], rinci: [] }; $$('input[data-g]:checked', s).forEach((c) => { if (c.dataset.g === 'rinci') p.rinci = H.rinci; else p[c.dataset.g].push(H[c.dataset.g][+c.dataset.i]); });
-      if (!Object.keys(p).some((q) => p[q].length)) { toast('Belum ada yang dicentang'); return; }
-      Cadang.simpan('Sebelum mengambil dari Google Sheet'); terapkanSiswa(p);
-      Sheet.close().then(() => { toast([[p.baru, 'baru'], [p.pindah, 'pindah'], [p.keluar, 'dinonaktifkan'], [p.aktif, 'aktif lagi']].filter((x) => x[0].length).map((x) => x[0].length + ' ' + x[1]).join(', ') || 'Data siswa diperbarui', 4000); refresh(); });
+      grup('nama', 'Nama berbeda', H.nama, (o) => [o.b, 'Sekarang: ' + o.m.nama], () => false, 'NIS-nya sama atau ejaannya sangat mirip, jadi dianggap siswa yang sama. Centang bila ingin memakai ejaan dari ' + sb + '.') +
+      (H.rinci.length ? '<section class="gg-g"><h3>NIS dan L/P<span>' + H.rinci.length + '</span></h3><label class="gg-r"><input type="checkbox" data-g="rinci" checked><span><b>Samakan dengan ' + sb + '</b><small>NIS atau L/P ' + H.rinci.length + ' siswa</small></span></label></section>' : ''),
+    foot: jml || kb.length || geser ? '<button class="btn ghost" data-act="tutup">Batal</button><button class="btn primary" id="gg-t">Terapkan</button>' : '<button class="btn primary" data-act="tutup">Selesai</button>',
+    onMount: (s) => { s.addEventListener('click', (e) => { const q = e.target.closest('[data-ur],[data-mp]'); if (q) toggleOne(q); }); const b = $('#gg-t', s); if (b) b.addEventListener('click', () => {
+      const p = { baru: [], pindah: [], keluar: [], aktif: [], nama: [], rinci: [] }; $$('input[data-g]:checked', s).forEach((c) => { if (c.dataset.g === 'rinci') p.rinci = H.rinci; else if (c.dataset.g !== 'kelas') p[c.dataset.g].push(H[c.dataset.g][+c.dataset.i]); });
+      const ikut = !!$('.pick.on[data-ur="ikut"]', s), kbp = $$('input[data-g="kelas"]:checked', s).map((c) => kb[+c.dataset.i]), mp = ($('.pick.on[data-mp]', s) || { dataset: { mp: mapelList()[0] || '' } }).dataset.mp;
+      if (!ikut && !kbp.length && !Object.keys(p).some((q) => p[q].length)) { toast('Belum ada yang dicentang'); return; }
+      Cadang.simpan(sb === 'Excel' ? 'Sebelum impor Excel' : 'Sebelum mengambil dari Google Sheet'); terapkanSiswa(p, ikut ? H.urut : null);
+      const kbr = kbp.map((x, i) => { const k = { id: 'k' + Core.uid() + i, urut: S.kelas.length + i, nama: x.nama, mapel: mp, hari: [], jam: '', contoh: false }; return [k, x]; }); kbr.forEach((x) => { S.kelas.push(x[0]); persist('kelas', x[0]); tambahSiswa(x[0].id, x[1].siswa); });
+      Sheet.close().then(() => { toast([[p.baru, 'baru'], [p.pindah, 'pindah'], [p.keluar, 'dinonaktifkan'], [p.aktif, 'aktif lagi'], [kbr, 'kelas baru'], [ikut ? [1] : [], 'urutan disesuaikan']].filter((x) => x[0].length).map((x) => (x[1].indexOf('urutan') ? x[0].length + ' ' : '') + x[1]).join(', ') || 'Data siswa diperbarui', 4000); refresh(); });
     }); }
   });
 }
@@ -4167,7 +4190,7 @@ function formImpor(kid) {
   const k = kelasById(kid); if (!k) return;
   Sheet.show({
     title: 'Impor siswa kelas ' + k.nama,
-    body: '<p class="note" style="font-size:14px;color:var(--ink)">Tidak perlu format khusus. Aplikasi mengenali kolom <b>Nama</b> (wajib), serta <b>NIS</b> dan <b>L/P</b> (opsional), dengan atau tanpa baris judul. Siswa yang nama atau NIS-nya sudah ada akan dilewati.</p>' +
+    body: '<p class="note" style="font-size:14px;color:var(--ink)">Tidak perlu format khusus. Aplikasi mengenali kolom <b>Nama</b> (wajib), serta <b>NIS</b> dan <b>L/P</b> (opsional), dengan atau tanpa baris judul. Bila kelas sudah berisi, perubahannya ditampilkan dulu: siswa baru, pindah, keluar, ejaan nama, dan urutan.</p>' +
       '<p class="note">Cara paling mudah: unduh templat, isi di Excel, simpan, lalu impor. Berkas .xlsx, .xls, dan .csv bisa dibaca. Kalau berkasnya punya beberapa sheet, sheet yang bernama sama dengan kelas ini dipakai lebih dulu.</p>' + (k.contoh ? '' : '<button class="btn ghost block" style="margin-top:12px" data-act="ambilSheet" data-k="' + k.id + '">' + ico('link') + 'Ambil dari Google Sheet</button>'),
     foot: '<button class="btn ghost" data-act="templat">' + ico('down') + 'Unduh templat</button><button class="btn primary" data-act="imporPilih" data-k="' + k.id + '">' + ico('up') + 'Pilih berkas</button>'
   });
@@ -4180,6 +4203,9 @@ async function impor(kid) {
     let nm = kandidat.find((n) => n.trim().toLowerCase() === String(k.nama).toLowerCase()), p = null;
     if (nm) p = Core.parseRows(barisSheet(wb.Sheets[nm]));
     if (!p || !p.students.length) { for (const n of kandidat) { const q = Core.parseRows(barisSheet(wb.Sheets[n])); if (q.students.length) { p = q; break; } } }
+    const kr = kelasById(rid(kid)), isi = siswaKelas(kid, false);
+    /* kelas yang sudah berisi: bandingkan dulu supaya siswa tidak dobel dan yang keluar atau pindah ketahuan */
+    if (p && p.students.length && isi.length && !isi.some((m) => m.contoh)) { pratinjauSheet(bandingSiswa([kr], { [kr.nama]: p.students }), { masalah: p.duplicates ? [p.duplicates + ' nama ganda di berkas dilewati.'] : [] }, { sumber: 'Excel' }); return; }
     pratinjau(kid, p || { students: [], duplicates: 0 }, f.name);
   } catch (e) { console.error(e); toast('Berkas tidak bisa dibaca. Pastikan formatnya .xlsx atau .csv'); }
 }
@@ -4200,6 +4226,11 @@ async function imporBuku() {
   let wb; try { wb = XLSX.read(await bacaBuffer(f), { type: 'array' }); } catch (e) { toast('Berkas tidak bisa dibaca'); return; }
   const hasil = wb.SheetNames.filter((n) => !/petunjuk/i.test(n)).map((n) => ({ nama: n.trim(), p: Core.parseRows(barisSheet(wb.Sheets[n])) })).filter((x) => x.p.students.length);
   if (!hasil.length) { toast('Tidak ada daftar siswa di berkas ini'); return; }
+  const cariKelas = (n) => S.kelas.find((c) => !c.arsip && !c.contoh && c.nama.toLowerCase() === n.toLowerCase()), sudah = hasil.filter((x) => cariKelas(x.nama));
+  if (sudah.length) {
+    const src = {}, ks = []; sudah.forEach((x) => { const k = kelasById(rid(cariKelas(x.nama).id)); src[k.nama] = x.p.students; if (ks.indexOf(k) < 0) ks.push(k); });
+    pratinjauSheet(bandingSiswa(ks, src), {}, { sumber: 'Excel', kelasBaru: hasil.filter((x) => sudah.indexOf(x) < 0).map((x) => ({ nama: x.nama, siswa: x.p.students })) }); return;
+  }
   const ml = mapelList(), mp0 = ml[0] || '';
   Sheet.show({
     title: 'Impor ' + hasil.length + ' kelas',

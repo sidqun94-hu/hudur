@@ -45,3 +45,4 @@ Versi 12: tombol H/I/S/A langsung di Absen, pekan mulai Sabtu, kalender dan hari
 Versi 13: ambil daftar siswa dari Google Sheet dan cadangan terkunci ke Google Drive (Pengaturan > Google Sheet dan Drive).
 - Skrip Google dan panduan pemasangannya ada di skrip-google.txt. Alamat skrip dan kode rahasia hanya diisi di HP, jangan pernah ditulis di hosting ini.
 - Kata sandi cadangan tidak bisa dipulihkan bila lupa.
+- Impor Excel untuk kelas yang sudah berisi kini menampilkan perubahan dulu (siswa baru, pindah, keluar, ejaan nama) dan pilihan urutan.
