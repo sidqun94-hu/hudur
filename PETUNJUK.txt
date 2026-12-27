@@ -32,3 +32,5 @@ Versi 8: ruang wali kelas (tab Kelas > "Anda wali kelas?"), kunci PIN, layar pem
 Versi 9: pilihan jenis nilai (harian, ASTS, ASAS, ASAT) di Rekap > Nilai > Isi nilai.
 - Nilai harian boleh sebanyak yang diperlukan. Semua jenis terekap dalam satu tabel, Excel, dan PDF.
 - Bobot nilai akhir dan KKTP diatur lewat tombol "KKTP dan bobot".
+
+Versi 10: beranda baru. Header ringkas, kartu kelas seperti sebelumnya, tombol cepat (Isi nilai, Wali kelas, Cetak, Perhatian), jadwal berikutnya, dan kehadiran pekan ini.

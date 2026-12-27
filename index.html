@@ -936,6 +936,32 @@ textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .tri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; }
 .nt thead .rt { white-space: normal; min-width: 62px; }
 .kb-log { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--tint); font: 500 12px/1.55 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ===== putaran 10: beranda opsi A ===== */
+.a-band { --tx2: #D5EEE9; background: var(--band); color: #fff; padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px 108px; }
+.a-top, .a-tgl { position: relative; z-index: 2; }
+.a-top { display: flex; align-items: center; gap: 12px; }
+.a-band .avatar { width: 52px; height: 52px; border: 2px solid #fff; box-shadow: none; background-color: #fff; color: var(--band); font: 700 17px var(--ui); } .a-band .avatar.has { font-size: 0; color: transparent; }
+.a-id { flex: 1; min-width: 0; min-height: 52px; text-align: left; color: inherit; } .a-id span { display: block; font: 500 13px/1.3 var(--ui); color: var(--tx2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-id b { display: block; margin: 1px 0; font: 800 21px/1.2 var(--serif); letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.a-band .gear { width: 44px; height: 44px; margin-right: -8px; color: inherit; flex: none; }
+.a-tgl { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 18px; font-size: 14px; } .a-tgl b { font-weight: 600; } .a-tgl > span { color: var(--tx2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.a-card { position: relative; z-index: 3; margin: -92px 20px 0; padding: 16px 18px 18px; border-radius: 24px; background: var(--paper); box-shadow: 0 12px 30px rgba(8, 63, 58, .16); }
+.a-card > .btn { margin-top: 16px; } .a-kosong h2 { font: 800 21px var(--serif); } .a-kosong p { margin-top: 6px; color: var(--ink-2); }
+.a-kosong .btn + .btn { margin-top: 10px; }
+.a-cepat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 18px 20px 0; } .a-cepat button { display: grid; justify-items: center; align-content: start; gap: 7px; font: 600 12.5px/1.25 var(--ui); text-align: center; }
+.cp-i { position: relative; width: 52px; height: 52px; border-radius: 17px; display: grid; place-items: center; background: var(--tint); color: var(--blue-d); transition: transform .14s; } .a-cepat button:active .cp-i { transform: scale(.92); } .cp-i svg { width: 23px; height: 23px; } .cp-i em { font: 700 19px var(--ui); } .cp-i.warn { background: #FFE9DA; color: #8F3A0B; }
+.cp-i i { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: #D9761E; border: 2.5px solid var(--bg); }
+#s-home .sec-h { padding: 14px 20px 0; align-items: center; } #s-home .sec-h h2 { font-size: 18px; }
+.a-lj .row { min-height: 54px; gap: 14px; } .a-lj .row b { min-width: 48px; font: 700 17px var(--ui); color: var(--blue-d); } .a-lj .row strong { flex: 1; min-width: 0; font: 600 15px var(--ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .a-lj .row > span:not(.chip) { flex: none; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.a-pekan { display: block; width: calc(100% - 40px); margin: 12px 20px 0; padding: 14px 18px; border-radius: 20px; background: var(--tint); text-align: left; } .ap-t { display: flex; align-items: baseline; justify-content: space-between; } .ap-t strong { font: 600 15px var(--ui); } .ap-t b { font: 800 24px/1 var(--serif); color: var(--blue-d); }
+.a-pekan > i { display: block; height: 8px; margin-top: 10px; border-radius: 4px; background: #B5DDD3; overflow: hidden; } .a-pekan u { display: block; height: 100%; border-radius: 4px; background: var(--blue); } .ap-k { display: block; margin-top: 9px; font-size: 13px; color: #3F5B57; }
+#app, .screen { overflow: hidden; overflow: clip; }
+.hero.a-hero { margin-top: -92px; padding-top: 0; z-index: 3; }
+.a-hero .hero-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 14px 30px rgba(8, 63, 58, .24); }
+.a-hero .hero-bell { width: 44px; height: 44px; margin: -6px -6px -6px auto; }
+.a-hero + .a-cepat { margin-top: 24px; }
+.a-hero .hero-card { height: clamp(234px, 29vh, 262px); }
 </style></head><body><div id="app">
   <section class="screen on" id="s-home" aria-label="Beranda"><div class="scroll" id="home-scroll"></div></section>
   <section class="screen" id="s-jadwal" aria-label="Jadwal"><div class="scroll" id="jadwal-scroll"></div></section>
@@ -1475,6 +1501,7 @@ const IC = {
   shield: '<path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.400-1.500-7.500-4.900-7.500-9.500V6z"/><path d="M9 12l2.200 2.200L15.200 10"/>',
   lock: '<rect x="5" y="11" width="14" height="9.500" rx="2.500"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   chat: '<path d="M12 3.500a8.500 8.500 0 0 0-7.400 12.700L3.500 20.500l4.400-1.100A8.500 8.500 0 1 0 12 3.500z"/><path d="M8.500 10.500h7M8.500 13.500h4.500"/>',
+  print: '<path d="M7 9V3.500h10V9M7 18H4.500V9h15v9H17"/><path d="M7 14h10v6.500H7z"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   bellOff: '<path d="M8.7 3A6 6 0 0 1 18 8c0 2.7.4 4.6.9 6M17 17H3s3-2 3-9c0-.9.2-1.7.5-2.5"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0M2 2l20 20"/>',
   school: '<path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-5h6v5M12 5V2M12 2h3M9 11h.01M15 11h.01"/>',
@@ -1485,7 +1512,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '9.0', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '10.0', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -1875,83 +1902,66 @@ function jamJalan() {
   const tick = () => {
     const e = $('#clk'); if (!e || U.tab !== 'home') { jamT = null; return; }
     const w = WIB(); e.textContent = w.hms;
-    const dt = $('#clk-d'); if (dt && dt.dataset.d !== w.ymd) { dt.dataset.d = w.ymd; dt.textContent = tglRingkas(w.ymd); }
+    const dt = $('#clk-d'); if (dt && dt.dataset.d !== w.ymd) { dt.dataset.d = w.ymd; dt.textContent = Core.fmtPanjang(w.ymd); }
+    if (w.hms.slice(6) === '00') { const c = $('#hero'); if (c && c.dataset.kunci !== kunciKartu(jadwalBerikut())) { renderHome(); return; } }
     jamT = setTimeout(tick, 1000 - (Date.now() % 1000) + 8);
   };
   tick();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && U.tab === 'home') jamJalan(); });
 
-/* agenda: jadwal hari ini, atau hari mengajar berikutnya */
-function agendaBeranda() {
-  const now = new Date(), dow = now.getDay(), ks = kelasUrut();
-  const pada = (h) => { const a = []; ks.forEach((k) => slotsOf(k).forEach((x) => { if (x.h === h) a.push({ k, x }); })); return a.sort((p, q) => (p.x.mulai || '99').localeCompare(q.x.mulai || '99') || cmpNat(p.k.nama, q.k.nama)); };
-  let isi = pada(dow);
-  if (isi.length) return { judul: 'Mengajar hari ini', tgl: today(), isi, hariIni: true };
-  for (let i = 1; i <= 7; i++) {
-    const h = (dow + i) % 7; isi = pada(h);
-    if (isi.length) return { judul: i === 1 ? 'Mengajar besok' : 'Berikutnya, ' + Core.HARI_PANJANG[h], tgl: Core.ymd(Core.addDays(now, i)), isi, hariIni: false };
-  }
-  return null;
-}
-
-function stripPekan() {
-  const cnt = [0, 0, 0, 0, 0, 0, 0];
-  kelasUrut().forEach((k) => slotsOf(k).forEach((x) => { cnt[x.h]++; }));
-  if (!cnt.some(Boolean)) return '';
-  const dow = Core.parseYmd(WIB().ymd).getDay();
-  return '<div class="sec-h" id="wk-h"><h2>Pekan ini</h2><button class="linkbtn" data-tab="jadwal">Lihat semua</button></div><div class="wk-mini" id="wk-strip">' +
-    [1, 2, 3, 4, 5, 6, 0].map((h) => '<button class="wkm' + (h === dow ? ' now' : '') + (cnt[h] ? '' : ' nol') + '" data-act="keJadwal" data-h="' + h + '"><small>' + Core.HARI[h] + '</small><b>' + cnt[h] + '</b><i>kelas</i></button>').join('') + '</div>';
-}
 /* 'Nur Sidqon, S.H., M.H.' -> ['Nur Sidqon,', 'S.H., M.H.'] */
-const tglRingkas = (ymd) => Core.fmtPanjang(ymd).replace(/(\w{3})\w+ (\d{4})$/, '$1 $2');
 function pecahNama(n) { n = (n || '').trim(); const i = n.indexOf(','); return i < 0 ? [n, ''] : [n.slice(0, i + 1), n.slice(i + 1).trim()]; }
+/* kelas hari ini yang terlewat belum diabsen, lalu kelas sesudah kartu utama */
+function jadwalLanjut(jb, n) {
+  const w = WIB(), base = Core.parseYmd(w.ymd), now = w.hms.slice(0, 5), out = [], ks = kelasUrut();
+  for (let d = 0; d <= 7 && out.length < n; d++) {
+    const day = Core.addDays(base, d), tgl = Core.ymd(day), a = [];
+    ks.forEach((k) => slotsOf(k).forEach((x) => { if (x.h === day.getDay() && !(jb && jb.d === d && jb.k === k && (jb.x.mulai || '') === (x.mulai || ''))) a.push({ k, x, d, tgl }); }));
+    a.sort((p, q) => (p.x.mulai || '99').localeCompare(q.x.mulai || '99') || cmpNat(p.k.nama, q.k.nama)).forEach((o) => {
+      const lewat = d === 0 && o.x.mulai && o.x.mulai <= now, s = d === 0 && sesiOn(o.k.id, tgl);
+      if (lewat && s && s.saved) return;
+      if (jb && !lewat && (d < jb.d || (d === jb.d && (o.x.mulai || '99') < (jb.x.mulai || '99')))) return;
+      if (out.length < n) out.push(Object.assign(o, { lewat }));
+    });
+  }
+  return out;
+}
+const kunciKartu = (jb) => (jb ? [jb.k.id, jb.tgl, jb.x.mulai, jb.status].join('|') : '');
 function renderHome() {
-  const el = $('#home-scroll'), w = WIB();
-  const ks = kelasUrut();
-  const idk = new Set(ks.map((k) => k.id));
-  const sp = S.sesi.filter((s) => idk.has(s.kelasId) && Core.inPeriod(s, periodFor('pekan')));
-  const cw = Core.classStats(S.siswa.filter((m) => idk.has(m.kelasId)), sp, getRec, S.set);
-  const att = perhatian(), hero = pilihHero();
-  let h = '';
-  if (DB.memori) h += '<div class="banner">Penyimpanan peramban tidak tersedia. Data hanya bertahan selama aplikasi terbuka. Gunakan Cadangkan di Pengaturan.</div>';
-  const np = pecahNama(S.set.nama), ukur = Math.max(27, Math.min(44, Math.floor(560 / (np[0].length + 1))));
-  h += '<header class="guru"><div class="g-band"><div class="g-top"><div class="g-hi"><h1>Semangat Mengajar!</h1><p class="g-date"><span id="clk-d" data-d="' + w.ymd + '">' + tglRingkas(w.ymd) + '</span><span class="g-dot" aria-hidden="true"></span><span class="g-clk" role="timer" aria-label="Waktu sekarang, Waktu Indonesia Barat"><b id="clk">' + w.hms + '</b> <small>WIB</small></span></p></div>' +
-    '<div class="gb"><button class="gear" data-act="pengaturan" aria-label="Pengaturan">' + ico('gear') + '</button><button class="avatar' + (S.foto.avatar ? ' has' : '') + '"' + (S.foto.avatar ? ' style="background-image:url(' + S.foto.avatar + ')"' : '') + ' data-act="tampilan" aria-label="Foto profil dan tampilan beranda">' + (S.foto.avatar ? '' : esc(inisial(S.set.nama))) + '</button></div></div></div>' +
-    '<button class="g-id" data-act="profilGuru" aria-label="Ubah sebutan dan nama"><span class="g-role">' + esc(S.set.sebutan || 'Guru') + '</span>' +
-    (S.set.nama ? '<span class="g-name" style="font-size:' + ukur + 'px">' + esc(np[0]) + '</span>' + (np[1] ? '<span class="g-title">' + esc(np[1]) + '</span>' : '') : '<span class="g-name g-ph">Ketuk untuk mengisi nama dan gelar</span>') + '</button></header>';
+  const el = $('#home-scroll'), w = WIB(), ks = kelasUrut(), idk = new Set(ks.map((k) => k.id)), np = pecahNama(S.set.nama);
+  let h = '<header class="a-band">' +
+    '<div class="a-top"><button class="avatar' + (S.foto.avatar ? ' has' : '') + '"' + (S.foto.avatar ? ' style="background-image:url(' + S.foto.avatar + ')"' : '') + ' data-act="tampilan" aria-label="Foto profil dan tampilan beranda">' + (S.foto.avatar ? '' : esc(inisial(S.set.nama))) + '</button>' +
+    '<button class="a-id" data-act="profilGuru" aria-label="Ubah sebutan dan nama"><span>Assalamu\u2019alaikum, ' + esc(S.set.sebutan || 'Guru') + '</span><b>' + (S.set.nama ? esc(np[0].replace(/,$/, '')) : 'Ketuk untuk mengisi nama') + '</b>' + (np[1] ? '<span>' + esc(np[1]) + '</span>' : '') + '</button>' +
+    '<button class="gear" data-act="pengaturan" aria-label="Pengaturan">' + ico('gear') + '</button></div>' +
+    '<div class="a-tgl"><b id="clk-d" data-d="' + w.ymd + '">' + Core.fmtPanjang(w.ymd) + '</b><span role="timer" aria-label="Waktu sekarang, Waktu Indonesia Barat"><span id="clk">' + w.hms + '</span> WIB</span></div></header>';
+  let peringatan = '';
+  if (DB.memori) peringatan += '<div class="banner">Penyimpanan peramban tidak tersedia. Data hanya bertahan selama aplikasi terbuka. Gunakan Cadangkan di Pengaturan.</div>';
   const hr = S.siswa.some((m) => !m.contoh) ? hariCadangan() : null;
-  if (hr != null && hr > 14) h += '<div class="banner-warn"><span>' + (hr > 9000 ? 'Data belum pernah dicadangkan.' : 'Cadangan terakhir ' + hr + ' hari lalu.') + ' Simpan salinan di luar ponsel.</span><button class="btn" data-act="cadangkan">Cadangkan</button></div>';
+  if (hr != null && hr > 14) peringatan += '<div class="banner-warn"><span>' + (hr > 9000 ? 'Data belum pernah dicadangkan.' : 'Cadangan terakhir ' + hr + ' hari lalu.') + ' Simpan salinan di luar ponsel.</span><button class="btn" data-act="cadangkan">Cadangkan</button></div>';
   if (!ks.length) {
-    h += '<div class="empty"><h3>Belum ada kelas</h3><p>Tambahkan kelas yang Anda ajar, lalu impor daftar siswanya dari Excel.</p><div style="display:grid;gap:10px"><button class="btn primary" data-act="kelasBaru">' + ico('plus') + 'Tambah kelas</button><button class="btn ghost" data-tab="kelas">Ke tab Kelas</button></div></div>';
+    h += '<section class="a-card a-kosong"><h2>Belum ada kelas</h2><p>Tambahkan kelas yang Anda ajar, lalu impor daftar siswanya dari Excel.</p><button class="btn primary block" data-act="kelasBaru">' + ico('plus') + 'Tambah kelas</button><button class="btn ghost block" data-tab="kelas">Ke tab Kelas</button></section>' + peringatan;
   } else {
-    const jb = jadwalBerikut(), k = jb ? jb.k : hero.k, n = siswaKelas(k.id, true).length;
+    const jb = jadwalBerikut(), k = jb ? jb.k : pilihHero().k, n = siswaKelas(k.id, true).length;
     const aksi = !jb ? '<button class="btn light" data-act="mulai" data-k="' + k.id + '">Mulai absen' + ico('arrow') + '</button>'
       : jb.d === 0 ? '<button class="btn light" data-act="mulaiTgl" data-k="' + k.id + '" data-t="' + jb.tgl + '">Mulai absen' + ico('arrow') + '</button>'
       : '<button class="btn light" data-act="kelasBuka" data-k="' + k.id + '">Buka kelas' + ico('arrow') + '</button>';
-    h += '<section class="hero" id="hero" style="' + heroVars() + '"><div class="hero-card' + (S.foto.hero ? ' photo' : '') + '" data-tint="' + heroTint() + '"><div class="sky">' + heroSky(S.foto.hero) + '</div>' +
+    h += '<section class="hero a-hero" id="hero" data-kunci="' + esc(kunciKartu(jb)) + '" style="' + heroVars() + '"><div class="hero-card' + (S.foto.hero ? ' photo' : '') + '" data-tint="' + heroTint() + '"><div class="sky">' + heroSky(S.foto.hero) + '</div>' +
       '<div class="hero-body"><div class="hero-top"><span class="hero-kicker">' + (jb ? jb.kicker : 'Terakhir dibuka') + '</span>' + (jb ? '<span class="hero-pill' + (jb.status === 'jalan' ? ' live' : '') + '">' + esc(jb.hari) + '</span>' : '') + '<button class="hero-bell' + (alarmCfg().on ? ' on' : '') + '" data-act="alarmToggle" aria-pressed="' + (alarmCfg().on ? 'true' : 'false') + '" aria-label="' + (alarmCfg().on ? 'Alarm mengajar menyala, ketuk untuk mematikan' : 'Alarm mengajar mati, ketuk untuk menyalakan') + '">' + ico(alarmCfg().on ? 'bell' : 'bellOff') + '</button></div>' +
       '<div class="hero-name">' + esc(k.nama) + '</div><div class="hero-mapel">' + esc(k.mapel) + '</div>' +
       '<div class="hero-time">' + (jb ? '<span>' + ico('clock') + jb.waktu + '</span>' : '') + '<span>' + ico('users') + n + ' siswa</span></div>' + aksi + '</div></div></section>';
-    h += '<div class="stats">' +
-      '<button class="stat rise" style="--i:0" data-tab="rekap"><b>' + ico('calcheck') + (cw.n ? '<span data-count="' + Math.round(cw.hadir) + '">0</span><small>%</small>' : '–') + '</b><span>Hadir pekan ini</span></button>' +
-      '<button class="stat rise" style="--i:1" data-tab="kelas"><b>' + ico('school') + '<span data-count="' + ks.length + '">0</span></b><span>Kelas diajar</span></button>' +
-      '<button class="stat rise' + (att.length ? ' warn' : '') + '" style="--i:2" data-act="perhatianList"><b>' + ico('alert') + '<span data-count="' + att.length + '">0</span></b><span>Perlu perhatian</span></button></div>';
-    h += kartuWali(true);
-    const ag = agendaBeranda();
-    if (ag) {
-      h += '<div class="sec-h"><h2>' + ag.judul + '</h2><button class="linkbtn" data-tab="jadwal">Jadwal</button></div><div class="rows" id="agenda">';
-      ag.isi.forEach((o, i) => {
-        const s = sesiOn(o.k.id, ag.tgl);
-        const st = s && s.saved ? '<span class="chip c-aktif">Tersimpan</span>' : (ag.hariIni && o.x.mulai && o.x.mulai <= w.hms.slice(0, 5) ? '<span class="chip c-perhatian">Belum diabsen</span>' : '<span class="chip c-muted">' + (o.x.mulai ? Core.fmtJam(o.x.mulai) : 'Jam belum diisi') + '</span>');
-        h += '<button class="row ag rise" style="--i:' + (i + 3) + '" data-act="mulaiTgl" data-k="' + o.k.id + '" data-t="' + ag.tgl + '"><span class="badge">' + esc(o.k.nama) + '</span>' +
-          '<span class="row-main"><b>Kelas ' + esc(o.k.nama) + '</b><span>' + esc(o.k.mapel) + (o.x.mulai ? ', ' + Core.fmtJam(o.x.mulai) + (o.x.selesai ? '–' + Core.fmtJam(o.x.selesai) : '') : '') + '</span></span>' + st + '</button>';
-      });
-      h += '</div><p class="ag-more" id="ag-more" hidden></p>';
-      h += stripPekan();
-    } else {
-      h += '<div class="sec-h"><h2>Jadwal belum diisi</h2><button class="linkbtn" data-tab="jadwal">Atur</button></div><p class="note" style="margin:2px 20px">Isi hari dan jam mengajar tiap kelas agar agenda harian muncul di sini.</p>';
-    }
+    h += peringatan;
+    const att = perhatian(), wk = kelasById(waliKid()), wd = wk && hariDoc(wk.id, today()), wBelum = wk && !(wd && wd.saved) || (wk && binaTelat(wk.id).length);
+    const cp = (a, i, t, x) => '<button ' + a + '><span class="cp-i' + (x || '') + '">' + i + '</span>' + t + '</button>';
+    h += '<nav class="a-cepat" aria-label="Akses cepat">' + cp('data-act="nilaiCepat" data-k="' + k.id + '"', ico('edit'), 'Isi nilai') +
+      cp('data-act="waliBuka"' + (wBelum ? ' aria-label="Wali ' + esc(wk.nama) + ', ada yang perlu diisi hari ini"' : ''), ico('shield') + (wBelum ? '<i></i>' : ''), wk ? 'Wali ' + esc(wk.nama) : 'Wali kelas') +
+      cp('data-act="cetakCepat" data-k="' + k.id + '"', ico('print'), 'Cetak') + cp('data-act="perhatianList"', '<em>' + att.length + '</em>', 'Perhatian', att.length ? ' warn' : '') + '</nav>';
+    const lj = jadwalLanjut(jb, 4);
+    if (lj.length) {
+      h += '<div class="sec-h"><h2>' + (lj[0].lewat ? 'Jadwal lainnya' : 'Setelah itu') + '</h2><button class="linkbtn" data-tab="jadwal">Jadwal</button></div><div class="rows a-lj" id="agenda">' + lj.map((o) => '<button class="row" ' + (o.d === 0 ? 'data-act="mulaiTgl" data-t="' + o.tgl + '"' : 'data-act="kelasBuka"') + ' data-k="' + o.k.id + '"><b>' + esc(o.k.nama) + '</b><strong>' + esc(o.k.mapel) + '</strong>' + (o.lewat ? '<span class="chip c-perhatian">Belum diabsen</span>' : '<span>' + (o.d === 0 ? '' : o.d === 1 ? 'Besok ' : Core.HARI[Core.parseYmd(o.tgl).getDay()] + ' ') + (o.x.mulai ? Core.fmtJam(o.x.mulai) : o.d ? '' : 'Jam belum diisi') + '</span>') + '</button>').join('') + '</div>';
+    } else if (!jb) h += '<div class="sec-h"><h2>Jadwal belum diisi</h2><button class="linkbtn" data-tab="jadwal">Atur</button></div><p class="note" style="margin:2px 20px">Isi hari dan jam mengajar tiap kelas agar kelas berikutnya muncul di sini.</p>';
+    const sp = S.sesi.filter((s) => idk.has(s.kelasId) && s.saved && Core.inPeriod(s, periodFor('pekan'))), cw = Core.classStats(S.siswa.filter((m) => idk.has(m.kelasId)), sp, getRec, S.set), hd = cw.n ? Math.round(cw.hadir) : 0;
+    h += '<button class="a-pekan" id="a-pekan" data-tab="rekap"><span class="ap-t"><strong>Hadir pekan ini</strong><b>' + (cw.n ? hd + '%' : '–') + '</b></span><i><u style="width:' + hd + '%"></u></i><span class="ap-k">' + (cw.n ? sp.length + ' pertemuan tercatat, ' : 'Belum ada absen pekan ini, ') + ks.length + ' kelas diajar</span></button>';
   }
   el.innerHTML = h;
   masuk(el);
@@ -1959,32 +1969,12 @@ function renderHome() {
   jamJalan();
   pasBeranda();
 }
-/* sembunyikan agenda yang tidak muat agar beranda pas satu layar */
+/* kurangi baris jadwal, lalu ringkasan pekan, sampai beranda pas satu layar */
 function pasBeranda() {
-  const el = $('#home-scroll'), rows = $$('#agenda .row'); if (!rows.length) return;
-  rows.forEach((r) => { r.hidden = false; });
-  ['#wk-h', '#wk-strip'].forEach((q) => { const e = $(q); if (e) e.hidden = false; });
-  if (el.scrollHeight > el.clientHeight + 1) ['#wk-h', '#wk-strip'].forEach((q) => { const e = $(q); if (e) e.hidden = true; });
-  const more = $('#ag-more'); more.hidden = true;
-  let sisa = 0;
-  for (let i = rows.length - 1; i > 0 && el.scrollHeight > el.clientHeight + 1; i--) { rows[i].hidden = true; sisa++; }
-  if (sisa) { more.hidden = false; more.innerHTML = '<button class="linkbtn" data-tab="jadwal">' + sisa + ' kelas lagi di tab Jadwal</button>'; if (el.scrollHeight > el.clientHeight + 1 && rows.length - sisa > 1) { rows[rows.length - sisa - 1].hidden = true; sisa++; more.innerHTML = '<button class="linkbtn" data-tab="jadwal">' + sisa + ' kelas lagi di tab Jadwal</button>'; } }
-  /* layar pendek dengan kartu wali: agenda sebaris hanya mengulang kartu jadwal di atas, jadi disembunyikan */
-  const ag = $('#agenda'), jd = ag.previousElementSibling; ag.hidden = jd.hidden = false;
-  if ($('.wr-kartu', el) && el.scrollHeight > el.clientHeight + 1) { ag.hidden = jd.hidden = more.hidden = true; }
-}
-function perhatianList() {
-  const att = perhatian();
-  Sheet.show({
-    title: 'Siswa perlu perhatian',
-    body: att.length ? '<p class="note" style="margin-top:0">Kehadiran atau keaktifan di bawah batas pada ' + esc(Core.namaPeriode(periodFor('semester')).toLowerCase()) + '. Ketuk nama untuk melihat profil dan catatan.</p><div class="rows">' + att.map((a) => '<button class="row" data-act="profil" data-m="' + a.m.id + '"><span class="row-main"><b>' + esc(a.m.nama) + (a.m.catatan ? ' ' + ico('note', 'ni') : '') + '</b><span>Kelas ' + esc(a.k.nama) + ', ' + esc(a.k.mapel) + '</span></span>' + alasan(a.x) + '</button>').join('') + '</div>'
-      : '<p class="note">' + (S.sesi.length ? 'Semua siswa berada di atas batas perhatian semester ini.' : 'Daftar ini terisi setelah beberapa pertemuan tersimpan.') + '</p>'
-  });
-}
-
-function jamHero(k) {
-  const x = slotsOf(k).filter((q) => q.h === new Date().getDay() && q.mulai).sort((a, b) => a.mulai.localeCompare(b.mulai))[0] || slotsOf(k).filter((q) => q.mulai)[0];
-  return x ? Core.fmtJam(x.mulai) + (x.selesai ? ' sampai ' + Core.fmtJam(x.selesai) : '') : '';
+  const el = $('#home-scroll'), rows = $$('#agenda .row'), pk = $('#a-pekan'), lebih = () => el.scrollHeight > el.clientHeight + 1;
+  for (let i = rows.length - 1; i > 0 && lebih(); i--) rows[i].hidden = true;
+  if (pk && lebih()) pk.hidden = true;
+  if (pk && pk.hidden) for (let i = 1; i < rows.length; i++) { rows[i].hidden = false; if (lebih()) { rows[i].hidden = true; break; } }
 }
 function bindHero() {
   const hero = $('#hero'); if (!hero) return;
@@ -1993,6 +1983,16 @@ function bindHero() {
   Motion.on('home', (cx, cy) => {
     hero.style.setProperty('--rx', cx.toFixed(3)); hero.style.setProperty('--ry', cy.toFixed(3));
     lapisan(sky, cx, cy, Math.min(sc.scrollTop, 170));
+  });
+}
+function cetakCepat(kid) { U.rekap.kelasId = kid; menuEkspor(); }
+function nilaiCepat(kid) { U.rekap.kelasId = kid; U.rekap.mode = 'nilai'; U.rekap.kol = null; go('rekap'); nilaiJenis(); }
+function perhatianList() {
+  const att = perhatian();
+  Sheet.show({
+    title: 'Siswa perlu perhatian',
+    body: att.length ? '<p class="note" style="margin-top:0">Kehadiran atau keaktifan di bawah batas pada ' + esc(Core.namaPeriode(periodFor('semester')).toLowerCase()) + '. Ketuk nama untuk melihat profil dan catatan.</p><div class="rows">' + att.map((a) => '<button class="row" data-act="profil" data-m="' + a.m.id + '"><span class="row-main"><b>' + esc(a.m.nama) + (a.m.catatan ? ' ' + ico('note', 'ni') : '') + '</b><span>Kelas ' + esc(a.k.nama) + ', ' + esc(a.k.mapel) + '</span></span>' + alasan(a.x) + '</button>').join('') + '</div>'
+      : '<p class="note">' + (S.sesi.length ? 'Semua siswa berada di atas batas perhatian semester ini.' : 'Daftar ini terisi setelah beberapa pertemuan tersimpan.') + '</p>'
   });
 }
 
@@ -2504,7 +2504,7 @@ function menuEkspor() {
     title: 'Cetak dan ekspor rekap',
     body: '<p class="note" style="margin-top:0">Periode: <b>' + esc(Core.namaPeriode(periodFor(U.rekap.periode, U.rekap.sem))) + '</b>' + (k ? '. Kelas: <b>' + esc(k.nama + ', ' + k.mapel) + '</b>' : '') + '.</p>' +
       '<div class="menu-ex">' +
-      (k ? '<button class="mx" data-act="cetakKelas"><span class="mx-i">' + ico('up') + '</span><span><b>Cetak atau simpan PDF</b><small>Laporan siap cetak kelas ini: kop, ringkasan, tabel nilai, daftar hadir per pertemuan, tanda tangan</small></span></button>' : '') +
+      (k ? '<button class="mx" data-act="cetakKelas"><span class="mx-i">' + ico('up') + '</span><span><b>Cetak rekap kehadiran</b><small>Laporan siap cetak kelas ini: kop, ringkasan, tabel, daftar hadir per pertemuan, tanda tangan</small></span></button><button class="mx" data-act="nilaiPdfKelas"><span class="mx-i">' + ico('up') + '</span><span><b>Cetak rekap nilai</b><small>Semua jenis nilai kelas ini, siap ditandatangani</small></span></button>' : '') +
       '<button class="mx" data-act="cetakSemua"><span class="mx-i">' + ico('up') + '</span><span><b>PDF semua kelas</b><small>Ringkasan semua kelas diikuti laporan tiap kelas</small></span></button>' +
       (k ? '<button class="mx" data-act="ekspor"><span class="mx-i">' + ico('down') + '</span><span><b>Excel kelas ini</b><small>Berformat rapi dengan warna dan dua sheet: rekap dan per pertemuan</small></span></button>' : '') +
       '<button class="mx" data-act="eksporSemua"><span class="mx-i">' + ico('down') + '</span><span><b>Excel semua kelas</b><small>Satu berkas, satu sheet per kelas plus ringkasan</small></span></button></div>' +
@@ -4057,6 +4057,7 @@ function catatanRingkas(m, n) {
 
 /* ---------- aksi ---------- */
 const AKSI = {
+  nilaiCepat: (d) => nilaiCepat(d.k), cetakCepat: (d) => cetakCepat(d.k),
   cekKembali,
   pinAtur,
   modeRekap: (d) => { if (U.rekap.mode === d.v) return; U.rekap.mode = d.v; refresh(); $('#rekap-scroll').scrollTop = 0; },
