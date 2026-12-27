@@ -46,3 +46,8 @@ Versi 13: ambil daftar siswa dari Google Sheet dan cadangan terkunci ke Google D
 - Skrip Google dan panduan pemasangannya ada di skrip-google.txt. Alamat skrip dan kode rahasia hanya diisi di HP, jangan pernah ditulis di hosting ini.
 - Kata sandi cadangan tidak bisa dipulihkan bila lupa.
 - Impor Excel untuk kelas yang sudah berisi kini menampilkan perubahan dulu (siswa baru, pindah, keluar, ejaan nama) dan pilihan urutan.
+
+Versi 14: koreksi ujian pilihan ganda dengan kamera (Rekap > Nilai > Koreksi dengan kamera).
+- Urutannya: buat ujian, isi kunci, cetak lembar dari aplikasi, pindai, periksa yang ragu, lalu masukkan ke nilai.
+- Pembacaan berjalan di HP tanpa internet. Foto kertas hanya ada di HP itu dan tidak ikut cadangan.
+- Bandingkan dulu dengan koreksi tangan sebelum dipakai sebagai satu-satunya cara menilai.
