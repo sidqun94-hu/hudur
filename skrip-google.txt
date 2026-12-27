@@ -36,6 +36,7 @@ function siapkan() {
   folder_();
   var h = bacaSemua_();
   Object.keys(h.kelas).forEach(function (k) { console.log('Kelas ' + k + ': ' + h.kelas[k].length + ' siswa' + (h.tebakan.indexOf(k) >= 0 ? ' (nama kelas ditebak dari urutan, mohon dicocokkan)' : '')); });
+  if (h.lewat.length) console.log('Tidak dihitung (kemungkinan siswa boyong): ' + h.lewat.join(', '));
   h.masalah.forEach(function (m) { console.log('PERHATIAN: ' + m); });
   console.log('KODE RAHASIA (salin ke aplikasi, jangan dibagikan): ' + p.getProperty('kode'));
 }
@@ -67,35 +68,40 @@ function kirimSiswa_(q) {
   return { ok: true, kelas: out, tebakan: h.tebakan.filter(function (k) { return out[k]; }), masalah: h.masalah };
 }
 function bacaSemua_() {
-  var ss = SpreadsheetApp.openById(idSheet_()), h = { kelas: {}, tebakan: [], masalah: [] };
+  var ss = SpreadsheetApp.openById(idSheet_()), h = { kelas: {}, tebakan: [], masalah: [], lewat: [] };
   TAB_TINGKAT.forEach(function (t) {
     var sh = ss.getSheetByName(t); if (!sh) { h.masalah.push('Tab "' + t + '" tidak ditemukan'); return; }
     var r = bacaTab(sh.getDataRange().getDisplayValues(), t);
     if (r.galat) { h.masalah.push('Tab "' + t + '": ' + r.galat); return; }
-    Object.keys(r.kelas).forEach(function (k) { h.kelas[k] = r.kelas[k]; }); h.tebakan = h.tebakan.concat(r.tebakan);
+    Object.keys(r.kelas).forEach(function (k) { h.kelas[k] = r.kelas[k]; }); h.tebakan = h.tebakan.concat(r.tebakan); if (r.lewat) h.lewat.push(r.lewat + ' baris di bawah tab ' + t);
   });
   return h;
 }
 /* Tiap kelas diawali baris penanda seperti "11.2" (kolomnya bisa berbeda-beda). Bila penanda tidak ada tetapi
-   nomor urut kembali ke 1, kelas dianggap kelas berikutnya dan ditandai sebagai tebakan. */
+   nomor urut kembali ke 1, kelas dianggap kelas berikutnya dan ditandai sebagai tebakan.
+   Bila nomor urut meloncat tidak wajar, daftar kelas dianggap selesai: baris sesudahnya (misalnya siswa boyong)
+   tidak dihitung sampai ada penanda kelas berikutnya. */
 function bacaTab(v, tingkat) {
   var bersih = function (x) { return String(x == null ? '' : x).replace(/\s+/g, ' ').trim(); };
   var pola = { nama: /^nama( lengkap)? siswa\b/i, nis: /^nis( lokal)?$/i, jk: /^(jenis kelamin|l ?\/ ?p)$/i }, kol = {}, akhir = -1, i, j, c;
   for (i = 0; i < Math.min(v.length, 12); i++) for (j = 0; j < v[i].length; j++) { c = bersih(v[i][j]); Object.keys(pola).forEach(function (n) { if (kol[n] == null && pola[n].test(c)) { kol[n] = j; if (n === 'nama') akhir = i; } }); }
   if (kol.nama == null) return { galat: 'kolom "Nama Siswa" tidak ditemukan' };
-  var tanda = new RegExp('^(?:kelas )?' + tingkat + ' ?[.,] ?(\\d{1,2})$', 'i'), out = {}, tebakan = [], kelas = null, urut = 0, jumlah = 0;
+  var tanda = new RegExp('^(?:kelas )?' + tingkat + ' ?[.,] ?(\\d{1,2})$', 'i'), out = {}, tebakan = [], kelas = null, urut = 0, jumlah = 0, akhirNo = 0, selesai = false, lewat = 0;
   for (i = akhir + 1; i < v.length; i++) {
-    var b = v[i], nama = bersih(b[kol.nama]), no = /^\d{1,3}$/.test(bersih(b[0])) ? +bersih(b[0]) : null, siswa = /[A-Za-z]{2}/.test(nama) && !/^(nama|jumlah|total)\b/i.test(nama) && (no != null || (kol.nis != null && /\d{3}/.test(bersih(b[kol.nis]))));
+    var b = v[i], nama = bersih(b[kol.nama]), a = bersih(b[0]), no = /^\d{1,3}$/.test(a) ? +a : null, siswa = /[A-Za-z]{2}/.test(nama) && !/^(nama|jumlah|total)\b/i.test(nama) && (no != null || (kol.nis != null && /\d{3}/.test(bersih(b[kol.nis]))));
     if (!siswa) {
-      for (j = 0; j < b.length; j++) { var m = tanda.exec(bersih(b[j])); if (m) { urut = +m[1]; kelas = tingkat + '.' + urut; if (!out[kelas]) out[kelas] = []; break; } }
+      for (j = 0; j < b.length; j++) { var m = tanda.exec(bersih(b[j])); if (m) { urut = +m[1]; kelas = tingkat + '.' + urut; if (!out[kelas]) out[kelas] = []; akhirNo = 0; selesai = false; break; } }
       continue;
     }
-    if (!kelas || (no === 1 && out[kelas].length)) { urut++; kelas = tingkat + '.' + urut; tebakan.push(kelas); if (!out[kelas]) out[kelas] = []; }
+    if (selesai) { lewat++; continue; }
+    if (!kelas || (no === 1 && out[kelas].length)) { urut++; kelas = tingkat + '.' + urut; tebakan.push(kelas); if (!out[kelas]) out[kelas] = []; akhirNo = 0; }
+    if (no == null ? a !== '' : (no <= akhirNo || no > akhirNo + 4)) { selesai = true; lewat++; continue; }
+    akhirNo = no || akhirNo + 1;
     var jk = kol.jk == null ? '' : bersih(b[kol.jk]).toUpperCase().charAt(0);
-    out[kelas].push({ no: no || out[kelas].length + 1, nis: kol.nis == null ? '' : bersih(b[kol.nis]).replace(/^'/, ''), nama: nama, jk: jk === 'L' || jk === 'P' ? jk : '' }); jumlah++;
+    out[kelas].push({ no: akhirNo, nis: kol.nis == null ? '' : bersih(b[kol.nis]).replace(/^'/, ''), nama: nama, jk: jk === 'L' || jk === 'P' ? jk : '' }); jumlah++;
   }
   Object.keys(out).forEach(function (k) { if (!out[k].length) delete out[k]; });
-  return jumlah ? { kelas: out, tebakan: tebakan } : { galat: 'tidak ada baris siswa yang terbaca' };
+  return jumlah ? { kelas: out, tebakan: tebakan, lewat: lewat } : { galat: 'tidak ada baris siswa yang terbaca' };
 }
 
 /* ---------- cadangan di Drive ---------- */
