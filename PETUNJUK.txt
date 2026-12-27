@@ -24,3 +24,7 @@ Versi 7: rekap nilai ASTS dan ASAT di tab Rekap > Nilai.
 - Isi langsung di kotak nilai, atau Impor Excel (templat berisi nama siswa bisa diunduh di sana).
 - Ekspor / cetak: Excel atau PDF, per kelas atau semua kelas.
 - Nama kolom (mis. ASAS) dan KKTP diubah lewat tombol KKTP.
+
+Versi 8: ruang wali kelas (tab Kelas > "Anda wali kelas?"), kunci PIN, layar pembuka, konfirmasi sebelum keluar.
+- Absen harian, kontak orang tua dan pesan WhatsApp, buku pembinaan, rekap sakit/izin/alpa, laporan per siswa.
+- Kunci PIN: Pengaturan > Kunci PIN. Kalau PIN lupa, data hanya bisa kembali dari berkas cadangan.
