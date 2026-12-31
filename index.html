@@ -237,6 +237,11 @@ h1, h2, h3, p { margin: 0; }
 .dt-top h1 { flex: 1; min-width: 0; font: 600 26px/1.1 var(--serif); letter-spacing: -.02em; }
 .dt-top h1 small { display: block; font: 500 13px var(--ui); color: var(--ink-2); letter-spacing: 0; margin-top: 3px; }
 .dt-actions { display: flex; gap: 8px; padding: 8px 20px 4px; flex-wrap: wrap; }
+.abs-filter { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin: 12px 0 6px; }
+.abs-filter .search { margin: 0; min-width: 0; }
+.abs-filter select { min-width: 0; max-width: 32vw; padding: 0 6px; font-size: 14px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; }
+#abs-rows .arow[hidden], #abs-result[hidden] { display: none; }
+#abs-result { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; color: var(--ink-2); }
 .search { margin: 10px 20px 0; position: relative; }
 .search input { width: 100%; height: 46px; padding: 0 14px 0 42px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--paper); }
 .search svg { position: absolute; left: 14px; top: 13px; width: 20px; height: 20px; color: var(--ink-2); }
@@ -1618,7 +1623,18 @@ const DB = (function () {
     return false;
   }
 
-  return { buka, semua, taruh, hapus, kosongkan, mintaPermanen, get memori() { return memori; }, get galat() { return galat; } };
+  // Sesi dan status siswa harus berhasil atau batal bersama.
+  function simpanSesi(sesi, rekam) {
+    return tx(['sesi', 'rekam'], 'readwrite', (t) => {
+      try {
+        t.objectStore('sesi').put(sesi);
+        const store = t.objectStore('rekam');
+        rekam.forEach((r) => store.put(r));
+      } catch (e) { t.abort(); throw e; }
+    });
+  }
+
+  return { buka, semua, simpanSesi, taruh, hapus, kosongkan, mintaPermanen, get memori() { return memori; }, get galat() { return galat; } };
 })();
 
 ;
@@ -1673,7 +1689,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '14.1', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '14.2', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -2205,14 +2221,41 @@ function renderAbsen() {
     bindAbsen(); return;
   }
   h += '<div class="sheet">' + (liburInfo(A.tanggal) && !(A.sesi && A.sesi.saved) ? '<p class="hint-1 lbr">' + esc(liburInfo(A.tanggal)) + '. Isi hanya bila ada kelas pengganti.</p>' : '') + (S.sesi.filter((s) => s.saved).length < 3 ? '<p class="hint-1">Ketuk H, I, S, atau A untuk kehadiran. Ketuk titik untuk keaktifan, nama untuk catatan.</p>' : '') + '<div class="hint-row"><p>Titik: keaktifan, 1 sampai 3</p><button class="linkbtn" data-act="semuaHadir">Semua hadir</button></div>' +
-    '<div class="dist" id="abs-dist"></div><div class="legend" id="abs-leg"></div><div id="abs-rows">' + A.siswa.map(rowHtml).join('') + '</div></div>';
+    '<div class="dist" id="abs-dist"></div><div class="legend" id="abs-leg"></div>' +
+    '<div class="abs-filter"><div class="search">' + ico('search') + '<input id="abs-query" type="search" placeholder="Nama / NIS" aria-label="Cari nama atau NIS" autocomplete="off"></div>' +
+    '<select id="abs-status" aria-label="Filter kehadiran"><option value="">Semua</option><option value="absen">Tidak hadir</option>' +
+    Core.STATUS.map((q) => '<option value="' + q + '">' + Core.STATUS_NAMA[q] + '</option>').join('') + '</select></div>' +
+    '<div id="abs-result" hidden><span role="status"></span><button class="linkbtn" id="abs-reset">Atur ulang</button></div><div id="abs-rows">' + A.siswa.map(rowHtml).join('') + '</div></div>';
   el.innerHTML = h;
   el.style.paddingBottom = 'calc(var(--tabh) + env(safe-area-inset-bottom, 0px) + 112px)';
   paintSummary(); paintSave();
   bindAbsen();
 }
 
+function filterAbsen() {
+  const q = $('#abs-query').value.trim().toLowerCase(), st = $('#abs-status').value;
+  const A = U.absen, rows = $('#abs-rows').children;
+  let n = 0;
+  A.siswa.forEach((m, i) => {
+    const status = A.rec[m.id].status;
+    const cocok = (!q || m.nama.toLowerCase().includes(q) || String(m.nis ?? '').toLowerCase().includes(q)) &&
+      (!st || (st === 'absen' ? status !== 'H' : status === st));
+    rows[i].hidden = !cocok;
+    if (cocok) n++;
+  });
+  const aktif = !!(q || st);
+  $('#abs-result').hidden = !aktif;
+  $('#abs-result span').textContent = n ? n + ' dari ' + A.siswa.length + ' • Simpan seluruh kelas' : 'Tidak ada siswa yang cocok';
+  $('#abs-scroll [data-act="semuaHadir"]').hidden = aktif;
+}
+
 function bindAbsen() {
+  const cari = $('#abs-query');
+  if (cari) {
+    cari.oninput = filterAbsen;
+    $('#abs-status').onchange = filterAbsen;
+    $('#abs-reset').onclick = () => { cari.value = ''; $('#abs-status').value = ''; filterAbsen(); };
+  }
   const head = $('#abs-head'); if (!head) return;
   Motion.on('absen', (cx, cy) => lapisan(head, cx, cy, Math.min($('#abs-scroll').scrollTop, 220)));
 }
@@ -2228,12 +2271,20 @@ function paintSummary() {
   d.innerHTML = ['H', 'I', 'S', 'A'].map((s) => '<i class="' + s.toLowerCase() + '" style="flex:' + c[s] + ' 1 0"></i>').join('');
   $('#abs-leg').innerHTML = ['H', 'I', 'S', 'A'].map((s) => '<span><i class="dot" style="background:var(--' + s.toLowerCase() + '-solid)"></i>' + Core.STATUS_NAMA[s] + ' <b>' + c[s] + '</b></span>').join('');
   $('#abs-mini').innerHTML = '<b>Kelas ' + esc(k.nama) + '</b><span>Hadir ' + c.H + ', izin ' + c.I + ', sakit ' + c.S + ', alpa ' + c.A + '</span>';
+  filterAbsen();
   const cnt = $('#abs-count'); if (cnt) cnt.textContent = n + ' siswa';
 }
+const sedangSimpan = new WeakMap();
+const perluSimpanPenuh = new WeakSet();
 function paintSave() {
   const A = U.absen, b = $('#abs-save');
   if (!A.kelasId || !A.siswa.length) { b.innerHTML = ''; return; }
+  if (sedangSimpan.has(A.sesi)) { b.innerHTML = '<button class="btn primary block" disabled>Menyimpan…</button>'; return; }
   const saved = A.sesi && A.sesi.saved;
+  if (DB.memori) {
+    b.innerHTML = '<button class="btn primary block" data-act="simpan">' + (saved ? 'Tercatat sementara • Cadangkan data' : 'Catat sementara di memori') + '</button>';
+    return;
+  }
   let jam = '';
   if (saved && A.sesi.savedAt) { const d = new Date(A.sesi.savedAt); jam = Core.pad(d.getHours()) + '.' + Core.pad(d.getMinutes()); }
   b.innerHTML = '<button class="btn primary block' + (saved ? ' done' : '') + '" data-act="simpan">' + (saved ? ico('check') + 'Tersimpan' + (jam ? ' pukul ' + jam : '') : 'Simpan absensi') + '</button>';
@@ -2245,36 +2296,38 @@ function paintRow(mid, pop) {
   const old = $('.dots', row); const tmp = document.createElement('div'); tmp.innerHTML = dotsBtn(mid, r.aktif); old.replaceWith(tmp.firstChild);
 }
 
-function ensureSesi() {
+function ensureSesi(draf = true) {
   const A = U.absen;
   if (A.sesi) return A.sesi;
   const s = { id: Core.uid(), kelasId: A.kelasId, tanggal: A.tanggal, ke: computeKe(A.kelasId, A.tanggal), materi: '', saved: false, sem: Core.semKey(S.set), createdAt: new Date().toISOString() };
-  S.sesi.push(s); A.sesi = s; persist('sesi', s);
-  persistSemuaRek();
+  S.sesi.push(s); A.sesi = s;
+  if (draf) simpanDraf(s);
   return s;
 }
-function persistSemuaRek() {
-  const A = U.absen, arr = [];
-  A.siswa.forEach((m) => {
-    const key = A.sesi.id + ':' + m.id, d = A.rec[m.id];
+function susunRekam(mid) {
+  const A = U.absen;
+  const ids = mid == null ? A.siswa.map((m) => m.id) : [mid];
+  return ids.map((id) => {
+    const key = A.sesi.id + ':' + id, d = A.rec[id];
     let r = rekMap.get(key);
-    if (!r) { r = { id: key, sesiId: A.sesi.id, siswaId: m.id, kelasId: A.kelasId, status: d.status, aktif: d.aktif, catatan: '' }; S.rekam.push(r); rekMap.set(key, r); }
+    if (!r) { r = { id: key, sesiId: A.sesi.id, siswaId: id, kelasId: A.kelasId, status: d.status, aktif: d.aktif, catatan: '' }; S.rekam.push(r); rekMap.set(key, r); }
     else { r.status = d.status; r.aktif = d.aktif; }
-    arr.push(r);
+    return r;
   });
-  DB.taruh('rekam', arr).catch(galat);
+}
+function simpanDraf(sesi, mid) {
+  DB.simpanSesi(sesi, susunRekam(mid)).catch((e) => {
+    perluSimpanPenuh.add(sesi);
+    galat(e);
+  });
 }
 function sentuhRek(mid) {
-  const A = U.absen;
-  if (!A.sesi) { ensureSesi(); }
-  else {
-    const key = A.sesi.id + ':' + mid, d = A.rec[mid];
-    let r = rekMap.get(key);
-    if (!r) { r = { id: key, sesiId: A.sesi.id, siswaId: mid, kelasId: A.kelasId, status: d.status, aktif: d.aktif, catatan: '' }; S.rekam.push(r); rekMap.set(key, r); }
-    else { r.status = d.status; r.aktif = d.aktif; }
-    persist('rekam', r);
-  }
-  if (A.sesi.saved) { A.sesi.saved = false; persist('sesi', A.sesi); paintSave(); }
+  const lengkap = !U.absen.sesi || sedangSimpan.has(U.absen.sesi) || perluSimpanPenuh.has(U.absen.sesi);
+  const sesi = ensureSesi(false);
+  sedangSimpan.delete(sesi);
+  sesi.saved = false;
+  simpanDraf(sesi, lengkap ? null : mid);
+  paintSave();
 }
 function setStatus(mid, st) {
   const d = U.absen.rec[mid]; if (!d || d.status === st) return;
@@ -2287,24 +2340,53 @@ function siklusAktif(mid) {
   if (d.aktif && d.status !== 'H') d.status = 'H';
   vib(6); paintRow(mid, true); paintSummary(); sentuhRek(mid);
 }
-function semuaHadir() {
-  const A = U.absen; A.siswa.forEach((m) => { A.rec[m.id].status = 'H'; });
-  A.siswa.forEach((m, i) => { paintRow(m.id, false); const r = $('.arow[data-m="' + m.id + '"]'); if (r) { r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); } });
-  vib(12); paintSummary();
-  if (A.sesi) { persistSemuaRek(); if (A.sesi.saved) { A.sesi.saved = false; persist('sesi', A.sesi); paintSave(); } }
+async function semuaHadir() {
+  const A = U.absen, c = absCounts(), sesi = A.sesi;
+  if (!c.I && !c.S && !c.A) return toast('Semua siswa sudah hadir');
+  if (!await tanya({ title: 'Tandai semua hadir?', text: c.I + ' izin, ' + c.S + ' sakit dan ' + c.A + ' alpa di seluruh kelas akan diubah menjadi hadir.', ya: 'Ubah semua' })) return;
+  Sheet.close();
+  if (sesi !== A.sesi) return;
+  A.siswa.forEach((m) => {
+    if (A.rec[m.id].status === 'H') return;
+    A.rec[m.id].status = 'H'; paintRow(m.id, true);
+  });
+  vib(12); paintSummary(); sentuhRek();
   toast('Semua siswa ditandai hadir');
 }
-function simpanAbsen() {
-  const A = U.absen; if (!A.siswa.length) return;
-  ensureSesi(); persistSemuaRek();
-  A.sesi.saved = true; A.sesi.savedAt = new Date().toISOString(); persist('sesi', A.sesi);
-  S.ui.lastKelas = A.kelasId; saveUi();
-  paintSave(); perayaan(); vib([14, 50, 18]);
+async function simpanAbsen() {
+  const A = U.absen;
+  if (!A.siswa.length || sedangSimpan.has(A.sesi)) return;
+  if (DB.memori && A.sesi && A.sesi.saved) return cadangkan();
+  const sesi = ensureSesi(false), savedAt = new Date().toISOString();
+  const token = {}; sedangSimpan.set(sesi, token); paintSave();
+  try {
+    await DB.simpanSesi({ ...sesi, saved: true, savedAt }, susunRekam());
+  } catch (e) {
+    console.error(e);
+    if (sedangSimpan.get(sesi) === token) {
+      sedangSimpan.delete(sesi);
+      perluSimpanPenuh.add(sesi);
+      sesi.saved = false;
+      if (A.sesi === sesi) paintSave();
+      toast('Absensi gagal disimpan. Coba lagi atau cadangkan data sebelum menutup aplikasi.', 6000);
+    }
+    return;
+  }
+  if (sedangSimpan.get(sesi) !== token || !S.sesi.includes(sesi)) return;
+  sedangSimpan.delete(sesi);
+  perluSimpanPenuh.delete(sesi);
+  Object.assign(sesi, { saved: true, savedAt });
+  S.ui.lastKelas = sesi.kelasId; saveUi();
+  if (A.sesi !== sesi || U.tab !== 'absen') return;
+  paintSave();
+  if (DB.memori) return toast('Data hanya bertahan selama aplikasi terbuka. Cadangkan sekarang.', 6000);
+  perayaan(); vib([14, 50, 18]);
   const c = absCounts(), k = kelasById(A.kelasId);
   toast('Kelas ' + k.nama + ' tersimpan: ' + c.H + ' hadir, ' + (c.I + c.S) + ' izin atau sakit, ' + c.A + ' alpa', 3600);
 }
 
 function formPertemuan() {
+  if (sedangSimpan.has(U.absen.sesi)) return toast("Tunggu hingga penyimpanan selesai");
   const A = U.absen; if (!A.kelasId) return;
   Sheet.show({
     title: 'Pertemuan ' + Core.fmtPendek(A.tanggal),
@@ -5058,7 +5140,7 @@ async function hapusCatatan(mid) {
 }
 /* perbarui tampilan tanpa merender ulang absen (agar status yang belum disimpan tidak hilang) */
 function refreshCatatan(mid) {
-  if (U.tab === 'absen' && $('#abs-rows')) { const r = $('.arow[data-m="' + mid + '"]'); if (r) { const i = U.absen.siswa.findIndex((x) => x.id === mid); const t = document.createElement('div'); t.innerHTML = rowHtml(U.absen.siswa[i], i); r.replaceWith(t.firstChild); } }
+  if (U.tab === 'absen' && $('#abs-rows')) { const r = $('.arow[data-m="' + mid + '"]'); if (r) { const i = U.absen.siswa.findIndex((x) => x.id === mid); const t = document.createElement('div'); t.innerHTML = rowHtml(U.absen.siswa[i], i); r.replaceWith(t.firstChild); filterAbsen(); } }
   else if (U.tab !== 'absen') refresh();
   if (U.detail) renderDetail();
 }
