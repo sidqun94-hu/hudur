@@ -1,4 +1,4 @@
-# Hudur 15.1
+# Hudur 15.2
 
 Hudur adalah aplikasi absensi siswa yang bisa dipasang dari peramban. Guru dapat mencatat kehadiran dan keaktifan, mengelola nilai, mengimpor daftar kelas dari Excel, serta mencetak rekap. Data utama tersimpan di IndexedDB pada perangkat dan profil peramban yang digunakan.
 
@@ -15,7 +15,7 @@ Jika penyimpanan gagal, coba lagi dan cadangkan data sebelum menutup aplikasi. J
 
 Gunakan server statis dari akar repositori, misalnya `npx --yes http-server . -c-1`, lalu buka `http://localhost:8080`. Tidak diperlukan proses build. Untuk penggunaan di sekolah, gunakan HTTPS. Lihat [petunjuk pemasangan](PETUNJUK.txt).
 
-Sebelum memperbarui, cadangkan data. Pertahankan alamat situs yang sama agar data lokal tetap dapat diakses. Buka aplikasi saat daring, tutup semua tab Hudur, lalu buka kembali. Periksa versi di Pengaturan dan uji akses luring. Versi 15.1 tidak mengubah skema IndexedDB; cadangan dari versi 14.2 tetap dapat dipulihkan.
+Sebelum memperbarui, cadangkan data. Pertahankan alamat situs yang sama agar data lokal tetap dapat diakses. Buka aplikasi saat daring, tutup semua tab Hudur, lalu buka kembali. Periksa versi di Pengaturan dan uji akses luring. Versi 15.2 tidak mengubah skema IndexedDB; cadangan dari versi 14.2 dan 15.1 tetap dapat dipulihkan.
 
 ## Pengujian otomatis
 
@@ -32,6 +32,6 @@ Pengujian memakai server lokal sementara, profil Chrome terisolasi, dan empat si
 
 1. Kembangkan dan coba di `uji15/` (data dan cache terpisah dari versi utama).
 2. Jalankan `python3 alat/rilis.py` untuk membuat `index.html` dan `sw.js` versi utama dari `uji15/`. Jangan menyunting `index.html` langsung.
-3. Uji: `node tests/absen.cjs`, `UTAMA=1 node tests/jurnal-nilai.cjs`, `UTAMA=1 node tests/barang.cjs`, dan `node tests/pindah.cjs <folder versi lama>` untuk memastikan data lama tetap utuh.
+3. Uji: `node tests/absen.cjs`, `UTAMA=1 node tests/jurnal-nilai.cjs`, `UTAMA=1 node tests/barang.cjs`, `UTAMA=1 node tests/pulang.cjs`, dan `node tests/pindah.cjs <folder versi lama>` untuk memastikan data lama tetap utuh.
 
 Repo ini publik. Jangan menaruh data siswa atau kode rahasia di dalamnya.

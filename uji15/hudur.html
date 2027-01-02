@@ -1696,11 +1696,11 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Hudur 15 Uji', ver: '15.1', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Hudur 15 Uji', ver: '15.2', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
-const S = { ujian: {}, wali: { hari: {}, bina: {}, catatan: {}, barang: {} }, nilai: {}, nilaiKol: {}, kelas: [], siswa: [], sesi: [], rekam: [], set: Object.assign({}, Core.DEFAULTS), ui: {}, foto: { avatar: '', hero: '' } };
+const S = { ujian: {}, wali: { hari: {}, bina: {}, catatan: {}, barang: {}, pulang: {} }, nilai: {}, nilaiKol: {}, kelas: [], siswa: [], sesi: [], rekam: [], set: Object.assign({}, Core.DEFAULTS), ui: {}, foto: { avatar: '', hero: '' } };
 const U = { tab: 'home', jh: null, absen: { kelasId: null, tanggal: null, siswa: [], sesi: null, rec: {} }, rekap: { mode: 'hadir', kelasId: null, periode: 'semester', sem: null }, detail: null, cari: '' };
 let rekMap = new Map();
 const getRec = (sid, mid) => rekMap.get(sid + ':' + mid);
@@ -2136,7 +2136,7 @@ function renderHome() {
       '<div class="hero-name">' + esc(k.nama) + '</div><div class="hero-mapel">' + esc(k.mapel) + '</div>' +
       '<div class="hero-time">' + (jb ? '<span>' + ico('clock') + jb.waktu + '</span>' : '') + '<span>' + ico('users') + n + ' siswa</span></div>' + aksi + '</div></div></section>';
     h += agendaDepan() + jurnalKartu() + peringatan;
-    const att = perhatian(), wk = kelasById(waliKid()), wd = wk && hariDoc(wk.id, today()), wBelum = wk && !liburInfo(today()) && !(wd && wd.saved) || (wk && binaTelat(wk.id).length);
+    const att = perhatian(), wk = kelasById(waliKid()), wd = wk && hariDoc(wk.id, today()), wBelum = wk && !liburInfo(today()) && !(wd && wd.saved) || (wk && (binaTelat(wk.id).length || pulangLewat(wk.id).length));
     const cp = (a, i, t, x) => '<button ' + a + '><span class="cp-i' + (x || '') + '">' + i + '</span>' + t + '</button>';
     h += '<nav class="a-cepat" aria-label="Akses cepat">' + cp('data-act="nilaiCepat" data-k="' + k.id + '"', ico('edit'), 'Isi nilai') +
       cp('data-act="waliBuka"' + (wBelum ? ' aria-label="Wali ' + esc(wk.nama) + ', ada yang perlu diisi hari ini"' : ''), ico('shield') + (wBelum ? '<i></i>' : ''), wk ? 'Wali ' + esc(wk.nama) : 'Wali kelas') +
@@ -3291,8 +3291,9 @@ async function eksporIcs() {
 /* Absen Siswa · ruang wali kelas: absen harian, siswa dan kontak orang tua, pembinaan, rekap S/I/A.
    Terpisah dari absen mapel, tetapi memakai daftar siswa rombel yang sama.
    Disimpan di store meta: 'wh:<kelas>|<tanggal>' absen harian, 'wb:<id>' pembinaan, 'wc:<kelas>|<semester>' catatan rapor. */
-const WALI_KOSONG = () => ({ hari: {}, bina: {}, catatan: {}, barang: {} });
-const WP = { hari: 'wh:', bina: 'wb:', catatan: 'wc:', barang: 'wg:' };
+const WALI_KOSONG = () => ({ hari: {}, bina: {}, catatan: {}, barang: {}, pulang: {} });
+const WALI_ID = ['bina', 'barang', 'pulang']; /* jenis catatan yang memakai id sendiri */
+const WP = { hari: 'wh:', bina: 'wb:', catatan: 'wc:', barang: 'wg:', pulang: 'wp:' };
 const ST4 = ['H', 'I', 'S', 'A'];
 const JENIS_BINA = ['Kehadiran', 'Kedisiplinan', 'Akademik', 'Ibadah', 'Kesehatan', 'Prestasi', 'Lainnya'];
 const W = { on: false, tab: 'harian', tgl: null, bulan: '', sem: null, cari: '' };
@@ -3300,17 +3301,17 @@ const W = { on: false, tab: 'harian', tgl: null, bulan: '', sem: null, cari: '' 
 const waliKid = () => { const k = S.set.waliKelas && kelasById(S.set.waliKelas); return k ? rid(k.id) : ''; };
 const simpanWali = (j, q) => persist('meta', { k: WP[j] + q, v: S.wali[j][q] });
 const buangWali = (j, qs) => { qs.forEach((q) => delete S.wali[j][q]); if (qs.length) persistDel('meta', qs.map((q) => WP[j] + q)); };
-const jumlahWali = (o) => (o ? Object.keys(o.hari || {}).length + Object.keys(o.bina || {}).length + Object.keys(o.catatan || {}).length + Object.keys(o.barang || {}).length : 0);
+const jumlahWali = (o) => (o ? Object.keys(o.hari || {}).length + Object.keys(o.bina || {}).length + Object.keys(o.catatan || {}).length + Object.keys(o.barang || {}).length + Object.keys(o.pulang || {}).length : 0);
 const barisWali = (o) => [].concat.apply([], Object.keys(WP).map((j) => Object.keys((o || {})[j] || {}).map((q) => ({ k: WP[j] + q, v: o[j][q] }))));
 const batasWali = () => Object.assign({ alpa: 3, beruntun: 2, hadir: 85 }, S.set.waliBatas || {});
 
 /* ---------- ikut terhapus atau berpindah bersama kelas dan siswa ---------- */
 function waliKelasDihapus(id, baru) {
   Object.keys(WP).forEach((j) => {
-    const milik = Object.keys(S.wali[j]).filter((q) => (j === 'bina' || j === 'barang' ? S.wali[j][q].kid === id : q.slice(0, q.indexOf('|')) === id));
+    const milik = Object.keys(S.wali[j]).filter((q) => (WALI_ID.includes(j) ? S.wali[j][q].kid === id : q.slice(0, q.indexOf('|')) === id));
     if (baru) milik.forEach((q) => {
       const v = S.wali[j][q];
-      if (j === 'bina' || j === 'barang') { v.kid = baru; simpanWali(j, q); return; }
+      if (WALI_ID.includes(j)) { v.kid = baru; simpanWali(j, q); return; }
       const q2 = baru + q.slice(q.indexOf('|')); if (j === 'hari') v.kid = baru;
       S.wali[j][q2] = v; simpanWali(j, q2); buangWali(j, [q]);
     }); else buangWali(j, milik);
@@ -3319,7 +3320,7 @@ function waliKelasDihapus(id, baru) {
 }
 function waliSiswaDihapus(mid) {
   Object.keys(S.wali.hari).forEach((q) => { const d = S.wali.hari[q]; if (d.st[mid]) { delete d.st[mid]; delete d.ket[mid]; simpanWali('hari', q); } });
-  ['bina', 'barang'].forEach((j) => buangWali(j, Object.keys(S.wali[j]).filter((q) => S.wali[j][q].mid === mid)));
+  WALI_ID.forEach((j) => buangWali(j, Object.keys(S.wali[j]).filter((q) => S.wali[j][q].mid === mid)));
   Object.keys(S.wali.catatan).forEach((q) => { if (S.wali.catatan[q][mid]) { delete S.wali.catatan[q][mid]; simpanWali('catatan', q); } });
 }
 
@@ -3357,7 +3358,7 @@ function kartuWali(diBeranda) {
   if (!k) return diBeranda ? '' : '<button class="wr-ajak" data-act="waliPilih"><span class="mx-i">' + ico('shield') + '</span><span><b>Anda wali kelas?</b><small>Aktifkan absen harian, kontak orang tua, dan buku pembinaan</small></span>' + ico('arrow') + '</button>';
   const d = hariDoc(kid, today()), t = binaTelat(kid).length, p = perhatianWali(kid).length;
   const sub = d && d.saved ? 'Sudah diabsen' : liburInfo(today()) || 'Belum diabsen';
-  const ex = t ? t + ' tindak lanjut jatuh tempo' : p ? p + ' perlu perhatian' : '';
+  const lp = pulangLewat(kid).length, ex = lp ? lp + ' siswa lewat batas izin pulang' : t ? t + ' tindak lanjut jatuh tempo' : p ? p + ' perlu perhatian' : '';
   return '<button class="wr-kartu" data-act="waliBuka"><span class="badge">' + esc(k.nama) + '</span><span class="row-main"><b>Wali kelas ' + esc(k.nama) + '</b><span>' + sub + (ex ? ', ' + ex : '') + '</span></span>' + (d && d.saved ? ico('check') : ico('arrow')) + '</button>';
 }
 function waliPilih() {
@@ -3387,13 +3388,13 @@ function waliBuka(t) {
 function waliTutup() { W.on = false; W.tgl = null; $('#wali').classList.remove('on'); if (U.tab === 'home') renderHome(); else if (U.tab === 'kelas') renderKelas(); }
 
 /* ======================= LAYAR ======================= */
-const TAB_WALI = [['harian', 'Harian'], ['siswa', 'Siswa'], ['bina', 'Bina'], ['barang', 'Barang'], ['rekap', 'Rekap']];
+const TAB_WALI = [['harian', 'Harian'], ['siswa', 'Siswa'], ['bina', 'Bina'], ['pulang', 'Pulang'], ['barang', 'Barang'], ['rekap', 'Rekap']];
 function renderWali() {
   const el = $('#wali'), kid = waliKid(), k = kelasById(kid);
   if (!k) { W.on = false; el.classList.remove('on'); return; }
   const lama = $('.scroll', el), top = lama && el.dataset.tab === W.tab ? lama.scrollTop : 0, idx = TAB_WALI.findIndex((t) => t[0] === W.tab);
   el.dataset.tab = W.tab;
-  const isi = { harian: waliHarian, siswa: waliSiswa, bina: waliBina, barang: waliBarang, rekap: waliRekap }[W.tab](kid, k);
+  const isi = { harian: waliHarian, siswa: waliSiswa, bina: waliBina, pulang: waliPulang, barang: waliBarang, rekap: waliRekap }[W.tab](kid, k);
   if (['harian','siswa'].includes(W.tab)) isi.h = cariWali() + isi.h;
   if(W.tab==='rekap') isi.h = '<button class="v-card" data-act="bk">Kesiswaan &amp; BK · Tinjau kehadiran →</button>'+isi.h;
   el.innerHTML = '<div class="wr-top"><button class="iconbtn" data-act="waliTutup" aria-label="Kembali">' + ico('back') + '</button><h1>Wali kelas ' + esc(k.nama) + '<small>' + siswaKelas(kid, true).length + ' siswa, ' + esc(Core.semNama(S.set)) + '</small></h1><button class="iconbtn" data-act="waliAtur" aria-label="Pengaturan wali kelas">' + ico('gear') + '</button></div>' +
@@ -3404,7 +3405,7 @@ function renderWali() {
 
 /* ---------- harian ---------- */
 function daftarHarian(kid, d) { return siswaKelas(kid, false).filter((m) => m.aktif !== false || (d && d.st[m.id])); }
-const stHarian = (d, mid) => (d && d.saved ? d.st[mid] || '' : (d && d.st[mid]) || 'H');
+const stHarian = (d, mid) => (d && d.saved ? d.st[mid] || '' : (d && d.st[mid]) || stPulang(mid, W.tgl));
 function hitungDaftar(kid, d) { const c = { H: 0, I: 0, S: 0, A: 0 }; daftarHarian(kid, d).forEach((m) => { const s = stHarian(d, m.id); if (s) c[s]++; }); return c; }
 const ringkasHarian = (kid, d) => { const c = hitungDaftar(kid, d); return ST4.map((s) => '<div class="st-' + s + '"><b>' + c[s] + '</b><span>' + Core.STATUS_NAMA[s] + '</span></div>').join(''); };
 const barHarian = d => ringkasSimpan(hitungDaftar(waliKid(),d)) + '<button class="btn primary' + (d?.saved?' done':'') + '" data-act="waliSimpan">' + (DB.memori?'Sementara':d?.saved?'Tersimpan':'Simpan') + '</button>';
@@ -3412,7 +3413,7 @@ function barisHarian(m, d) {
   const s = stHarian(d, m.id);
   return '<div class="wr-r" data-m="' + m.id + '"><button class="nm" data-act="waliProfil" data-m="' + m.id + '">' + esc(m.no||'')+' '+esc(m.nama) + '</button>'+ duaStatus(m,s,true) +
 
-    (s && s !== 'H' ? '<div class="wr-ket"><input type="text" maxlength="120" data-ket="' + m.id + '" placeholder="Keterangan" aria-label="Keterangan ' + esc(m.nama) + '" value="' + esc((d && d.ket[m.id]) || '') + '"><button class="btn ghost sm" data-act="waliWa" data-m="' + m.id + '" data-j="' + s + '" data-t="' + W.tgl + '">' + ico('chat') + 'Kabari</button></div>' : '') + '</div>';
+    (s && s !== 'H' ? '<div class="wr-ket"><input type="text" maxlength="120" data-ket="' + m.id + '" placeholder="Keterangan" aria-label="Keterangan ' + esc(m.nama) + '" value="' + esc((d && d.ket[m.id]) || (d && d.saved ? '' : ketPulang(m.id, W.tgl))) + '"><button class="btn ghost sm" data-act="waliWa" data-m="' + m.id + '" data-j="' + s + '" data-t="' + W.tgl + '">' + ico('chat') + 'Kabari</button></div>' : '') + '</div>';
 }
 function waliHarian(kid, k) {
   const d = hariDoc(kid, W.tgl), ms = daftarHarian(kid, d), hariIni = today();
@@ -3422,7 +3423,7 @@ function waliHarian(kid, k) {
   let h = '<div class="wr-tgl"><button class="iconbtn" data-act="waliGeser" data-n="-1" aria-label="Hari sebelumnya">' + ico('back') + '</button><label><b>' + (W.tgl === hariIni ? 'Hari ini' : Core.HARI_PANJANG[dow]) + '</b><span>' + Core.fmtPanjang(W.tgl) + '</span><input type="date" id="wr-date" max="' + hariIni + '" value="' + W.tgl + '" aria-label="Pilih tanggal"></label><button class="iconbtn maju" data-act="waliGeser" data-n="1" aria-label="Hari berikutnya"' + (W.tgl >= hariIni ? ' disabled' : '') + '>' + ico('back') + '</button></div>' +
     '<div class="stat-grid wr-sum" id="wr-sum">' + ringkasHarian(kid, d) + '</div>';
   if (sesi && !(d && d.saved)) h += '<button class="wr-salin" data-act="waliSalin" data-s="' + sesi.id + '">' + ico('down') + 'Ambil dari absen ' + esc(kelasById(sesi.kelasId).mapel) + ' tanggal ini</button>';
-  h += '<p class="note wr-hint">' + (d && d.saved ? '' : liburInfo(W.tgl) ? esc(liburInfo(W.tgl)) + '. Tidak perlu diisi.' : 'Semua dianggap hadir. Tandai yang izin, sakit, atau alpa, lalu simpan.') + '</p><div class="wr-l">' + ms.map((m) => barisHarian(m, d)).join('') + '</div>' +
+  h += '<p class="note wr-hint">' + (d && d.saved ? '' : liburInfo(W.tgl) ? esc(liburInfo(W.tgl)) + '. Tidak perlu diisi.' : hintPulang(kid) + (hintPulang(kid) ? 'Selain itu dianggap hadir.' : 'Semua dianggap hadir. Tandai yang izin, sakit, atau alpa, lalu simpan.')) + '</p><div class="wr-l">' + ms.map((m) => barisHarian(m, d)).join('') + '</div>' +
     (d ? '<button class="linkbtn wr-hapus" data-act="waliHapusHari">Hapus absen tanggal ini</button>' : '');
   return { h, bar: barHarian(d) };
 }
@@ -3465,7 +3466,7 @@ async function waliSimpan() {
   if(menulisHari.has(d))return;
   if(DB.memori)return toast('Penyimpanan tidak tersedia. Cadangkan data sebelum menutup aplikasi.');
   if (d.saved) { toast('Sudah tersimpan'); return; }
-  siswaKelas(kid, true).forEach((m) => { if (!d.st[m.id]) d.st[m.id] = 'H'; });
+  siswaKelas(kid, true).forEach((m) => { if (!d.st[m.id]) d.st[m.id] = stPulang(m.id, d.tgl); const kp = ketPulang(m.id, d.tgl); if (kp && d.st[m.id] !== 'H' && !d.ket[m.id]) d.ket[m.id] = kp; });
   if(!await tulisHarian(d,true))return;
   vib(16); if(!W.on || W.tab!=='harian'|| W.tgl!==d.tgl) return;
   const c = hitungDaftar(kid, d), tak = c.I + c.S + c.A; renderWali();
@@ -3508,7 +3509,7 @@ function waliProfil(mid) {
       nilaiProfil(m) +
       '<button class="cat-card' + (ct ? ' has' : '') + '" data-act="waliCatatan" data-m="' + mid + '"><span class="ch">' + ico('note') + '<b>Catatan wali kelas untuk rapor</b><em>' + (ct ? 'Ubah' : 'Tulis') + '</em></span><span class="ct' + (ct ? '' : ' muted') + '">' + (ct ? esc(ct) : 'Belum ada. Aplikasi bisa menyusun drafnya dari data kehadiran.') + '</span></button>' +
       '<div class="lbl" style="margin:16px 0 4px">Riwayat tidak hadir semester ini</div>' + (tak.length ? tak.slice(0, 12).map((d) => '<div class="wr-rw"><span class="cs st-' + d.st[mid] + '">' + Core.STATUS_NAMA[d.st[mid]] + '</span><span>' + Core.fmtPanjang(d.tgl) + (d.ket[mid] ? '<small>' + esc(d.ket[mid]) + '</small>' : '') + '</span></div>').join('') + (tak.length > 12 ? '<p class="note">dan ' + (tak.length - 12) + ' hari lainnya</p>' : '') : '<p class="note">' + (c.n ? 'Selalu hadir.' : 'Belum ada absen harian.') + '</p>') +
-      '<div class="lbl" style="margin:16px 0 4px">Pembinaan</div>' + (bn.length ? bn.map(kartuBina).join('') : '<p class="note">Belum ada catatan pembinaan.</p>') + barangProfil(mid),
+      '<div class="lbl" style="margin:16px 0 4px">Pembinaan</div>' + (bn.length ? bn.map(kartuBina).join('') : '<p class="note">Belum ada catatan pembinaan.</p>') + pulangProfil(mid) + barangProfil(mid),
     foot: '<button class="btn ghost" data-act="waliLaporan" data-m="' + mid + '">Cetak laporan</button><button class="btn primary" data-act="tutup">Selesai</button>'
   });
 }
@@ -5549,4 +5550,4 @@ function pasangKembali() {
   ['pointerup', 'touchend', 'click', 'keydown'].forEach((n) => document.addEventListener(n, isi, { capture: true, passive: true }));
   window.addEventListener('popstate', () => { if (abaikan) { abaikan--; return; } kembali(false); });
 }
-</script><script src="fitur15.js"></script><script src="fitur151.js"></script><script src="barang.js"></script></body></html>
+</script><script src="fitur15.js"></script><script src="fitur151.js"></script><script src="barang.js"></script><script src="pulang.js"></script></body></html>

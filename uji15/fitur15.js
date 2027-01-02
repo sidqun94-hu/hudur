@@ -130,7 +130,7 @@ function buku(){
         days=hariRentang(mundur(last,6),last);
         const locks=days.map(t=>{const d=hariDoc(kid,t);return d?(d.saved?'Ada':'Draf'):liburInfo(t)?'Libur':'';});
         area.innerHTML='<table><thead><tr><th>Siswa</th>'+days.map((t,i)=>'<th>'+t.slice(8)+'/'+t.slice(5,7)+'<br>'+(locks[i]||'<input type="checkbox" aria-label="Periksa '+t+'" value="'+i+'">')+'</th>').join('')+
-        '</tr></thead><tbody>'+ms.map((m,j)=>'<tr><td>'+esc(m.nama)+'</td>'+days.map((t,i)=>'<td>'+(locks[i]?esc(hariDoc(kid,t)?.st[m.id]||'—'):'<select aria-label="'+esc(m.nama+' '+t)+'" data-day="'+i+'" data-index="'+j+'"><option value="H">H</option><option>I</option><option>S</option><option>A</option></select>')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+        '</tr></thead><tbody>'+ms.map((m,j)=>'<tr><td>'+esc(m.nama)+'</td>'+days.map((t,i)=>'<td>'+(locks[i]?esc(hariDoc(kid,t)?.st[m.id]||'—'):'<select aria-label="'+esc(m.nama+' '+t)+'" data-day="'+i+'" data-index="'+j+'">'+['H','I','S','A'].map(x=>'<option value="'+x+'"'+(x===stPulang(m.id,t)?' selected':'')+'>'+x+'</option>').join('')+'</select>')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
         update();
       };
       draw();until.onchange=draw;

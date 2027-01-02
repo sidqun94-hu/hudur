@@ -119,11 +119,11 @@ function teksBarang(o) {
   const g = kelompokBarang(o.d.l, 'barang');
   return '*' + o.judul + '*\nPer ' + Core.fmtPanjang(today()) + ', ' + o.st + '\n\n' + g.map((x) => x[0] + ' (' + x[1].length + ')\n' + x[1].map((b, i) => (i + 1) + '. ' + siswaById(b.mid).nama + ', ' + (beres(b) ? BERES[b.status] : KONDISI[b.kondisi]).toLowerCase() + (b.ket ? ', ' + b.ket : '')).join('\n')).join('\n\n') + (S.set.nama ? '\n\nWali kelas: ' + S.set.nama : '');
 }
-function barangKirim() {
-  const o = bahanBarang(); if (!o.d.l.length) return toast('Belum ada catatan untuk dikirim');
+/* lembar kirim, dipakai juga oleh laporan siswa pulang */
+function lembarKirim(o) {
   Sheet.show({
-    title: 'Kirim rekap',
-    body: '<p class="note" style="margin-top:0">Isinya mengikuti saringan yang sedang tampil: ' + o.d.l.length + ' catatan, ' + o.st + '. Periksa dulu, lalu pilih cara mengirimnya.</p><div class="field"><label for="bk-t">Teks rekap</label><textarea id="bk-t" rows="9" maxlength="8000">' + esc(teksBarang(o)) + '</textarea></div><div class="menu-ex"><button class="mx" id="bk-wa"><span class="mx-i">' + ico('chat') + '</span><span><b>Kirim lewat WhatsApp</b><small>Anda memilih penerimanya di WhatsApp</small></span></button><button class="mx" id="bk-c"><span class="mx-i">' + ico('note') + '</span><span><b>Salin teks</b><small>Tempel di aplikasi mana pun</small></span></button><button class="mx" data-act="barangPdf"><span class="mx-i">' + ico('up') + '</span><span><b>Cetak / PDF</b><small>Tabel dengan kop dan tanda tangan</small></span></button><button class="mx" data-act="barangExcel"><span class="mx-i">' + ico('down') + '</span><span><b>Excel</b><small>Satu baris per catatan</small></span></button></div>',
+    title: o.title,
+    body: '<p class="note" style="margin-top:0">' + esc(o.note) + '</p><div class="field"><label for="bk-t">Teks rekap</label><textarea id="bk-t" rows="9" maxlength="8000">' + esc(o.teks) + '</textarea></div><div class="menu-ex"><button class="mx" id="bk-wa"><span class="mx-i">' + ico('chat') + '</span><span><b>Kirim lewat WhatsApp</b><small>Anda memilih penerimanya di WhatsApp</small></span></button><button class="mx" id="bk-c"><span class="mx-i">' + ico('note') + '</span><span><b>Salin teks</b><small>Tempel di aplikasi mana pun</small></span></button><button class="mx" data-act="' + o.pdf + '"><span class="mx-i">' + ico('up') + '</span><span><b>Cetak / PDF</b><small>Tabel dengan kop dan tanda tangan</small></span></button><button class="mx" data-act="' + o.excel + '"><span class="mx-i">' + ico('down') + '</span><span><b>Excel</b><small>Satu baris per catatan</small></span></button></div>',
     foot: '<button class="btn primary" data-act="tutup">Selesai</button>',
     onMount: (s) => {
       $('#bk-wa', s).addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent($('#bk-t', s).value), '_blank', 'noopener'));
@@ -131,13 +131,17 @@ function barangKirim() {
     }
   });
 }
+function barangKirim() {
+  const o = bahanBarang(); if (!o.d.l.length) return toast('Belum ada catatan untuk dikirim');
+  lembarKirim({ title: 'Kirim rekap', note: 'Isinya mengikuti saringan yang sedang tampil: ' + o.d.l.length + ' catatan, ' + o.st + '. Periksa dulu, lalu pilih cara mengirimnya.', teks: teksBarang(o), pdf: 'barangPdf', excel: 'barangExcel' });
+}
 const barisRekapBr = (o) => o.d.l.map((b, i) => { const m = siswaById(b.mid); return [i + 1, m.nis || '', m.nama, b.barang, KONDISI[b.kondisi], Core.fmtPendek(b.tgl) + ' ' + b.tgl.slice(0, 4), b.ket, beres(b) ? BERES[b.status] + ' ' + Core.fmtPendek(b.tglBeres || b.tgl) : 'Belum beres']; });
 const KEPALA_BR = ['No', 'NIS', 'Nama siswa', 'Barang', 'Keadaan', 'Tanggal', 'Keterangan', 'Status'];
-function barangPdf() {
-  const o = bahanBarang();
-  Sheet.close().then(() => jalankanCetak('<section class="lp">' + kopLp('Rekap wali kelas') + '<h1 class="lp-h">' + hx(o.judul.toUpperCase()) + '</h1>' + metaLp([['Kelas', o.k.nama], ['Per tanggal', Core.fmtPanjang(today())], ['Status', o.st], ['Jumlah', o.d.l.length + ' catatan, ' + new Set(o.d.l.map((b) => b.mid)).size + ' siswa']]) + tabelV(KEPALA_BR, barisRekapBr(o)) +
+function cetakRekapWali(o, meta, kepala, baris) {
+  Sheet.close().then(() => jalankanCetak('<section class="lp">' + kopLp('Rekap wali kelas') + '<h1 class="lp-h">' + hx(o.judul.toUpperCase()) + '</h1>' + metaLp(meta) + tabelV(kepala, baris) +
     '<div class="lp-ttd"><div><span>Mengetahui,</span><span>Kepala Madrasah</span><i></i><span class="gr">(................................)</span></div><div><span>' + hx(Core.fmtPanjang(today())) + '</span><span>Wali kelas ' + hx(o.k.nama) + '</span><i></i><span class="gr"><b>' + hx(S.set.nama || '................................') + '</b></span></div></div></section>', bersih(o.judul)));
 }
+function barangPdf() { const o = bahanBarang(); cetakRekapWali(o, [['Kelas', o.k.nama], ['Per tanggal', Core.fmtPanjang(today())], ['Status', o.st], ['Jumlah', o.d.l.length + ' catatan, ' + new Set(o.d.l.map((b) => b.mid)).size + ' siswa']], KEPALA_BR, barisRekapBr(o)); }
 function barangExcel() { const o = bahanBarang(); return excelV(bersih(o.judul), 'Per ' + Core.fmtPanjang(today()) + ' · ' + o.st, KEPALA_BR, barisRekapBr(o), [6, 14, 32, 18, 14, 18, 34, 24]); }
 /* di profil siswa milik wali */
 function barangProfil(mid) {
