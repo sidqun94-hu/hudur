@@ -2,8 +2,9 @@
 const { chromium } = require('playwright-core');
 const assert = require('node:assert/strict');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
-const akar = path.join(__dirname, '..', 'uji15'), mime = { '.css': 'text/css', '.js': 'application/javascript', '.html': 'text/html', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
-const server = http.createServer((q, s) => { const f = new URL(q.url, 'http://x').pathname.slice(1) || 'hudur.html'; if (!/^(fonts\/)?[\w.-]+$/.test(f) || !fs.existsSync(path.join(akar, f))) return s.writeHead(404).end(); s.setHeader('Content-Type', mime[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(path.join(akar, f)).pipe(s); });
+const utama = !!process.env.UTAMA, hal = utama ? 'index.html' : 'hudur.html'; /* UTAMA=1 menguji versi utama */
+const akar = utama ? path.join(__dirname, '..') : path.join(__dirname, '..', 'uji15'), mime = { '.css': 'text/css', '.js': 'application/javascript', '.html': 'text/html', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((q, s) => { const f = new URL(q.url, 'http://x').pathname.slice(1) || hal; if (!/^(fonts\/)?[\w.-]+$/.test(f) || !fs.existsSync(path.join(akar, f))) return s.writeHead(404).end(); s.setHeader('Content-Type', mime[path.extname(f)] || 'application/octet-stream'); fs.createReadStream(path.join(akar, f)).pipe(s); });
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const b = await chromium.launch({ channel: 'chrome' }), errors = [];
@@ -11,7 +12,7 @@ const server = http.createServer((q, s) => { const f = new URL(q.url, 'http://x'
     const p = await b.newPage({ viewport: { width: 360, height: 800 }, reducedMotion: 'reduce' });
     await p.clock.setFixedTime(new Date('2027-01-20T03:00:00Z')); p.setDefaultTimeout(6000); p.on('pageerror', (e) => errors.push(e.message));
     const snap = async (n) => { if (process.env.SNAP) { await p.evaluate(() => { document.querySelector('#toast').classList.remove('on'); return document.fonts.ready; }); await p.waitForTimeout(600); await p.screenshot({ path: path.resolve(process.env.SNAP, n + '.png') }); } }, tutup = () => p.waitForFunction(() => !Sheet.open), db = () => p.evaluate(async () => (await DB.semua('meta')).filter((x) => x.k.startsWith('wg:')).map((x) => x.v));
-    await p.goto('http://127.0.0.1:' + server.address().port + '/hudur.html'); await p.waitForSelector('#welcome:not([hidden])');
+    await p.goto('http://127.0.0.1:' + server.address().port + '/' + hal); await p.waitForSelector('#welcome:not([hidden])');
     await p.evaluate(async () => {
       await tutupSambutan(); S.kelas = [{ id: 'k1', nama: '11.4', mapel: 'Falak' }, { id: 'k2', nama: '10.1', mapel: 'Fikih' }]; S.set.waliKelas = 'k1'; S.set.nama = 'Guru Contoh'; saveSet();
       S.siswa = ['Ahmad', 'Bagas <i>x</i>', 'Citra', 'Dzaki', 'Fahmi'].map((nama, i) => ({ id: 'm' + i, kelasId: 'k1', nama, nis: '001' + i, no: i + 1 }));
