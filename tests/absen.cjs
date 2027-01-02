@@ -189,6 +189,7 @@ async function run() {
       await Sheet.close();waliTutup();U.rekap.mode='nilai';go('rekap');
     });
     await p.click('[data-act=studio]');
+    await p.click('#ak-soal .ak-h');
     await p.click('#so-b summary');
     await p.fill('#vs-items','Penjumlahan | Berapa 2 + 3? | B | 4 | 5 | 6 | 7\nStrategi | Jelaskan cara menjumlahkan. | 2 poin untuk langkah dan 2 poin untuk hasil.');
     await p.click('#vs-save');

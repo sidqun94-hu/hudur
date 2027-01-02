@@ -42,27 +42,30 @@ async function bacaSurat(f) {
 
 /* ---------- layar ---------- */
 const ktNama = (k) => k.nama + (k.kelas ? ', kelas ' + k.kelas : '');
-const ktRingkas = (k) => [k.pg !== '' ? k.pg + ' PG' : '', k.hots !== '' ? 'HOTS ' + k.hots : '', k.asing !== '' ? 'bahasa asing ' + k.asing : '', k.essay !== '' ? k.essay + ' essay' : ''].filter(Boolean).join(' · ');
+const ktAda = (x) => x !== '' && x != null && +x !== 0;
+const ktRingkas = (k) => [ktAda(k.pg) ? k.pg + ' PG' : '', ktAda(k.essay) ? k.essay + ' essay' : '', ktAda(k.hots) ? 'HOTS ' + k.hots : '', ktAda(k.asing) ? 'bahasa asing ' + k.asing : ''].filter(Boolean).join(' · ');
 const ktBeda = (a, b) => KT_ANGKA.concat(KT_LAIN.filter((x) => x[0] !== 'batas' && x[0] !== 'sumatif')).filter(([f]) => String(a[f]) !== String(b[f]) && (a[f] !== '' || b[f] !== '')).map(([f, n]) => n + ': ' + (a[f] === '' ? 'kosong' : a[f]) + ' → ' + (b[f] === '' ? 'kosong' : b[f]));
 const ktJenis = (k) => (/ASTS|ASAS|ASAT/i.exec(k.nama) || [''])[0].toUpperCase();
 async function ktSimpanSemua(l) { await DB.taruh('meta', { k: 'settings', v: Object.assign({}, S.set, { ketentuan: l }) }); S.set.ketentuan = l; }
 function ketentuan(kembali) {
   const l = ktDaftar(), balik = typeof kembali === 'function' ? kembali : null;
+  let pindah = false; const lanjut = () => { pindah = true; return Sheet.close(); };
   Sheet.show({
+    onClose: () => { if (!pindah && balik) balik(); },
     title: 'Ketentuan pembuatan soal',
     body: '<p class="note" style="margin-top:0">Unggah surat panitia. Jumlah soal, HOTS, bahasa asing, dan aturan pengetikannya dibaca otomatis, lalu dipakai memeriksa naskah di Studio soal.</p><label class="btn primary block kt-u">' + ico('down') + '<span id="kt-l">Unggah surat (PDF atau Word)</span><input type="file" id="kt-f" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><button class="btn ghost block" id="kt-m">Isi atau tempel sendiri</button><p class="tp-w" id="kt-e" role="alert" hidden></p>' +
       (l.length ? '<section class="br-g kt-d"><h3>Tersimpan<small>' + l.length + '</small></h3>' + l.map((k) => '<div class="br-r"><button class="br-i" data-kt="' + esc(k.id) + '"><b>' + esc(ktNama(k)) + '</b><span>' + esc(ktRingkas(k)) + '</span></button></div>').join('') + '</section>' : ''),
     foot: '<button class="btn ghost" id="kt-x">' + (balik ? 'Kembali ke Studio' : 'Tutup') + '</button>',
     onMount: (s) => {
       const er = $('#kt-e', s), salah = (t) => { er.textContent = t; er.hidden = !t; }; let sibuk = false;
-      $('#kt-x', s).addEventListener('click', () => Sheet.close().then(() => balik && balik()));
-      $('#kt-m', s).addEventListener('click', () => Sheet.close().then(() => ktForm([{}], '', balik)));
-      $$('[data-kt]', s).forEach((b) => b.addEventListener('click', () => { const k = ktById(b.dataset.kt); Sheet.close().then(() => ktForm([k], '', balik)); }));
+      $('#kt-x', s).addEventListener('click', () => lanjut().then(() => balik && balik()));
+      $('#kt-m', s).addEventListener('click', () => lanjut().then(() => ktForm([{}], '', balik)));
+      $$('[data-kt]', s).forEach((b) => b.addEventListener('click', () => { const k = ktById(b.dataset.kt); lanjut().then(() => ktForm([k], '', balik)); }));
       $('#kt-f', s).addEventListener('change', async (e) => {
         const f = e.target.files[0]; if (!f || sibuk) return; sibuk = true; salah(''); $('#kt-l', s).textContent = 'Membaca surat...';
         try {
           const r = uraiKetentuan(await bacaSurat(f)); if (!r.length) throw Error('Jumlah soal pilihan ganda tidak ditemukan di surat ini. Periksa berkasnya atau isi sendiri.');
-          Sheet.close().then(() => ktForm(r, f.name, balik));
+          lanjut().then(() => ktForm(r, f.name, balik));
         } catch (x) { console.warn(x); salah(x.name === 'PasswordException' ? 'PDF ini terkunci kata sandi.' : x.name === 'InvalidPDFException' ? 'PDF ini rusak atau tidak lengkap.' : x.message); $('#kt-l', s).textContent = 'Unggah surat (PDF atau Word)'; }
         sibuk = false; e.target.value = '';
       });
@@ -72,7 +75,9 @@ function ketentuan(kembali) {
 function ktForm(r, berkas, balik) {
   let i = 0; const k0 = (o) => Object.assign({ nama: '', kelas: '', surat: '' }, ...KT_ANGKA.concat(KT_LAIN).map(([f]) => ({ [f]: '' })), o), data = r.map(k0), ubah = !!data[0].id;
   const inp = (f, n, num) => '<div class="field"><label for="kt-' + f + '">' + n + '</label><input id="kt-' + f + '" data-f="' + f + '" maxlength="90" autocomplete="off"' + (num ? ' inputmode="numeric"' : '') + '></div>';
+  let pindah = false; const lanjut = () => { pindah = true; return Sheet.close(); };
   Sheet.show({
+    onClose: () => { if (!pindah && balik) ketentuan(balik); },
     title: ubah ? 'Ubah ketentuan' : 'Periksa ketentuan',
     body: (berkas ? '<p class="note" style="margin-top:0">Dibaca dari <b>' + esc(berkas) + '</b>. Cocokkan dengan suratnya sebelum disimpan.</p>' : '') + (data.length > 1 ? '<div class="wr-pil kt-p" role="group" aria-label="Kelas">' + data.map((k, j) => '<button class="pick" data-j="' + j + '">' + esc(k.kelas ? 'Kelas ' + k.kelas : 'Bagian ' + (j + 1)) + '</button>').join('') + '</div><p class="note">Surat ini memuat ' + data.length + ' aturan. Keduanya disimpan.</p>' : '') +
       '<div id="kt-b"></div>' + inp('nama', 'Nama ujian') + inp('kelas', 'Berlaku untuk kelas (kosongkan jika semua)') + '<div class="kt-g">' + KT_ANGKA.map(([f, n]) => inp(f, n, 1)).join('') + '</div><details class="kt-t"><summary>Pengetikan dan pengumpulan</summary><div class="kt-g">' + KT_LAIN.map(([f, n]) => inp(f, n)).join('') + '</div></details>' +
@@ -84,10 +89,10 @@ function ktForm(r, berkas, balik) {
         $('#kt-b', s).innerHTML = (ksg.length && berkas ? '<p class="tp-w"><b>Belum terbaca:</b> ' + esc(ksg.join(', ')) + '. Isi sesuai surat.</p>' : '') + (lama ? '<div class="kt-c"><b>' + (b.length ? 'Berubah dari ' : 'Sama dengan ') + esc(ktNama(lama)) + '</b>' + b.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>' : '');
       }, lukis = () => { fs.forEach((x) => { x.value = data[i][x.dataset.f]; x.classList.remove('bad'); }); $$('.kt-p .pick', s).forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); }); beda(); };
       fs.forEach((x) => x.addEventListener('input', () => { data[i][x.dataset.f] = x.value.trim(); beda(); })); $$('.kt-p .pick', s).forEach((b) => b.addEventListener('click', () => { i = +b.dataset.j; lukis(); })); lukis();
-      const pulang = () => Sheet.close().then(() => ketentuan(balik));
+      const pulang = () => lanjut().then(() => ketentuan(balik));
       $('#kt-n', s).addEventListener('click', pulang);
-      const bt = $('#kt-bt', s); if (bt) bt.addEventListener('click', () => { const x = uraiKetentuan($('#kt-tx', s).value); if (!x.length) { toast('Jumlah soal pilihan ganda tidak ditemukan di teks ini'); return; } Sheet.close().then(() => ktForm(x, 'teks yang ditempel', balik)); });
-      const hp = $('#kt-h', s); if (hp) hp.addEventListener('click', async () => { const id = data[0].id; if (!await tanya({ title: 'Hapus ketentuan ini?', text: 'Draf soal yang memakainya tetap ada, tetapi tidak lagi diperiksa dengan ketentuan ini.', ya: 'Hapus', bahaya: true })) { ketentuan(balik); return; } try { await ktSimpanSemua((S.set.ketentuan || []).filter((x) => x.id !== id)); } catch (e) { gagalBarang(e); return; } await Sheet.close(); ketentuan(balik); });
+      const bt = $('#kt-bt', s); if (bt) bt.addEventListener('click', () => { const x = uraiKetentuan($('#kt-tx', s).value); if (!x.length) { toast('Jumlah soal pilihan ganda tidak ditemukan di teks ini'); return; } lanjut().then(() => ktForm(x, 'teks yang ditempel', balik)); });
+      const hp = $('#kt-h', s); if (hp) hp.addEventListener('click', async () => { const id = data[0].id; pindah = true; if (!await tanya({ title: 'Hapus ketentuan ini?', text: 'Draf soal yang memakainya tetap ada, tetapi tidak lagi diperiksa dengan ketentuan ini.', ya: 'Hapus', bahaya: true })) { ketentuan(balik); return; } try { await ktSimpanSemua((S.set.ketentuan || []).filter((x) => x.id !== id)); } catch (e) { gagalBarang(e); return; } await lanjut(); ketentuan(balik); });
       $('#kt-s', s).addEventListener('click', async (e) => {
         for (let j = 0; j < data.length; j++) {
           const f = !data[j].nama ? 'nama' : (KT_ANGKA.find(([q]) => data[j][q] !== '' && !(/^\d{1,3}$/.test(data[j][q]) && +data[j][q] <= 100)) || (data[j].pg === '' && data[j].essay === '' ? ['pg'] : []))[0];
@@ -95,7 +100,7 @@ function ktForm(r, berkas, balik) {
         }
         const b = e.currentTarget, baru = data.map((k, j) => Object.assign(k, { id: k.id || Core.uid(), t: k.t || Date.now() - j })), ids = baru.map((k) => k.id); b.disabled = true;
         try { await ktSimpanSemua((S.set.ketentuan || []).filter((x) => !ids.includes(x.id)).concat(baru)); } catch (x) { b.disabled = false; gagalBarang(x); return; }
-        toast(ubah ? 'Ketentuan diperbarui' : baru.length > 1 ? baru.length + ' ketentuan tersimpan' : 'Ketentuan tersimpan'); await Sheet.close(); if (balik) balik(ids[0]); else ketentuan();
+        toast(ubah ? 'Ketentuan diperbarui' : baru.length > 1 ? baru.length + ' ketentuan tersimpan' : 'Ketentuan tersimpan'); await lanjut(); if (balik) balik(ids[0]); else ketentuan();
       });
     }
   });
@@ -108,11 +113,11 @@ function bahasaSoal(t) {
   const w = t.toLowerCase().match(/[a-z]+/g) || []; return w.length > 3 && w.filter((x) => EN.has(x)).length / w.length >= 0.25 ? 'Inggris' : '';
 }
 function periksaKetentuan(items, k) {
-  const pg = items.filter((x) => x.opsi.length), es = items.filter((x) => !x.opsi.length), no = (l, f) => l.map((x, i) => (f(x) ? i + 1 : 0)).filter(Boolean), out = [], cek = (n, ada, minta, pas, d) => { if (minta === '' || minta == null) return; out.push({ ok: pas ? ada === +minta : ada >= +minta, t: n + ' ' + ada + (pas ? ' dari ' : ', minimal ') + minta + (d && d.length ? ' (nomor ' + d.join(', ') + ')' : '') }); };
+  const pg = items.filter((x) => x.opsi.length), es = items.filter((x) => !x.opsi.length), no = (l, f) => l.map((x, i) => (f(x) ? i + 1 : 0)).filter(Boolean), out = [], cek = (n, ada, minta, pas, d) => { if (minta === '' || minta == null || (+minta === 0 && (!pas || !ada))) return; out.push({ ok: pas ? ada === +minta : ada >= +minta, t: n + ' ' + ada + (pas ? ' dari ' : ', minimal ') + minta + (d && d.length ? ' (nomor ' + d.join(', ') + ')' : '') }); };
   const h = no(pg, (x) => x.hots), b = no(pg, (x) => x.bahasa), he = no(es, (x) => x.hots), be = no(es, (x) => x.bahasa);
   cek('Pilihan ganda', pg.length, k.pg, 1); cek('HOTS pilihan ganda', h.length, k.hots, 0, h); cek('Bahasa asing pilihan ganda', b.length, k.asing, 0, b); cek('Essay', es.length, k.essay, 1); cek('HOTS essay', he.length, k.hotsE, 0, he); cek('Bahasa asing essay', be.length, k.asingE, 0, be);
   if (k.op !== '' && pg.length) { const x = no(pg, (q) => q.opsi.length !== +k.op); out.push({ ok: !x.length, t: k.op + ' opsi tiap soal' + (x.length ? ', belum sesuai di nomor ' + x.join(', ') : '') }); }
   return out;
 }
-const ktInstruksi = (k) => '\nKetentuan panitia (' + ktNama(k) + '): ' + [k.pg !== '' ? k.pg + ' soal pilihan ganda' + (k.op !== '' ? ' dengan ' + k.op + ' opsi' : '') : '', k.hots !== '' ? 'minimal ' + k.hots + ' soal pilihan ganda HOTS' + (k.stim ? ' dengan stimulus ' + k.stim : '') : '', k.asing !== '' ? 'minimal ' + k.asing + ' soal pilihan ganda berbahasa Arab atau Inggris' : '', k.essay !== '' ? k.essay + ' soal essay' : '', k.hotsE !== '' ? 'minimal ' + k.hotsE + ' essay HOTS' : '', k.asingE !== '' ? 'minimal ' + k.asingE + ' essay berbahasa Arab atau Inggris' : ''].filter(Boolean).join('; ') + '. Awali indikator soal HOTS dengan [HOTS].';
+const ktInstruksi = (k) => '\nKetentuan: ' + [k.pg === '0' ? 'tanpa soal pilihan ganda' : ktAda(k.pg) ? k.pg + ' soal pilihan ganda' + (k.op !== '' ? ' dengan ' + k.op + ' opsi' : '') : '', ktAda(k.hots) ? 'minimal ' + k.hots + ' soal pilihan ganda HOTS' + (k.stim ? ' dengan stimulus ' + k.stim : '') : '', ktAda(k.asing) ? 'minimal ' + k.asing + ' soal pilihan ganda berbahasa Arab atau Inggris' : '', ktAda(k.essay) ? k.essay + ' soal essay' : '', ktAda(k.hotsE) ? 'minimal ' + k.hotsE + ' essay HOTS' : '', ktAda(k.asingE) ? 'minimal ' + k.asingE + ' essay berbahasa Arab atau Inggris' : ''].filter(Boolean).join('; ') + '. Awali indikator soal HOTS dengan [HOTS].';
 Object.assign(AKSI, { ketentuan: () => ketentuan() });
