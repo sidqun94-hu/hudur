@@ -1208,6 +1208,7 @@ a.btn { text-decoration: none; }
 @media(max-width:339px){#wali .wr-r{grid-template-columns:minmax(0,1fr)}}@media(max-width:350px){.wr-ket .btn{padding:0 10px}}
 .jg-a{display:grid;gap:10px;margin:22px 20px 8px}.jg-l div{display:grid;grid-template-columns:62px 92px minmax(0,1fr);gap:8px;padding:7px 0;font-size:14px;align-items:baseline}.jg-l .b{border-top:1px solid var(--line)}.jg-l div>span:first-child{font-weight:700;color:var(--blue-d)}.jg-l b{overflow-wrap:anywhere}#jg-h .tp-w{margin:12px 0}
 .pj-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:14px 20px 0;padding:14px 16px}.pj-k small,.pj-k b,.pj-k span{display:block;overflow-wrap:anywhere}.pj-k small{font-weight:700;color:var(--blue-d)}.pj-k b{font:700 16px/1.3 var(--ui);margin:2px 0}.pj-k span{font-size:13px;color:var(--ink-2)}.pj-l{margin:12px 20px 0}.pj-l div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.pj-l .on{background:var(--tint);border-radius:12px;margin:0 -10px;padding:11px 10px;border-bottom-color:transparent}.pj-l p{margin:0}.pj-l b,.pj-l small{display:block;overflow-wrap:anywhere}.pj-l span{font-weight:700;color:var(--blue-d)}.pj-l b{font:600 15px/1.35 var(--ui)}.pj-l small{font-weight:400;font-size:13px;color:var(--ink-2)}
+#jg-ok:disabled,#pj-ok:disabled,#tp-ok:disabled{opacity:.42;box-shadow:none;filter:grayscale(.5)}.jg-p{margin:0 0 14px}
 </style></head><body><div id="app">
   <section class="screen on" id="s-home" aria-label="Beranda"><div class="scroll" id="home-scroll"></div></section>
   <section class="screen" id="s-jadwal" aria-label="Jadwal"><div class="scroll" id="jadwal-scroll"></div></section>
@@ -1787,7 +1788,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '15.4', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '15.4.1', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -6556,11 +6557,20 @@ async function tulisJadwal(l) { /* l: [[kelas, slot[]]] */
   const baru = l.map(([k, j]) => Object.assign({}, k, { jadwal: j, hari: [...new Set(j.map((x) => x.h))], jam: j.map((x) => x.mulai).filter(Boolean).sort()[0] || '' }));
   await DB.taruh('kelas', baru); baru.forEach((b) => Object.assign(kelasById(b.id), b));
 }
+/* tombol Tempel: seluruh isian diganti isi papan klip, tanpa perlu menghapus jadwal lama lebih dulu */
+const tombolTempel = (id) => '<button type="button" class="btn ghost block jg-p" id="' + id + '">' + ico('note') + 'Tempel jadwal yang sudah disalin</button>';
+function pasangTempel(b, t) {
+  b.addEventListener('click', async () => {
+    let x = ''; try { x = (await navigator.clipboard.readText()).trim(); } catch (e) { t.focus(); t.select(); toast('Isian sudah terpilih. Tekan lama di kolomnya, lalu pilih Tempel', 5000); return; }
+    if (!x) { toast('Belum ada teks yang disalin'); return; }
+    t.value = x.slice(0, 6000); t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollTop = 0;
+  });
+}
 function jadwalGanti(awal) {
   let R = null;
   Sheet.show({
     title: 'Ganti jadwal mengajar',
-    body: '<div class="field"><label for="jg-t">Jadwal baru, satu baris satu sesi</label><textarea id="jg-t" rows="7" spellcheck="false" placeholder="Sabtu 10.2 Fikih 08.35-09.55">' + esc(typeof awal === 'string' ? awal : teksJadwal()) + '</textarea></div><div id="jg-h" aria-live="polite"></div>',
+    body: tombolTempel('jg-p') + '<div class="field"><label for="jg-t">Jadwal baru, satu baris satu sesi</label><textarea id="jg-t" rows="7" spellcheck="false" placeholder="Sabtu 10.2 Fikih 08.35-09.55">' + esc(typeof awal === 'string' ? awal : teksJadwal()) + '</textarea></div><div id="jg-h" aria-live="polite"></div>',
     foot: '<button class="btn ghost" data-act="tutup">Batal</button><button class="btn primary" id="jg-ok" disabled>Ganti jadwal</button>',
     onMount: (s) => {
       const t = $('#jg-t', s), ok = $('#jg-ok', s);
@@ -6568,9 +6578,9 @@ function jadwalGanti(awal) {
         R = rencanaJadwal(t.value); const ubah = R.semua.length && (R.kosong.length || [...R.per].some(([id, l]) => teksSlot(kelasById(id)) !== teksSlot({ jadwal: l }))); ok.disabled = !ubah || R.salah.length > 0; let hr = null;
         $('#jg-h', s).innerHTML = (R.salah.length ? '<p class="tp-w"><b>Perlu diperbaiki dulu:</b> ' + esc(R.salah.join('; ')) + '</p>' : '') + (R.bentrok.length ? '<p class="tp-w"><b>Jam bertabrakan:</b> ' + esc(R.bentrok.join(', ')) + '</p>' : '') +
           (R.semua.length ? '<div class="lbl">' + R.semua.length + ' sesi per pekan</div><div class="jg-l">' + R.semua.map((o) => { const b = o.x.h !== hr; hr = o.x.h; return '<div' + (b ? ' class="b"' : '') + '><span>' + (b ? Core.HARI_PANJANG[o.x.h] : '') + '</span><span>' + Core.fmtJam(o.x.mulai) + '-' + Core.fmtJam(o.x.selesai) + '</span><b>' + esc(o.k.nama + ' ' + o.k.mapel) + '</b></div>'; }).join('') + '</div>' : '') +
-          (R.kosong.length ? '<p class="tp-w"><b>Jadwalnya dikosongkan</b> karena tidak tercantum: ' + esc(R.kosong.map((k) => k.nama + ' ' + k.mapel + ' (' + teksSlot(k) + ')').join(', ')) + '. Siswa dan absennya tetap ada.</p>' : '') + (R.semua.length && !ubah && !R.salah.length ? '<p class="note">Sama dengan jadwal yang sekarang.</p>' : '');
+          (R.kosong.length ? '<p class="tp-w"><b>Jadwalnya dikosongkan</b> karena tidak tercantum: ' + esc(R.kosong.map((k) => k.nama + ' ' + k.mapel + ' (' + teksSlot(k) + ')').join(', ')) + '. Siswa dan absennya tetap ada.</p>' : '') + (R.semua.length && !ubah && !R.salah.length ? '<p class="note">Ini jadwal yang sekarang terpasang. Tempel atau ubah isinya untuk menggantinya.</p>' : '');
       };
-      t.addEventListener('input', lihat); lihat();
+      pasangTempel($('#jg-p', s), t); t.addEventListener('input', lihat); lihat();
       ok.addEventListener('click', async () => {
         const l = [...R.per].map(([id, j]) => [kelasById(id), j]).concat(R.kosong.map((k) => [k, []])), lama = l.map(([k]) => [k, slotsOf(k).map((x) => Object.assign({}, x))]);
         ok.disabled = true; try { await tulisJadwal(l); } catch (e) { ok.disabled = false; gagalBarang(e); return; }
@@ -6626,7 +6636,7 @@ function pelajaranUbah(awal) {
   const kid = waliKid(), k = kelasById(kid), sem = Core.semKey(S.set), q = kid + '|' + sem, lama = pelKelas(kid); let R = null;
   Sheet.show({
     title: 'Jadwal pelajaran kelas ' + k.nama,
-    body: '<p class="note" style="margin-top:0">' + esc(Core.semNama(S.set)) + '. Tulis nama hari, lalu satu pelajaran per baris: jam, mapel, tanda |, dan gurunya.</p><div class="field"><label for="pj-t">Jadwal kelas</label><textarea id="pj-t" rows="10" spellcheck="false" maxlength="6000" placeholder="Sabtu&#10;07.15-08.35 Tafsir | Ust. Ahmad">' + esc(typeof awal === 'string' ? awal : teksPel(lama)) + '</textarea></div><div id="pj-h" aria-live="polite"></div>',
+    body: '<p class="note" style="margin-top:0">' + esc(Core.semNama(S.set)) + '. Tulis nama hari, lalu satu pelajaran per baris: jam, mapel, tanda |, dan gurunya.</p>' + tombolTempel('pj-p') + '<div class="field"><label for="pj-t">Jadwal kelas</label><textarea id="pj-t" rows="10" spellcheck="false" maxlength="6000" placeholder="Sabtu&#10;07.15-08.35 Tafsir | Ust. Ahmad">' + esc(typeof awal === 'string' ? awal : teksPel(lama)) + '</textarea></div><div id="pj-h" aria-live="polite"></div>',
     foot: '<button class="btn ghost" data-act="tutup">Batal</button><button class="btn primary" id="pj-ok" disabled>Simpan jadwal</button>',
     onMount: (s) => {
       const t = $('#pj-t', s), ok = $('#pj-ok', s), lihat = () => {
@@ -6634,7 +6644,7 @@ function pelajaranUbah(awal) {
         $('#pj-h', s).innerHTML = (beda ? '<p class="tp-w"><b>Kelasnya berbeda:</b> jadwal ini untuk kelas ' + esc(R.kelas) + ', sedangkan Anda wali kelas ' + esc(k.nama) + '.</p>' : '') + (R.salah.length ? '<p class="tp-w"><b>Perlu diperbaiki dulu:</b> ' + esc(R.salah.slice(0, 5).join('; ')) + (R.salah.length > 5 ? '; dan ' + (R.salah.length - 5) + ' baris lain' : '') + '</p>' : '') + (R.bentrok.length ? '<p class="tp-w"><b>Jam bertabrakan:</b> ' + esc(R.bentrok.join(', ')) + '</p>' : '') +
           (R.l.length ? '<p class="note"><b>' + R.l.length + ' pelajaran:</b> ' + URUT_HARI.map((h) => [h, R.l.filter((x) => x.h === h).length]).filter((x) => x[1]).map((x) => Core.HARI_PANJANG[x[0]] + ' ' + x[1]).join(', ') + '.' + (lama.length && typeof awal === 'string' ? ' Jadwal kelas yang lama akan diganti.' : '') + '</p>' : '');
       };
-      t.addEventListener('input', lihat); lihat();
+      pasangTempel($('#pj-p', s), t); t.addEventListener('input', lihat); lihat();
       ok.addEventListener('click', async () => {
         const v = { l: R.l }; ok.disabled = true;
         try { await (v.l.length ? DB.taruh('meta', { k: WP.jadwal + q, v }) : DB.hapus('meta', [WP.jadwal + q])); } catch (e) { ok.disabled = false; gagalBarang(e); return; }

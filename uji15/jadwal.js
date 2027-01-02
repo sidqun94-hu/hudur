@@ -35,11 +35,20 @@ async function tulisJadwal(l) { /* l: [[kelas, slot[]]] */
   const baru = l.map(([k, j]) => Object.assign({}, k, { jadwal: j, hari: [...new Set(j.map((x) => x.h))], jam: j.map((x) => x.mulai).filter(Boolean).sort()[0] || '' }));
   await DB.taruh('kelas', baru); baru.forEach((b) => Object.assign(kelasById(b.id), b));
 }
+/* tombol Tempel: seluruh isian diganti isi papan klip, tanpa perlu menghapus jadwal lama lebih dulu */
+const tombolTempel = (id) => '<button type="button" class="btn ghost block jg-p" id="' + id + '">' + ico('note') + 'Tempel jadwal yang sudah disalin</button>';
+function pasangTempel(b, t) {
+  b.addEventListener('click', async () => {
+    let x = ''; try { x = (await navigator.clipboard.readText()).trim(); } catch (e) { t.focus(); t.select(); toast('Isian sudah terpilih. Tekan lama di kolomnya, lalu pilih Tempel', 5000); return; }
+    if (!x) { toast('Belum ada teks yang disalin'); return; }
+    t.value = x.slice(0, 6000); t.dispatchEvent(new Event('input', { bubbles: true })); t.scrollTop = 0;
+  });
+}
 function jadwalGanti(awal) {
   let R = null;
   Sheet.show({
     title: 'Ganti jadwal mengajar',
-    body: '<div class="field"><label for="jg-t">Jadwal baru, satu baris satu sesi</label><textarea id="jg-t" rows="7" spellcheck="false" placeholder="Sabtu 10.2 Fikih 08.35-09.55">' + esc(typeof awal === 'string' ? awal : teksJadwal()) + '</textarea></div><div id="jg-h" aria-live="polite"></div>',
+    body: tombolTempel('jg-p') + '<div class="field"><label for="jg-t">Jadwal baru, satu baris satu sesi</label><textarea id="jg-t" rows="7" spellcheck="false" placeholder="Sabtu 10.2 Fikih 08.35-09.55">' + esc(typeof awal === 'string' ? awal : teksJadwal()) + '</textarea></div><div id="jg-h" aria-live="polite"></div>',
     foot: '<button class="btn ghost" data-act="tutup">Batal</button><button class="btn primary" id="jg-ok" disabled>Ganti jadwal</button>',
     onMount: (s) => {
       const t = $('#jg-t', s), ok = $('#jg-ok', s);
@@ -47,9 +56,9 @@ function jadwalGanti(awal) {
         R = rencanaJadwal(t.value); const ubah = R.semua.length && (R.kosong.length || [...R.per].some(([id, l]) => teksSlot(kelasById(id)) !== teksSlot({ jadwal: l }))); ok.disabled = !ubah || R.salah.length > 0; let hr = null;
         $('#jg-h', s).innerHTML = (R.salah.length ? '<p class="tp-w"><b>Perlu diperbaiki dulu:</b> ' + esc(R.salah.join('; ')) + '</p>' : '') + (R.bentrok.length ? '<p class="tp-w"><b>Jam bertabrakan:</b> ' + esc(R.bentrok.join(', ')) + '</p>' : '') +
           (R.semua.length ? '<div class="lbl">' + R.semua.length + ' sesi per pekan</div><div class="jg-l">' + R.semua.map((o) => { const b = o.x.h !== hr; hr = o.x.h; return '<div' + (b ? ' class="b"' : '') + '><span>' + (b ? Core.HARI_PANJANG[o.x.h] : '') + '</span><span>' + Core.fmtJam(o.x.mulai) + '-' + Core.fmtJam(o.x.selesai) + '</span><b>' + esc(o.k.nama + ' ' + o.k.mapel) + '</b></div>'; }).join('') + '</div>' : '') +
-          (R.kosong.length ? '<p class="tp-w"><b>Jadwalnya dikosongkan</b> karena tidak tercantum: ' + esc(R.kosong.map((k) => k.nama + ' ' + k.mapel + ' (' + teksSlot(k) + ')').join(', ')) + '. Siswa dan absennya tetap ada.</p>' : '') + (R.semua.length && !ubah && !R.salah.length ? '<p class="note">Sama dengan jadwal yang sekarang.</p>' : '');
+          (R.kosong.length ? '<p class="tp-w"><b>Jadwalnya dikosongkan</b> karena tidak tercantum: ' + esc(R.kosong.map((k) => k.nama + ' ' + k.mapel + ' (' + teksSlot(k) + ')').join(', ')) + '. Siswa dan absennya tetap ada.</p>' : '') + (R.semua.length && !ubah && !R.salah.length ? '<p class="note">Ini jadwal yang sekarang terpasang. Tempel atau ubah isinya untuk menggantinya.</p>' : '');
       };
-      t.addEventListener('input', lihat); lihat();
+      pasangTempel($('#jg-p', s), t); t.addEventListener('input', lihat); lihat();
       ok.addEventListener('click', async () => {
         const l = [...R.per].map(([id, j]) => [kelasById(id), j]).concat(R.kosong.map((k) => [k, []])), lama = l.map(([k]) => [k, slotsOf(k).map((x) => Object.assign({}, x))]);
         ok.disabled = true; try { await tulisJadwal(l); } catch (e) { ok.disabled = false; gagalBarang(e); return; }

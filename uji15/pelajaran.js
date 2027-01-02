@@ -34,7 +34,7 @@ function pelajaranUbah(awal) {
   const kid = waliKid(), k = kelasById(kid), sem = Core.semKey(S.set), q = kid + '|' + sem, lama = pelKelas(kid); let R = null;
   Sheet.show({
     title: 'Jadwal pelajaran kelas ' + k.nama,
-    body: '<p class="note" style="margin-top:0">' + esc(Core.semNama(S.set)) + '. Tulis nama hari, lalu satu pelajaran per baris: jam, mapel, tanda |, dan gurunya.</p><div class="field"><label for="pj-t">Jadwal kelas</label><textarea id="pj-t" rows="10" spellcheck="false" maxlength="6000" placeholder="Sabtu&#10;07.15-08.35 Tafsir | Ust. Ahmad">' + esc(typeof awal === 'string' ? awal : teksPel(lama)) + '</textarea></div><div id="pj-h" aria-live="polite"></div>',
+    body: '<p class="note" style="margin-top:0">' + esc(Core.semNama(S.set)) + '. Tulis nama hari, lalu satu pelajaran per baris: jam, mapel, tanda |, dan gurunya.</p>' + tombolTempel('pj-p') + '<div class="field"><label for="pj-t">Jadwal kelas</label><textarea id="pj-t" rows="10" spellcheck="false" maxlength="6000" placeholder="Sabtu&#10;07.15-08.35 Tafsir | Ust. Ahmad">' + esc(typeof awal === 'string' ? awal : teksPel(lama)) + '</textarea></div><div id="pj-h" aria-live="polite"></div>',
     foot: '<button class="btn ghost" data-act="tutup">Batal</button><button class="btn primary" id="pj-ok" disabled>Simpan jadwal</button>',
     onMount: (s) => {
       const t = $('#pj-t', s), ok = $('#pj-ok', s), lihat = () => {
@@ -42,7 +42,7 @@ function pelajaranUbah(awal) {
         $('#pj-h', s).innerHTML = (beda ? '<p class="tp-w"><b>Kelasnya berbeda:</b> jadwal ini untuk kelas ' + esc(R.kelas) + ', sedangkan Anda wali kelas ' + esc(k.nama) + '.</p>' : '') + (R.salah.length ? '<p class="tp-w"><b>Perlu diperbaiki dulu:</b> ' + esc(R.salah.slice(0, 5).join('; ')) + (R.salah.length > 5 ? '; dan ' + (R.salah.length - 5) + ' baris lain' : '') + '</p>' : '') + (R.bentrok.length ? '<p class="tp-w"><b>Jam bertabrakan:</b> ' + esc(R.bentrok.join(', ')) + '</p>' : '') +
           (R.l.length ? '<p class="note"><b>' + R.l.length + ' pelajaran:</b> ' + URUT_HARI.map((h) => [h, R.l.filter((x) => x.h === h).length]).filter((x) => x[1]).map((x) => Core.HARI_PANJANG[x[0]] + ' ' + x[1]).join(', ') + '.' + (lama.length && typeof awal === 'string' ? ' Jadwal kelas yang lama akan diganti.' : '') + '</p>' : '');
       };
-      t.addEventListener('input', lihat); lihat();
+      pasangTempel($('#pj-p', s), t); t.addEventListener('input', lihat); lihat();
       ok.addEventListener('click', async () => {
         const v = { l: R.l }; ok.disabled = true;
         try { await (v.l.length ? DB.taruh('meta', { k: WP.jadwal + q, v }) : DB.hapus('meta', [WP.jadwal + q])); } catch (e) { ok.disabled = false; gagalBarang(e); return; }
