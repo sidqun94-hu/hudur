@@ -234,42 +234,49 @@ function bacaStudio(raw){
     if(seen.has(key))throw Error(no+'soal sama dengan baris sebelumnya.');
     seen.add(key);
     if(opsi.length&&(![4,5].includes(opsi.length)||opsi.some(x=>!x)||new Set(opsi.map(x=>x.toLowerCase())).size!==opsi.length||kunci.length!==1||!HRF.slice(0,opsi.length).includes(kunci.toUpperCase())))throw Error(no+'periksa kunci dan 4 atau 5 pilihan berbeda.');
-    return {indikator,tanya,kunci:opsi.length?kunci.toUpperCase():kunci,opsi};
+    const hots=/^\[?\(?hots\b[^\])]*[\])]?\s*:?\s*/i.exec(indikator);
+    return {indikator:hots?indikator.slice(hots[0].length)||indikator:indikator,tanya,kunci:opsi.length?kunci.toUpperCase():kunci,opsi,hots:!!hots,bahasa:bahasaSoal(tanya)};
   });
 }
-async function wordV(title,paragraphs){
+async function wordV(title,paragraphs,k={}){
+  const cm=(v,d)=>{const n=parseFloat(String(v||'').replace(',','.'));return Math.round((n>0&&n<8?n:d)*567);},UK={F4:[12247,18709],FOLIO:[12247,18709],A4:[11906,16838],LEGAL:[12240,20160],LETTER:[12240,15840]},[pw,ph]=UK[k.kertas]||UK.A4,sisi=cm(k.lain,2),hp=Math.round((+k.ukuran>=8&&+k.ukuran<=20?+k.ukuran:12)*2),sp=parseFloat(String(k.spasi||'').replace(',','.')),fn=esc(k.font||'Times New Roman');
   await muatXlsx();
   const c=XLSX.CFB,z=c.utils.cfb_new();
   const put=(name,xml)=>c.utils.cfb_add(z,name,new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+xml));
   put('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
   put('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  put('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+paragraphs.map(([v,center,keep])=>'<w:p><w:pPr>'+(keep?'<w:keepNext/>':'')+'<w:spacing w:after="80"/>'+(center?'<w:jc w:val="center"/>':'')+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'+(center?'<w:b/>':'')+'<w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">'+esc(v)+'</w:t></w:r></w:p>').join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:bottom="1134" w:left="1417" w:right="1134"/></w:sectPr></w:body></w:document>');
+  put('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+paragraphs.map(([v,center,keep])=>'<w:p><w:pPr>'+(keep?'<w:keepNext/>':'')+'<w:spacing w:after="80"'+(sp>=1&&sp<=3?' w:line="'+Math.round(sp*240)+'" w:lineRule="auto"':'')+'/>'+(center?'<w:jc w:val="center"/>':'')+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="'+fn+'" w:hAnsi="'+fn+'" w:cs="'+fn+'"/>'+(center?'<w:b/>':'')+'<w:sz w:val="'+hp+'"/><w:szCs w:val="'+hp+'"/></w:rPr><w:t xml:space="preserve">'+esc(v)+'</w:t></w:r></w:p>').join('')+'<w:sectPr><w:pgSz w:w="'+pw+'" w:h="'+ph+'"/><w:pgMar w:top="'+sisi+'" w:bottom="'+sisi+'" w:left="'+cm(k.kiri,2.5)+'" w:right="'+sisi+'"/></w:sectPr></w:body></w:document>');
   await keluarkan(new Blob([c.write(z,{type:'array',fileType:'zip'})],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),bersih(title)+'.docx');
 }
-function studio(){
+function studio(pilih){
   const k=kelasById(U.rekap.kelasId),key=k.id+'|'+Core.semKey(S.set);
   const saved=S.set.studio?.[key]||{};
   const materi=[...new Set(S.sesi.filter(s=>s.kelasId===k.id&&s.sem===Core.semKey(S.set)&&s.materi).map(s=>s.materi))].join(', ');
   const field=(id,label,v,n)=>'<div class="field"><label for="'+id+'">'+label+'</label><textarea rows="'+n+'" id="'+id+'">'+esc(v)+'</textarea></div>';
   Sheet.show({title:'Studio soal · '+k.nama,body:'<p class="note">Satu draf per kelas dan semester. Simpan sebelum menutup. Gunakan materi tanpa data siswa.</p>'+
-    field('vs-title','Judul',saved.title||'ASTS · '+k.mapel+' · '+k.nama,1)+field('vs-rule','Ketentuan panitia dan materi',saved.rule||materi,4)+
-    '<button class="btn ghost block" id="vs-prompt">Salin instruksi untuk ChatGPT</button><p class="note">Masukkan satu soal per baris. Pisahkan kolom dengan | . Untuk uraian cukup tiga kolom pertama.</p>'+
+    '<div class="field"><label for="vs-kt">Ketentuan panitia</label><select id="vs-kt"><option value="">Belum dipilih</option>'+ktDaftar().map(x=>'<option value="'+esc(x.id)+'">'+esc(ktNama(x))+'</option>').join('')+'</select><p class="note" id="vs-kr"></p></div><button class="btn ghost block" id="vs-ku">Unggah atau ubah ketentuan</button>'+
+    field('vs-title','Judul',saved.title||'ASTS · '+k.mapel+' · '+k.nama,1)+field('vs-rule','Materi dan catatan tambahan',saved.rule||materi,4)+
+    '<button class="btn ghost block" id="vs-prompt">Salin instruksi untuk AI</button><p class="note">Masukkan satu soal per baris. Pisahkan kolom dengan | . Untuk uraian cukup tiga kolom pertama. Awali indikator soal HOTS dengan [HOTS]; soal berbahasa Arab dan Inggris dikenali otomatis.</p>'+
     field('vs-items','Indikator | soal | kunci | opsi A | B | C | D | E',saved.raw||'',6)+
     '<p id="vs-info" role="status"></p><div id="vs-out"></div>',
     foot:'<button class="btn ghost" id="vs-save">Simpan draf</button><button class="btn primary" id="vs-check">Periksa</button>',
     onMount:s=>{
       const info=$('#vs-info',s),out=$('#vs-out',s);
-      const read=()=>({title:val('vs-title'),rule:val('vs-rule'),raw:val('vs-items')});
+      const read=()=>({title:val('vs-title'),rule:val('vs-rule'),raw:val('vs-items'),kt:val('vs-kt')}),kt=()=>ktById(val('vs-kt'));
+      const pk=$('#vs-kt',s),kr=()=>{const k=kt();$('#vs-kr',s).textContent=k?ktRingkas(k)+(k.batas?' · dikumpulkan paling lambat '+k.batas:''):'Pilih ketentuan supaya jumlah soal, HOTS, dan bahasa asing ikut diperiksa.';};
+      pk.value=ktById(typeof pilih==='string'?pilih:saved.kt)?(typeof pilih==='string'?pilih:saved.kt):'';kr();pk.onchange=kr;
+      const simpan=async()=>{const studio={...S.set.studio,[key]:read()};await DB.taruh('meta',{k:'settings',v:{...S.set,studio}});S.set.studio=studio;};
+      if(typeof pilih==='string'&&!DB.memori)simpan().catch(galat);
+      $('#vs-ku',s).onclick=async()=>{try{await simpan();}catch(e){galat(e);return;}await Sheet.close();ketentuan(id=>studio(id));};
       $('.sheet-b',s).oninput=()=>{out.innerHTML='';info.textContent='Draf berubah';};
       $('#vs-save',s).onclick=async()=>{
         if(DB.memori)return toast('Penyimpanan tidak tersedia');
-        const studio={...S.set.studio,[key]:read()};
-        try {await DB.taruh('meta',{k:'settings',v:{...S.set,studio}});S.set.studio=studio;toast('Draf disimpan');}catch(e){galat(e);}
+        try {await simpan();toast('Draf disimpan');}catch(e){galat(e);}
       };
       $('#vs-prompt',s).onclick=async()=>{
-        const d=read(),prompt='Susun '+d.title+' sesuai ketentuan berikut. Jika ada ketentuan kurang jelas, tanyakan dulu. '+d.rule+
+        const d=read(),prompt='Susun '+d.title+' sesuai ketentuan berikut. Jika ada ketentuan kurang jelas, tanyakan dulu. '+d.rule+(kt()?ktInstruksi(kt()):'')+
           '\nKeluarkan teks polos tanpa nomor, satu soal per baris. Dahulukan PG. Format PG: indikator | soal | huruf kunci | opsi A | opsi B | opsi C | opsi D | opsi E (hilangkan opsi terakhir jika hanya empat). Format isian atau uraian: indikator | soal | jawaban dan rubrik skor. Jangan gunakan tanda pemisah dalam isi kolom.';
-        try{await navigator.clipboard.writeText(prompt);toast('Instruksi disalin. Tempel di ChatGPT.');}catch{info.textContent=prompt;}
+        try{await navigator.clipboard.writeText(prompt);toast('Instruksi disalin. Tempel di Claude atau AI lain.');}catch{info.textContent=prompt;}
       };
       $('#vs-check',s).onclick=()=>{
         const {title,raw}=read();let items;
@@ -277,18 +284,19 @@ function studio(){
         if(!items.length||!title){info.textContent='Isi judul dan naskah.';return;}
         const pg=items.filter(x=>x.opsi.length);
         if(pg.some((x,i)=>items[i]!==x)){info.textContent='Letakkan semua pilihan ganda sebelum uraian.';return;}
-        const head=['No','Jenis','Indikator','Kunci / rubrik'],rows=items.map((x,i)=>[i+1,x.opsi.length?'PG':'Tertulis',x.indikator,x.kunci]);
+        const ket=x=>[x.hots?'HOTS':'',x.bahasa?'B. '+x.bahasa:''].filter(Boolean).join(', ')||'-',head=['No','Jenis','Indikator','Keterangan','Kunci / rubrik'],rows=items.map((x,i)=>[i+1,x.opsi.length?'PG':'Tertulis',x.indikator,ket(x),x.kunci]),K=kt(),hasil=K?periksaKetentuan(items,K):[];
         const lines=[[S.set.sekolah||'',true,true],[title,true,true],['Nama: ____________________     Kelas: __________']];
         items.forEach((x,i)=>{lines.push([(i+1)+'. '+x.tanya,false,!!x.opsi.length]);x.opsi.forEach((t,j)=>lines.push(['    '+HRF[j]+'. '+t]));});
-        info.textContent=pg.length+' PG · '+(items.length-pg.length)+' tertulis. Periksa isi dan ketentuan panitia secara manual.';
-        out.innerHTML='<div class="v-grid">'+tabelV(head,rows)+'</div>'+['Naskah · PDF','Naskah · Word','Kisi-kisi dan kunci · Excel','Kisi-kisi dan kunci · PDF','Salin kunci PG untuk koreksi'].map((label,i)=>'<button class="v-line" data-out="'+i+'">'+label+' ›</button>').join('');
+        info.textContent=pg.length+' PG · '+(items.length-pg.length)+' tertulis. '+(K?(hasil.every(x=>x.ok)?'Sesuai ketentuan panitia. Periksa isinya sekali lagi.':'Belum sesuai ketentuan panitia.'):'Pilih ketentuan panitia supaya ikut diperiksa.');
+        out.innerHTML=(K?'<ul class="kt-k">'+hasil.map(x=>'<li class="'+(x.ok?'ok':'no')+'"><b>'+(x.ok?'Sesuai':'Belum')+'</b>'+esc(x.t)+'</li>').join('')+'</ul>':'')+'<div class="v-grid">'+tabelV(head,rows)+'</div>'+['Naskah · PDF','Naskah · Word','Kisi-kisi dan kunci · Excel','Kisi-kisi dan kunci · PDF','Salin kunci PG untuk koreksi','Kisi-kisi tanpa kunci untuk panitia · PDF'].map((label,i)=>'<button class="v-line" data-out="'+i+'">'+label+' ›</button>').join('');
         out.onclick=async e=>{
           const act=e.target.dataset.out;
           const print=html=>jalankanCetak('<section class="lp">'+kopLp('Asesmen')+'<h1 class="lp-h">'+esc(title)+'</h1>'+html+'</section>',title);
           if(act==='0')print('<p>'+esc(lines[2][0])+'</p>'+items.map((x,i)=>'<div style="break-inside:avoid;margin-top:12pt"><b>'+(i+1)+'. '+esc(x.tanya)+'</b>'+x.opsi.map((v,j)=>'<p style="margin:3pt 0 0 15pt">'+HRF[j]+'. '+esc(v)+'</p>').join('')+'</div>').join(''));
-          if(act==='1')try{await wordV(title,lines);}catch(err){console.error(err);toast('Word gagal dibuat');}
-          if(act==='2')excelV('Kisi-kisi '+title,'Internal · '+namaSem(Core.semKey(S.set)),head,rows,[6,14,50,54]);
+          if(act==='1')try{await wordV(title,lines,K||{});}catch(err){console.error(err);toast('Word gagal dibuat');}
+          if(act==='2')excelV('Kisi-kisi '+title,'Internal · '+namaSem(Core.semKey(S.set)),head,rows,[6,12,50,18,50]);
           if(act==='3')print('<h2>Kisi-kisi dan kunci · internal</h2>'+tabelV(head,rows));
+          if(act==='5')print('<h2>Kisi-kisi</h2>'+tabelV(head.slice(0,4),rows.map(r=>r.slice(0,4))));
           if(act==='4'){
             const text=pg.map(x=>x.kunci).join('');
             if(pg.length<5||pg.length>50||pg.some(q=>q.opsi.length!==pg[0].opsi.length))return toast('Gunakan 5–50 PG dengan jumlah opsi seragam.');

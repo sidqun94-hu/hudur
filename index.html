@@ -1209,6 +1209,8 @@ a.btn { text-decoration: none; }
 .jg-a{display:grid;gap:10px;margin:22px 20px 8px}.jg-l div{display:grid;grid-template-columns:62px 92px minmax(0,1fr);gap:8px;padding:7px 0;font-size:14px;align-items:baseline}.jg-l .b{border-top:1px solid var(--line)}.jg-l div>span:first-child{font-weight:700;color:var(--blue-d)}.jg-l b{overflow-wrap:anywhere}#jg-h .tp-w{margin:12px 0}
 .pj-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;margin:14px 20px 0;padding:14px 16px}.pj-k small,.pj-k b,.pj-k span{display:block;overflow-wrap:anywhere}.pj-k small{font-weight:700;color:var(--blue-d)}.pj-k b{font:700 16px/1.3 var(--ui);margin:2px 0}.pj-k span{font-size:13px;color:var(--ink-2)}.pj-l{margin:12px 20px 0}.pj-l div{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.pj-l .on{background:var(--tint);border-radius:12px;margin:0 -10px;padding:11px 10px;border-bottom-color:transparent}.pj-l p{margin:0}.pj-l b,.pj-l small{display:block;overflow-wrap:anywhere}.pj-l span{font-weight:700;color:var(--blue-d)}.pj-l b{font:600 15px/1.35 var(--ui)}.pj-l small{font-weight:400;font-size:13px;color:var(--ink-2)}
 #jg-ok:disabled,#pj-ok:disabled,#tp-ok:disabled{opacity:.42;box-shadow:none;filter:grayscale(.5)}.jg-p{margin:0 0 14px}
+.kt-u{position:relative;cursor:pointer;margin-bottom:10px}.kt-u input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.kt-u:focus-within{outline:3px solid var(--blue);outline-offset:2px}.kt-d{margin:18px 0 0}.kt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:0 12px;align-items:end}.kt-g .field{min-width:0}.kt-g input{width:100%;min-width:0}.kt-t{margin:6px 0 14px}.kt-t summary{padding:12px 0;font-weight:700;color:var(--blue-d);cursor:pointer}.kt-p{padding:0 0 8px}.kt-c{background:var(--tint);border-radius:14px;padding:12px 14px;margin:0 0 14px}.kt-c b,.kt-c span{display:block;overflow-wrap:anywhere}.kt-c span{font-size:14px;margin-top:4px}.kt-k{list-style:none;padding:0;margin:0 0 14px}.kt-k li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.kt-k .ok b{color:var(--blue-d)}.kt-k .no b{color:#9f1d14}
+.sheet-b .v-grid th{color:var(--blue-d)!important;background:var(--tint)!important}.kt-u svg{transform:rotate(180deg)}
 </style></head><body><div id="app">
   <section class="screen on" id="s-home" aria-label="Beranda"><div class="scroll" id="home-scroll"></div></section>
   <section class="screen" id="s-jadwal" aria-label="Jadwal"><div class="scroll" id="jadwal-scroll"></div></section>
@@ -1788,7 +1790,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '15.4.1', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '15.5', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -5881,42 +5883,49 @@ function bacaStudio(raw){
     if(seen.has(key))throw Error(no+'soal sama dengan baris sebelumnya.');
     seen.add(key);
     if(opsi.length&&(![4,5].includes(opsi.length)||opsi.some(x=>!x)||new Set(opsi.map(x=>x.toLowerCase())).size!==opsi.length||kunci.length!==1||!HRF.slice(0,opsi.length).includes(kunci.toUpperCase())))throw Error(no+'periksa kunci dan 4 atau 5 pilihan berbeda.');
-    return {indikator,tanya,kunci:opsi.length?kunci.toUpperCase():kunci,opsi};
+    const hots=/^\[?\(?hots\b[^\])]*[\])]?\s*:?\s*/i.exec(indikator);
+    return {indikator:hots?indikator.slice(hots[0].length)||indikator:indikator,tanya,kunci:opsi.length?kunci.toUpperCase():kunci,opsi,hots:!!hots,bahasa:bahasaSoal(tanya)};
   });
 }
-async function wordV(title,paragraphs){
+async function wordV(title,paragraphs,k={}){
+  const cm=(v,d)=>{const n=parseFloat(String(v||'').replace(',','.'));return Math.round((n>0&&n<8?n:d)*567);},UK={F4:[12247,18709],FOLIO:[12247,18709],A4:[11906,16838],LEGAL:[12240,20160],LETTER:[12240,15840]},[pw,ph]=UK[k.kertas]||UK.A4,sisi=cm(k.lain,2),hp=Math.round((+k.ukuran>=8&&+k.ukuran<=20?+k.ukuran:12)*2),sp=parseFloat(String(k.spasi||'').replace(',','.')),fn=esc(k.font||'Times New Roman');
   await muatXlsx();
   const c=XLSX.CFB,z=c.utils.cfb_new();
   const put=(name,xml)=>c.utils.cfb_add(z,name,new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+xml));
   put('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
   put('_rels/.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-  put('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+paragraphs.map(([v,center,keep])=>'<w:p><w:pPr>'+(keep?'<w:keepNext/>':'')+'<w:spacing w:after="80"/>'+(center?'<w:jc w:val="center"/>':'')+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'+(center?'<w:b/>':'')+'<w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">'+esc(v)+'</w:t></w:r></w:p>').join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:bottom="1134" w:left="1417" w:right="1134"/></w:sectPr></w:body></w:document>');
+  put('word/document.xml','<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+paragraphs.map(([v,center,keep])=>'<w:p><w:pPr>'+(keep?'<w:keepNext/>':'')+'<w:spacing w:after="80"'+(sp>=1&&sp<=3?' w:line="'+Math.round(sp*240)+'" w:lineRule="auto"':'')+'/>'+(center?'<w:jc w:val="center"/>':'')+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="'+fn+'" w:hAnsi="'+fn+'" w:cs="'+fn+'"/>'+(center?'<w:b/>':'')+'<w:sz w:val="'+hp+'"/><w:szCs w:val="'+hp+'"/></w:rPr><w:t xml:space="preserve">'+esc(v)+'</w:t></w:r></w:p>').join('')+'<w:sectPr><w:pgSz w:w="'+pw+'" w:h="'+ph+'"/><w:pgMar w:top="'+sisi+'" w:bottom="'+sisi+'" w:left="'+cm(k.kiri,2.5)+'" w:right="'+sisi+'"/></w:sectPr></w:body></w:document>');
   await keluarkan(new Blob([c.write(z,{type:'array',fileType:'zip'})],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),bersih(title)+'.docx');
 }
-function studio(){
+function studio(pilih){
   const k=kelasById(U.rekap.kelasId),key=k.id+'|'+Core.semKey(S.set);
   const saved=S.set.studio?.[key]||{};
   const materi=[...new Set(S.sesi.filter(s=>s.kelasId===k.id&&s.sem===Core.semKey(S.set)&&s.materi).map(s=>s.materi))].join(', ');
   const field=(id,label,v,n)=>'<div class="field"><label for="'+id+'">'+label+'</label><textarea rows="'+n+'" id="'+id+'">'+esc(v)+'</textarea></div>';
   Sheet.show({title:'Studio soal · '+k.nama,body:'<p class="note">Satu draf per kelas dan semester. Simpan sebelum menutup. Gunakan materi tanpa data siswa.</p>'+
-    field('vs-title','Judul',saved.title||'ASTS · '+k.mapel+' · '+k.nama,1)+field('vs-rule','Ketentuan panitia dan materi',saved.rule||materi,4)+
-    '<button class="btn ghost block" id="vs-prompt">Salin instruksi untuk ChatGPT</button><p class="note">Masukkan satu soal per baris. Pisahkan kolom dengan | . Untuk uraian cukup tiga kolom pertama.</p>'+
+    '<div class="field"><label for="vs-kt">Ketentuan panitia</label><select id="vs-kt"><option value="">Belum dipilih</option>'+ktDaftar().map(x=>'<option value="'+esc(x.id)+'">'+esc(ktNama(x))+'</option>').join('')+'</select><p class="note" id="vs-kr"></p></div><button class="btn ghost block" id="vs-ku">Unggah atau ubah ketentuan</button>'+
+    field('vs-title','Judul',saved.title||'ASTS · '+k.mapel+' · '+k.nama,1)+field('vs-rule','Materi dan catatan tambahan',saved.rule||materi,4)+
+    '<button class="btn ghost block" id="vs-prompt">Salin instruksi untuk AI</button><p class="note">Masukkan satu soal per baris. Pisahkan kolom dengan | . Untuk uraian cukup tiga kolom pertama. Awali indikator soal HOTS dengan [HOTS]; soal berbahasa Arab dan Inggris dikenali otomatis.</p>'+
     field('vs-items','Indikator | soal | kunci | opsi A | B | C | D | E',saved.raw||'',6)+
     '<p id="vs-info" role="status"></p><div id="vs-out"></div>',
     foot:'<button class="btn ghost" id="vs-save">Simpan draf</button><button class="btn primary" id="vs-check">Periksa</button>',
     onMount:s=>{
       const info=$('#vs-info',s),out=$('#vs-out',s);
-      const read=()=>({title:val('vs-title'),rule:val('vs-rule'),raw:val('vs-items')});
+      const read=()=>({title:val('vs-title'),rule:val('vs-rule'),raw:val('vs-items'),kt:val('vs-kt')}),kt=()=>ktById(val('vs-kt'));
+      const pk=$('#vs-kt',s),kr=()=>{const k=kt();$('#vs-kr',s).textContent=k?ktRingkas(k)+(k.batas?' · dikumpulkan paling lambat '+k.batas:''):'Pilih ketentuan supaya jumlah soal, HOTS, dan bahasa asing ikut diperiksa.';};
+      pk.value=ktById(typeof pilih==='string'?pilih:saved.kt)?(typeof pilih==='string'?pilih:saved.kt):'';kr();pk.onchange=kr;
+      const simpan=async()=>{const studio={...S.set.studio,[key]:read()};await DB.taruh('meta',{k:'settings',v:{...S.set,studio}});S.set.studio=studio;};
+      if(typeof pilih==='string'&&!DB.memori)simpan().catch(galat);
+      $('#vs-ku',s).onclick=async()=>{try{await simpan();}catch(e){galat(e);return;}await Sheet.close();ketentuan(id=>studio(id));};
       $('.sheet-b',s).oninput=()=>{out.innerHTML='';info.textContent='Draf berubah';};
       $('#vs-save',s).onclick=async()=>{
         if(DB.memori)return toast('Penyimpanan tidak tersedia');
-        const studio={...S.set.studio,[key]:read()};
-        try {await DB.taruh('meta',{k:'settings',v:{...S.set,studio}});S.set.studio=studio;toast('Draf disimpan');}catch(e){galat(e);}
+        try {await simpan();toast('Draf disimpan');}catch(e){galat(e);}
       };
       $('#vs-prompt',s).onclick=async()=>{
-        const d=read(),prompt='Susun '+d.title+' sesuai ketentuan berikut. Jika ada ketentuan kurang jelas, tanyakan dulu. '+d.rule+
+        const d=read(),prompt='Susun '+d.title+' sesuai ketentuan berikut. Jika ada ketentuan kurang jelas, tanyakan dulu. '+d.rule+(kt()?ktInstruksi(kt()):'')+
           '\nKeluarkan teks polos tanpa nomor, satu soal per baris. Dahulukan PG. Format PG: indikator | soal | huruf kunci | opsi A | opsi B | opsi C | opsi D | opsi E (hilangkan opsi terakhir jika hanya empat). Format isian atau uraian: indikator | soal | jawaban dan rubrik skor. Jangan gunakan tanda pemisah dalam isi kolom.';
-        try{await navigator.clipboard.writeText(prompt);toast('Instruksi disalin. Tempel di ChatGPT.');}catch{info.textContent=prompt;}
+        try{await navigator.clipboard.writeText(prompt);toast('Instruksi disalin. Tempel di Claude atau AI lain.');}catch{info.textContent=prompt;}
       };
       $('#vs-check',s).onclick=()=>{
         const {title,raw}=read();let items;
@@ -5924,18 +5933,19 @@ function studio(){
         if(!items.length||!title){info.textContent='Isi judul dan naskah.';return;}
         const pg=items.filter(x=>x.opsi.length);
         if(pg.some((x,i)=>items[i]!==x)){info.textContent='Letakkan semua pilihan ganda sebelum uraian.';return;}
-        const head=['No','Jenis','Indikator','Kunci / rubrik'],rows=items.map((x,i)=>[i+1,x.opsi.length?'PG':'Tertulis',x.indikator,x.kunci]);
+        const ket=x=>[x.hots?'HOTS':'',x.bahasa?'B. '+x.bahasa:''].filter(Boolean).join(', ')||'-',head=['No','Jenis','Indikator','Keterangan','Kunci / rubrik'],rows=items.map((x,i)=>[i+1,x.opsi.length?'PG':'Tertulis',x.indikator,ket(x),x.kunci]),K=kt(),hasil=K?periksaKetentuan(items,K):[];
         const lines=[[S.set.sekolah||'',true,true],[title,true,true],['Nama: ____________________     Kelas: __________']];
         items.forEach((x,i)=>{lines.push([(i+1)+'. '+x.tanya,false,!!x.opsi.length]);x.opsi.forEach((t,j)=>lines.push(['    '+HRF[j]+'. '+t]));});
-        info.textContent=pg.length+' PG · '+(items.length-pg.length)+' tertulis. Periksa isi dan ketentuan panitia secara manual.';
-        out.innerHTML='<div class="v-grid">'+tabelV(head,rows)+'</div>'+['Naskah · PDF','Naskah · Word','Kisi-kisi dan kunci · Excel','Kisi-kisi dan kunci · PDF','Salin kunci PG untuk koreksi'].map((label,i)=>'<button class="v-line" data-out="'+i+'">'+label+' ›</button>').join('');
+        info.textContent=pg.length+' PG · '+(items.length-pg.length)+' tertulis. '+(K?(hasil.every(x=>x.ok)?'Sesuai ketentuan panitia. Periksa isinya sekali lagi.':'Belum sesuai ketentuan panitia.'):'Pilih ketentuan panitia supaya ikut diperiksa.');
+        out.innerHTML=(K?'<ul class="kt-k">'+hasil.map(x=>'<li class="'+(x.ok?'ok':'no')+'"><b>'+(x.ok?'Sesuai':'Belum')+'</b>'+esc(x.t)+'</li>').join('')+'</ul>':'')+'<div class="v-grid">'+tabelV(head,rows)+'</div>'+['Naskah · PDF','Naskah · Word','Kisi-kisi dan kunci · Excel','Kisi-kisi dan kunci · PDF','Salin kunci PG untuk koreksi','Kisi-kisi tanpa kunci untuk panitia · PDF'].map((label,i)=>'<button class="v-line" data-out="'+i+'">'+label+' ›</button>').join('');
         out.onclick=async e=>{
           const act=e.target.dataset.out;
           const print=html=>jalankanCetak('<section class="lp">'+kopLp('Asesmen')+'<h1 class="lp-h">'+esc(title)+'</h1>'+html+'</section>',title);
           if(act==='0')print('<p>'+esc(lines[2][0])+'</p>'+items.map((x,i)=>'<div style="break-inside:avoid;margin-top:12pt"><b>'+(i+1)+'. '+esc(x.tanya)+'</b>'+x.opsi.map((v,j)=>'<p style="margin:3pt 0 0 15pt">'+HRF[j]+'. '+esc(v)+'</p>').join('')+'</div>').join(''));
-          if(act==='1')try{await wordV(title,lines);}catch(err){console.error(err);toast('Word gagal dibuat');}
-          if(act==='2')excelV('Kisi-kisi '+title,'Internal · '+namaSem(Core.semKey(S.set)),head,rows,[6,14,50,54]);
+          if(act==='1')try{await wordV(title,lines,K||{});}catch(err){console.error(err);toast('Word gagal dibuat');}
+          if(act==='2')excelV('Kisi-kisi '+title,'Internal · '+namaSem(Core.semKey(S.set)),head,rows,[6,12,50,18,50]);
           if(act==='3')print('<h2>Kisi-kisi dan kunci · internal</h2>'+tabelV(head,rows));
+          if(act==='5')print('<h2>Kisi-kisi</h2>'+tabelV(head.slice(0,4),rows.map(r=>r.slice(0,4))));
           if(act==='4'){
             const text=pg.map(x=>x.kunci).join('');
             if(pg.length<5||pg.length>50||pg.some(q=>q.opsi.length!==pg[0].opsi.length))return toast('Gunakan 5–50 PG dengan jumlah opsi seragam.');
@@ -6659,4 +6669,123 @@ Object.assign(AKSI, {
   pelUbah: () => pelajaranUbah(), pelHari: (d) => { W.pjH = +d.v; renderWali(); },
   pelKirim: () => { const k = kelasById(waliKid()); lembarKirim({ title: 'Kirim jadwal kelas', note: 'Periksa dulu. Teks masih bisa diubah sebelum dikirim.', teks: '*Jadwal pelajaran kelas ' + k.nama + '*\n' + Core.semNama(S.set) + '\n\n' + teksPel(pelKelas(k.id), true) + (S.set.nama ? '\n\nWali kelas: ' + S.set.nama : '') }); }
 });
+</script><script>
+'use strict';
+/* Hudur 15.5, Studio soal: ketentuan pembuatan soal dari surat panitia.
+   Surat (PDF atau Word) dibaca di perangkat ini; yang disimpan hanya angka dan aturannya, bukan isi suratnya.
+   S.set.ketentuan = [{ id, nama, kelas, surat, pg, op, hots, essay, hotsE, asing, asingE, stim, kertas, kiri, lain, font, ukuran, spasi, sumatif, batas, t }] */
+const KT_ANGKA = [['pg', 'Jumlah pilihan ganda'], ['op', 'Opsi tiap soal'], ['hots', 'HOTS pilihan ganda, minimal'], ['asing', 'Bahasa asing pilihan ganda, minimal'], ['essay', 'Jumlah essay'], ['hotsE', 'HOTS essay, minimal'], ['asingE', 'Bahasa asing essay, minimal']];
+const KT_LAIN = [['stim', 'Stimulus HOTS'], ['kertas', 'Kertas'], ['kiri', 'Batas kiri (cm)'], ['lain', 'Batas lain (cm)'], ['font', 'Huruf'], ['ukuran', 'Ukuran huruf'], ['spasi', 'Spasi'], ['sumatif', 'Nomor Sumatif'], ['batas', 'Batas pengumpulan']];
+const ktDaftar = () => (S.set.ketentuan || []).slice().sort((a, b) => b.t - a.t);
+const ktById = (id) => (S.set.ketentuan || []).find((x) => x.id === id) || null;
+
+/* ---------- membaca surat ---------- */
+function uraiKetentuan(teks) {
+  const t = teks.replace(/\s+/g, ' '), amb = (r, s) => { const m = r.exec(s == null ? t : s); return m ? m[1].trim() : ''; }, angka = (x) => String(x).replace(',', '.').replace(/\.$/, '');
+  const kiri = /batas kiri\s+([\d.,]+)\s*cm.{0,80}?masing-?\s?masing\s+([\d.,]+)\s*cm/i.exec(t), hrf = /jenis huruf\s+(.{3,40}?)\s+ukuran\s+(\d+)(?:\s+dengan\s+spa\w*\s+([\d.,]+))?/i.exec(t), sm = ['literasi', 'numerasi', 'sosial budaya'];
+  const nama = amb(/perihal\s*:\s*permohonan\s+soal\s+(.{4,90}?\d{4}\s*\/\s*\d{4})/i).replace(/Asesmen Sumatif Tengah Semester/i, 'ASTS').replace(/Asesmen Sumatif Akhir Semester/i, 'ASAS').replace(/Asesmen Sumatif Akhir Tahun/i, 'ASAT').replace(/\s*\/\s*/, '/');
+  const umum = { nama, surat: amb(/kudus,?\s*\d{5}\s+nomor.{0,80}?\s(\d{1,2} (?:januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember) \d{4})/i), kertas: amb(/jenis kertas\s+([A-Z]\d|folio|legal|letter)/i).toUpperCase(), kiri: kiri ? angka(kiri[1]) : '', lain: kiri ? angka(kiri[2]) : '', font: hrf ? hrf[1] : '', ukuran: hrf ? hrf[2] : '', spasi: hrf && hrf[3] ? angka(hrf[3]) : '', sumatif: amb(/sumatif\s+(\d)\b/i), batas: amb(/selambat-?\s?lambatnya\s+(?:hari\s+)?(.{5,45}?\d{4})/i).replace(/,?\s*tanggal\s*/i, ', '), asing: amb(/pilihan ganda diharuskan berbahasa asing.{0,60}?paling sedikit\s+(\d+)/i), asingE: amb(/soal ess?ay diharuskan berbahasa asing.{0,60}?paling sedikit\s+(\d+)/i) };
+  /* satu surat bisa memuat aturan berbeda untuk X-XI dan XII */
+  const bag = [], r = /(\d+)\s+soal pilihan ganda/gi; let m; while ((m = r.exec(t))) bag.push(m.index);
+  return bag.map((a, i) => {
+    const s = t.slice(a, Math.min(bag[i + 1] || t.length, a + 620)), h = [...s.matchAll(/minimal\s+(\d+)\s+soal\s+(?:ber)?tipe\s+hots/gi)], sb = [...t.slice(Math.max(0, a - 160), a).matchAll(/untuk kelas\s+([XVI]+(?:\s*(?:,|dan|-)\s*[XVI]+)*)/gi)].pop();
+    return Object.assign({}, umum, { kelas: bag.length > 1 && sb ? sb[1].toUpperCase().replace(/\s*DAN\s*/g, ' dan ') : '', pg: amb(/(\d+)\s+soal/i, s), op: amb(/(\d+)\s+(?:option|opsi|pilihan jawaban)/i, s), essay: amb(/(\d+)\s+soal\s+(?:ess?ay|esai|uraian)/i, s), hots: h[0] ? h[0][1] : '', hotsE: h[1] ? h[1][1] : '', stim: h[0] ? sm.filter((x) => s.slice(h[0].index, h[0].index + 120).toLowerCase().includes(x)).join(', ') : '' });
+  });
+}
+let pdfjsJanji = null;
+const muatPdfjs = () => (window.pdfjsLib ? Promise.resolve() : pdfjsJanji || (pdfjsJanji = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'pdfjs.js'; s.onload = ok; s.onerror = () => { pdfjsJanji = null; s.remove(); no(Error('Pembaca PDF belum terunduh. Sambungkan internet, lalu coba lagi.')); }; document.head.appendChild(s); })));
+async function bacaSurat(f) {
+  if (f.size > 20e6) throw Error('Berkasnya terlalu besar. Batasnya 20 MB.');
+  const u8 = new Uint8Array(await f.arrayBuffer()), awal = String.fromCharCode(...u8.slice(0, 4));
+  if (awal === '%PDF') {
+    await muatPdfjs(); pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdfjs-worker.js';
+    const d = await pdfjsLib.getDocument({ data: u8, isEvalSupported: false }).promise; let t = '';
+    try { for (let i = 1; i <= Math.min(d.numPages, 15); i++) t += (await (await d.getPage(i)).getTextContent()).items.map((x) => x.str + (x.hasEOL ? '\n' : '')).join('') + '\n'; } finally { d.destroy(); }
+    if (t.replace(/\s/g, '').length < 80) throw Error('PDF ini berupa gambar, jadi teksnya tidak terbaca. Tempel teksnya atau isi angkanya sendiri.');
+    return t;
+  }
+  if (awal.slice(0, 2) === 'PK') {
+    await muatXlsx(); const c = XLSX.CFB.read(u8, { type: 'array' }), e = XLSX.CFB.find(c, '/word/document.xml'); if (!e) throw Error('Ini bukan berkas Word. Pilih PDF atau .docx.');
+    const x = new DOMParser().parseFromString(new TextDecoder().decode(new Uint8Array(e.content)), 'application/xml');
+    return [...x.getElementsByTagName('w:p')].map((p) => [...p.getElementsByTagName('w:t')].map((n) => n.textContent).join('')).join('\n');
+  }
+  throw Error('Berkas ini belum bisa dibaca. Pilih PDF atau .docx, bukan foto atau .doc lama.');
+}
+
+/* ---------- layar ---------- */
+const ktNama = (k) => k.nama + (k.kelas ? ', kelas ' + k.kelas : '');
+const ktRingkas = (k) => [k.pg !== '' ? k.pg + ' PG' : '', k.hots !== '' ? 'HOTS ' + k.hots : '', k.asing !== '' ? 'bahasa asing ' + k.asing : '', k.essay !== '' ? k.essay + ' essay' : ''].filter(Boolean).join(' · ');
+const ktBeda = (a, b) => KT_ANGKA.concat(KT_LAIN.filter((x) => x[0] !== 'batas' && x[0] !== 'sumatif')).filter(([f]) => String(a[f]) !== String(b[f]) && (a[f] !== '' || b[f] !== '')).map(([f, n]) => n + ': ' + (a[f] === '' ? 'kosong' : a[f]) + ' → ' + (b[f] === '' ? 'kosong' : b[f]));
+const ktJenis = (k) => (/ASTS|ASAS|ASAT/i.exec(k.nama) || [''])[0].toUpperCase();
+async function ktSimpanSemua(l) { await DB.taruh('meta', { k: 'settings', v: Object.assign({}, S.set, { ketentuan: l }) }); S.set.ketentuan = l; }
+function ketentuan(kembali) {
+  const l = ktDaftar(), balik = typeof kembali === 'function' ? kembali : null;
+  Sheet.show({
+    title: 'Ketentuan pembuatan soal',
+    body: '<p class="note" style="margin-top:0">Unggah surat panitia. Jumlah soal, HOTS, bahasa asing, dan aturan pengetikannya dibaca otomatis, lalu dipakai memeriksa naskah di Studio soal.</p><label class="btn primary block kt-u">' + ico('down') + '<span id="kt-l">Unggah surat (PDF atau Word)</span><input type="file" id="kt-f" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label><button class="btn ghost block" id="kt-m">Isi atau tempel sendiri</button><p class="tp-w" id="kt-e" role="alert" hidden></p>' +
+      (l.length ? '<section class="br-g kt-d"><h3>Tersimpan<small>' + l.length + '</small></h3>' + l.map((k) => '<div class="br-r"><button class="br-i" data-kt="' + esc(k.id) + '"><b>' + esc(ktNama(k)) + '</b><span>' + esc(ktRingkas(k)) + '</span></button></div>').join('') + '</section>' : ''),
+    foot: '<button class="btn ghost" id="kt-x">' + (balik ? 'Kembali ke Studio' : 'Tutup') + '</button>',
+    onMount: (s) => {
+      const er = $('#kt-e', s), salah = (t) => { er.textContent = t; er.hidden = !t; }; let sibuk = false;
+      $('#kt-x', s).addEventListener('click', () => Sheet.close().then(() => balik && balik()));
+      $('#kt-m', s).addEventListener('click', () => Sheet.close().then(() => ktForm([{}], '', balik)));
+      $$('[data-kt]', s).forEach((b) => b.addEventListener('click', () => { const k = ktById(b.dataset.kt); Sheet.close().then(() => ktForm([k], '', balik)); }));
+      $('#kt-f', s).addEventListener('change', async (e) => {
+        const f = e.target.files[0]; if (!f || sibuk) return; sibuk = true; salah(''); $('#kt-l', s).textContent = 'Membaca surat...';
+        try {
+          const r = uraiKetentuan(await bacaSurat(f)); if (!r.length) throw Error('Jumlah soal pilihan ganda tidak ditemukan di surat ini. Periksa berkasnya atau isi sendiri.');
+          Sheet.close().then(() => ktForm(r, f.name, balik));
+        } catch (x) { console.warn(x); salah(x.name === 'PasswordException' ? 'PDF ini terkunci kata sandi.' : x.name === 'InvalidPDFException' ? 'PDF ini rusak atau tidak lengkap.' : x.message); $('#kt-l', s).textContent = 'Unggah surat (PDF atau Word)'; }
+        sibuk = false; e.target.value = '';
+      });
+    }
+  });
+}
+function ktForm(r, berkas, balik) {
+  let i = 0; const k0 = (o) => Object.assign({ nama: '', kelas: '', surat: '' }, ...KT_ANGKA.concat(KT_LAIN).map(([f]) => ({ [f]: '' })), o), data = r.map(k0), ubah = !!data[0].id;
+  const inp = (f, n, num) => '<div class="field"><label for="kt-' + f + '">' + n + '</label><input id="kt-' + f + '" data-f="' + f + '" maxlength="90" autocomplete="off"' + (num ? ' inputmode="numeric"' : '') + '></div>';
+  Sheet.show({
+    title: ubah ? 'Ubah ketentuan' : 'Periksa ketentuan',
+    body: (berkas ? '<p class="note" style="margin-top:0">Dibaca dari <b>' + esc(berkas) + '</b>. Cocokkan dengan suratnya sebelum disimpan.</p>' : '') + (data.length > 1 ? '<div class="wr-pil kt-p" role="group" aria-label="Kelas">' + data.map((k, j) => '<button class="pick" data-j="' + j + '">' + esc(k.kelas ? 'Kelas ' + k.kelas : 'Bagian ' + (j + 1)) + '</button>').join('') + '</div><p class="note">Surat ini memuat ' + data.length + ' aturan. Keduanya disimpan.</p>' : '') +
+      '<div id="kt-b"></div>' + inp('nama', 'Nama ujian') + inp('kelas', 'Berlaku untuk kelas (kosongkan jika semua)') + '<div class="kt-g">' + KT_ANGKA.map(([f, n]) => inp(f, n, 1)).join('') + '</div><details class="kt-t"><summary>Pengetikan dan pengumpulan</summary><div class="kt-g">' + KT_LAIN.map(([f, n]) => inp(f, n)).join('') + '</div></details>' +
+      (berkas || ubah ? '' : '<details class="kt-t"><summary>Isi dari teks surat</summary><div class="field"><label for="kt-tx">Tempel bagian ketentuannya</label><textarea id="kt-tx" rows="5"></textarea></div><button class="btn ghost block" id="kt-bt">Baca teks</button></details>') + (ubah ? '<button class="linkbtn bahaya" id="kt-h">Hapus ketentuan ini</button>' : ''),
+    foot: '<button class="btn ghost" id="kt-n">Batal</button><button class="btn primary" id="kt-s">Simpan</button>',
+    onMount: (s) => {
+      const fs = $$('[data-f]', s), beda = () => {
+        const k = data[i], lama = ubah ? null : ktDaftar().find((x) => x.kelas === k.kelas && ktJenis(x) === ktJenis(k)) || ktDaftar().find((x) => ktJenis(x) === ktJenis(k)), b = lama ? ktBeda(lama, k) : [], ksg = KT_ANGKA.filter(([f]) => k[f] === '').map((x) => x[1].toLowerCase());
+        $('#kt-b', s).innerHTML = (ksg.length && berkas ? '<p class="tp-w"><b>Belum terbaca:</b> ' + esc(ksg.join(', ')) + '. Isi sesuai surat.</p>' : '') + (lama ? '<div class="kt-c"><b>' + (b.length ? 'Berubah dari ' : 'Sama dengan ') + esc(ktNama(lama)) + '</b>' + b.map((x) => '<span>' + esc(x) + '</span>').join('') + '</div>' : '');
+      }, lukis = () => { fs.forEach((x) => { x.value = data[i][x.dataset.f]; x.classList.remove('bad'); }); $$('.kt-p .pick', s).forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); }); beda(); };
+      fs.forEach((x) => x.addEventListener('input', () => { data[i][x.dataset.f] = x.value.trim(); beda(); })); $$('.kt-p .pick', s).forEach((b) => b.addEventListener('click', () => { i = +b.dataset.j; lukis(); })); lukis();
+      const pulang = () => Sheet.close().then(() => ketentuan(balik));
+      $('#kt-n', s).addEventListener('click', pulang);
+      const bt = $('#kt-bt', s); if (bt) bt.addEventListener('click', () => { const x = uraiKetentuan($('#kt-tx', s).value); if (!x.length) { toast('Jumlah soal pilihan ganda tidak ditemukan di teks ini'); return; } Sheet.close().then(() => ktForm(x, 'teks yang ditempel', balik)); });
+      const hp = $('#kt-h', s); if (hp) hp.addEventListener('click', async () => { const id = data[0].id; if (!await tanya({ title: 'Hapus ketentuan ini?', text: 'Draf soal yang memakainya tetap ada, tetapi tidak lagi diperiksa dengan ketentuan ini.', ya: 'Hapus', bahaya: true })) { ketentuan(balik); return; } try { await ktSimpanSemua((S.set.ketentuan || []).filter((x) => x.id !== id)); } catch (e) { gagalBarang(e); return; } await Sheet.close(); ketentuan(balik); });
+      $('#kt-s', s).addEventListener('click', async (e) => {
+        for (let j = 0; j < data.length; j++) {
+          const f = !data[j].nama ? 'nama' : (KT_ANGKA.find(([q]) => data[j][q] !== '' && !(/^\d{1,3}$/.test(data[j][q]) && +data[j][q] <= 100)) || (data[j].pg === '' && data[j].essay === '' ? ['pg'] : []))[0];
+          if (f) { i = j; lukis(); const x = $('#kt-' + f, s); x.classList.add('bad'); x.focus(); toast(f === 'nama' ? 'Tulis nama ujiannya' : 'Isi dengan angka 0 sampai 100'); return; }
+        }
+        const b = e.currentTarget, baru = data.map((k, j) => Object.assign(k, { id: k.id || Core.uid(), t: k.t || Date.now() - j })), ids = baru.map((k) => k.id); b.disabled = true;
+        try { await ktSimpanSemua((S.set.ketentuan || []).filter((x) => !ids.includes(x.id)).concat(baru)); } catch (x) { b.disabled = false; gagalBarang(x); return; }
+        toast(ubah ? 'Ketentuan diperbarui' : baru.length > 1 ? baru.length + ' ketentuan tersimpan' : 'Ketentuan tersimpan'); await Sheet.close(); if (balik) balik(ids[0]); else ketentuan();
+      });
+    }
+  });
+}
+
+/* ---------- dipakai Studio soal ---------- */
+const EN = new Set('the a an is are of to in on for and or which what who when why how with by that this from be as his her he she it they if called following explain mention give one two between'.split(' '));
+function bahasaSoal(t) {
+  const hr = t.replace(/[^\p{L}]/gu, ''), ar = (t.match(/[\u0621-\u064a]/g) || []).length, lt = (hr.match(/[A-Za-z\u00c0-\u024f]/g) || []).length; if (ar > 5 && ar > lt) return 'Arab';
+  const w = t.toLowerCase().match(/[a-z]+/g) || []; return w.length > 3 && w.filter((x) => EN.has(x)).length / w.length >= 0.25 ? 'Inggris' : '';
+}
+function periksaKetentuan(items, k) {
+  const pg = items.filter((x) => x.opsi.length), es = items.filter((x) => !x.opsi.length), no = (l, f) => l.map((x, i) => (f(x) ? i + 1 : 0)).filter(Boolean), out = [], cek = (n, ada, minta, pas, d) => { if (minta === '' || minta == null) return; out.push({ ok: pas ? ada === +minta : ada >= +minta, t: n + ' ' + ada + (pas ? ' dari ' : ', minimal ') + minta + (d && d.length ? ' (nomor ' + d.join(', ') + ')' : '') }); };
+  const h = no(pg, (x) => x.hots), b = no(pg, (x) => x.bahasa), he = no(es, (x) => x.hots), be = no(es, (x) => x.bahasa);
+  cek('Pilihan ganda', pg.length, k.pg, 1); cek('HOTS pilihan ganda', h.length, k.hots, 0, h); cek('Bahasa asing pilihan ganda', b.length, k.asing, 0, b); cek('Essay', es.length, k.essay, 1); cek('HOTS essay', he.length, k.hotsE, 0, he); cek('Bahasa asing essay', be.length, k.asingE, 0, be);
+  if (k.op !== '' && pg.length) { const x = no(pg, (q) => q.opsi.length !== +k.op); out.push({ ok: !x.length, t: k.op + ' opsi tiap soal' + (x.length ? ', belum sesuai di nomor ' + x.join(', ') : '') }); }
+  return out;
+}
+const ktInstruksi = (k) => '\nKetentuan panitia (' + ktNama(k) + '): ' + [k.pg !== '' ? k.pg + ' soal pilihan ganda' + (k.op !== '' ? ' dengan ' + k.op + ' opsi' : '') : '', k.hots !== '' ? 'minimal ' + k.hots + ' soal pilihan ganda HOTS' + (k.stim ? ' dengan stimulus ' + k.stim : '') : '', k.asing !== '' ? 'minimal ' + k.asing + ' soal pilihan ganda berbahasa Arab atau Inggris' : '', k.essay !== '' ? k.essay + ' soal essay' : '', k.hotsE !== '' ? 'minimal ' + k.hotsE + ' essay HOTS' : '', k.asingE !== '' ? 'minimal ' + k.asingE + ' essay berbahasa Arab atau Inggris' : ''].filter(Boolean).join('; ') + '. Awali indikator soal HOTS dengan [HOTS].';
+Object.assign(AKSI, { ketentuan: () => ketentuan() });
 </script></body></html>
