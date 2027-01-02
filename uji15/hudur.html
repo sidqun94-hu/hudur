@@ -1696,11 +1696,11 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Hudur 15 Uji', ver: '15.3.1', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Hudur 15 Uji', ver: '15.4', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
-const S = { ujian: {}, wali: { hari: {}, bina: {}, catatan: {}, barang: {}, pulang: {} }, nilai: {}, nilaiKol: {}, kelas: [], siswa: [], sesi: [], rekam: [], set: Object.assign({}, Core.DEFAULTS), ui: {}, foto: { avatar: '', hero: '' } };
+const S = { ujian: {}, wali: { hari: {}, bina: {}, catatan: {}, barang: {}, pulang: {}, jadwal: {} }, nilai: {}, nilaiKol: {}, kelas: [], siswa: [], sesi: [], rekam: [], set: Object.assign({}, Core.DEFAULTS), ui: {}, foto: { avatar: '', hero: '' } };
 const U = { tab: 'home', jh: null, absen: { kelasId: null, tanggal: null, siswa: [], sesi: null, rec: {} }, rekap: { mode: 'hadir', kelasId: null, periode: 'semester', sem: null }, detail: null, cari: '' };
 let rekMap = new Map();
 const getRec = (sid, mid) => rekMap.get(sid + ':' + mid);
@@ -3292,9 +3292,9 @@ async function eksporIcs() {
 /* Absen Siswa · ruang wali kelas: absen harian, siswa dan kontak orang tua, pembinaan, rekap S/I/A.
    Terpisah dari absen mapel, tetapi memakai daftar siswa rombel yang sama.
    Disimpan di store meta: 'wh:<kelas>|<tanggal>' absen harian, 'wb:<id>' pembinaan, 'wc:<kelas>|<semester>' catatan rapor. */
-const WALI_KOSONG = () => ({ hari: {}, bina: {}, catatan: {}, barang: {}, pulang: {} });
+const WALI_KOSONG = () => ({ hari: {}, bina: {}, catatan: {}, barang: {}, pulang: {}, jadwal: {} });
 const WALI_ID = ['bina', 'barang', 'pulang']; /* jenis catatan yang memakai id sendiri */
-const WP = { hari: 'wh:', bina: 'wb:', catatan: 'wc:', barang: 'wg:', pulang: 'wp:' };
+const WP = { hari: 'wh:', bina: 'wb:', catatan: 'wc:', barang: 'wg:', pulang: 'wp:', jadwal: 'wj:' };
 const ST4 = ['H', 'I', 'S', 'A'];
 const JENIS_BINA = ['Kehadiran', 'Kedisiplinan', 'Akademik', 'Ibadah', 'Kesehatan', 'Prestasi', 'Lainnya'];
 const W = { on: false, tab: 'harian', tgl: null, bulan: '', sem: null, cari: '' };
@@ -3302,7 +3302,7 @@ const W = { on: false, tab: 'harian', tgl: null, bulan: '', sem: null, cari: '' 
 const waliKid = () => { const k = S.set.waliKelas && kelasById(S.set.waliKelas); return k ? rid(k.id) : ''; };
 const simpanWali = (j, q) => persist('meta', { k: WP[j] + q, v: S.wali[j][q] });
 const buangWali = (j, qs) => { qs.forEach((q) => delete S.wali[j][q]); if (qs.length) persistDel('meta', qs.map((q) => WP[j] + q)); };
-const jumlahWali = (o) => (o ? Object.keys(o.hari || {}).length + Object.keys(o.bina || {}).length + Object.keys(o.catatan || {}).length + Object.keys(o.barang || {}).length + Object.keys(o.pulang || {}).length : 0);
+const jumlahWali = (o) => (o ? Object.keys(o.hari || {}).length + Object.keys(o.bina || {}).length + Object.keys(o.catatan || {}).length + Object.keys(o.barang || {}).length + Object.keys(o.pulang || {}).length + Object.keys(o.jadwal || {}).length : 0);
 const barisWali = (o) => [].concat.apply([], Object.keys(WP).map((j) => Object.keys((o || {})[j] || {}).map((q) => ({ k: WP[j] + q, v: o[j][q] }))));
 const batasWali = () => Object.assign({ alpa: 3, beruntun: 2, hadir: 85 }, S.set.waliBatas || {});
 
@@ -3389,19 +3389,20 @@ function waliBuka(t) {
 function waliTutup() { W.on = false; W.tgl = null; $('#wali').classList.remove('on'); if (U.tab === 'home') renderHome(); else if (U.tab === 'kelas') renderKelas(); }
 
 /* ======================= LAYAR ======================= */
-const TAB_WALI = [['harian', 'Harian'], ['siswa', 'Siswa'], ['bina', 'Bina'], ['pulang', 'Pulang'], ['barang', 'Barang'], ['rekap', 'Rekap']];
+const TAB_WALI = [['harian', 'Harian'], ['siswa', 'Siswa'], ['jadwal', 'Jadwal'], ['bina', 'Bina'], ['pulang', 'Pulang'], ['barang', 'Barang'], ['rekap', 'Rekap']];
 function renderWali() {
   const el = $('#wali'), kid = waliKid(), k = kelasById(kid);
   if (!k) { W.on = false; el.classList.remove('on'); return; }
   const lama = $('.scroll', el), top = lama && el.dataset.tab === W.tab ? lama.scrollTop : 0, idx = TAB_WALI.findIndex((t) => t[0] === W.tab);
   el.dataset.tab = W.tab;
-  const isi = { harian: waliHarian, siswa: waliSiswa, bina: waliBina, pulang: waliPulang, barang: waliBarang, rekap: waliRekap }[W.tab](kid, k);
+  const isi = { harian: waliHarian, siswa: waliSiswa, jadwal: waliJadwal, bina: waliBina, pulang: waliPulang, barang: waliBarang, rekap: waliRekap }[W.tab](kid, k);
   if (['harian','siswa'].includes(W.tab)) isi.h = cariWali() + isi.h;
   if(W.tab==='rekap') isi.h = '<button class="v-card" data-act="bk">Kesiswaan &amp; BK · Tinjau kehadiran →</button>'+isi.h;
   el.innerHTML = '<div class="wr-top"><button class="iconbtn" data-act="waliTutup" aria-label="Kembali">' + ico('back') + '</button><h1>Wali kelas ' + esc(k.nama) + '<small>' + siswaKelas(kid, true).length + ' siswa, ' + esc(Core.semNama(S.set)) + '</small></h1><button class="iconbtn" data-act="waliAtur" aria-label="Pengaturan wali kelas">' + ico('gear') + '</button></div>' +
     '<div class="seg wr-seg" role="tablist"><i style="transform:translateX(' + idx * 100 + '%)"></i>' + TAB_WALI.map((t) => '<button role="tab" class="' + (t[0] === W.tab ? 'on' : '') + '" aria-selected="' + (t[0] === W.tab) + '" data-act="waliTab" data-v="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>' +
     '<div class="scroll' + (isi.bar ? ' ada-bar' : '') + '">' + isi.h + '</div>' + (isi.bar ? '<div class="wr-bar">' + isi.bar + '</div>' : '');
   $('.scroll', el).scrollTop = top;
+  const sg = $('.wr-seg', el), on = $('.on', sg); if (on) sg.scrollLeft = on.offsetLeft - (sg.clientWidth - on.offsetWidth) / 2;
 }
 
 /* ---------- harian ---------- */
@@ -5551,4 +5552,4 @@ function pasangKembali() {
   ['pointerup', 'touchend', 'click', 'keydown'].forEach((n) => document.addEventListener(n, isi, { capture: true, passive: true }));
   window.addEventListener('popstate', () => { if (abaikan) { abaikan--; return; } kembali(false); });
 }
-</script><script src="fitur15.js"></script><script src="fitur151.js"></script><script src="barang.js"></script><script src="pulang.js"></script><script src="jadwal.js"></script></body></html>
+</script><script src="fitur15.js"></script><script src="fitur151.js"></script><script src="barang.js"></script><script src="pulang.js"></script><script src="jadwal.js"></script><script src="pelajaran.js"></script></body></html>

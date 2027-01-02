@@ -63,8 +63,8 @@ const alatJadwal = () => '<div class="jg-a">' + (U.jadwalLama ? '<button class="
 Object.assign(AKSI, { jadwalGanti: () => jadwalGanti(), jadwalUrung });
 /* tautan berisi jadwal: tunggu aplikasi siap dan kunci PIN terbuka */
 function jadwalTautan() {
-  const m = /^#jadwal=(.+)$/.exec(location.hash); if (!m) return; let t = ''; try { t = decodeURIComponent(m[1]).slice(0, 4000); } catch (e) { /* tautan rusak */ }
+  const m = /^#(jadwal|pelajaran)=(.+)$/.exec(location.hash); if (!m) return; let t = ''; try { t = decodeURIComponent(m[2]).slice(0, 6000); } catch (e) { /* tautan rusak */ }
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* abaikan */ }
-  if (!t) return; let n = 0; const w = setInterval(() => { if (++n > 1200) { clearInterval(w); return; } if (!window.__hudurSiap || terkunci() || Sheet.open) return; clearInterval(w); if (kelasUrut().length) { go('jadwal'); jadwalGanti(t); } else toast('Isi daftar kelas dulu, lalu buka lagi tautan jadwalnya', 5000); }, 250);
+  if (!t) return; let n = 0; const w = setInterval(() => { if (++n > 1200) { clearInterval(w); return; } if (!window.__hudurSiap || terkunci() || Sheet.open) return; clearInterval(w); if (kelasUrut().length) { if (m[1] === 'pelajaran') pelajaranTautan(t); else { go('jadwal'); jadwalGanti(t); } } else toast('Isi daftar kelas dulu, lalu buka lagi tautan jadwalnya', 5000); }, 250);
 }
 jadwalTautan(); window.addEventListener('hashchange', jadwalTautan);
