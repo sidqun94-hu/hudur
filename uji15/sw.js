@@ -1,5 +1,5 @@
-const V = 'hudur-uji15-v3';
-const SHELL = ['./hudur.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon.svg', './fitur15.js', './fitur15.css', './fitur151.js', './fitur151.css', './barang.js', './pulang.js', './xlsx.js', './fonts/jakarta.woff2', './fonts/inter.woff2', './fonts/serif.woff2'];
+const V = 'hudur-uji15-v4';
+const SHELL = ['./hudur.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './icon.svg', './fitur15.js', './fitur15.css', './fitur151.js', './fitur151.css', './barang.js', './pulang.js', './jadwal.js', './xlsx.js', './fonts/jakarta.woff2', './fonts/inter.woff2', './fonts/serif.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(x=>new Request(x,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hudur-uji15-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
