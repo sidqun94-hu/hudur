@@ -95,6 +95,15 @@ function lupaRemed(key, mid, kols) { let ada = false; kols.forEach((c) => { cons
 function catatRemed(key, mid, kol, x) { const a = S.set.remedial || (S.set.remedial = {}), b = a[key] || (a[key] = {}), c = b[kol] || (b[kol] = {}); c[mid] = x; }
 const tandaR = (key, mid, kol) => { const x = remedOf(key, mid, kol); return x ? '<small class="rm-t" title="Remedial ' + fmtN(x.r) + ', nilai awal ' + fmtN(x.a) + '">R</small>' : ''; };
 function kolIni() { const k = kelasById(U.rekap.kelasId), sem = semNilai(k), kol = U.rekap.kol; return { k, sem, kol, key: kunciNilai(k.id, sem), nm: namaKol(k.id, sem, kol), rows: dataNilai(k, sem).rows }; }
+/* nilai dan catatan remedial ditulis dalam satu transaksi dan ditunggu tuntas; bila gagal, keduanya kembali seperti semula */
+async function ubahNilai(key, fn) {
+  const sn = JSON.stringify(S.nilai[key] || {}), sr = JSON.stringify((S.set.remedial || {})[key] || null);
+  fn();
+  try { await DB.taruh('meta', [{ k: 'nilai:' + key, v: S.nilai[key] || {} }, { k: 'settings', v: S.set }]); } catch (e) {
+    S.nilai[key] = JSON.parse(sn); const r = JSON.parse(sr); if (r) (S.set.remedial || (S.set.remedial = {}))[key] = r; else if (S.set.remedial) delete S.set.remedial[key];
+    saveSet(); throw e;
+  }
+}
 function remedial() {
   const c = kolIni(), kktp = +S.set.kktp, n = nilaiKelas(c.k.id, c.sem);
   const l = c.rows.map((o) => { const x = remedOf(c.key, o.m.id, c.kol), v = (n[o.m.id] || {})[c.kol]; return { m: o.m, x, a: x ? x.a : v }; }).filter((o) => o.a != null && (o.x || o.a < kktp));
@@ -107,14 +116,14 @@ function remedial() {
     onMount: (s) => {
       const lukis = () => $$('.rm-r', s).forEach((r, i) => { const p = Core.bacaNilai($('input', r).value); $('input', r).classList.toggle('bad', !!p.salah); $('b', r).textContent = p.salah || p.v == null ? '' : fmtN(efektif({ a: l[i].a, r: p.v, k: kktp })); });
       $('#rm-l', s).addEventListener('input', lukis); lukis();
-      $('#rm-ok', s).addEventListener('click', () => {
+      $('#rm-ok', s).addEventListener('click', async (ev) => {
         const isi = $$('.rm-r input', s).map((i) => Core.bacaNilai(i.value)); if (isi.some((p) => p.salah)) { toast('Nilai harus angka 0 sampai 100'); return; }
-        let j = 0;
-        l.forEach((o, i) => {
+        const b = ev.currentTarget; let j = 0; b.disabled = true;
+        try { await ubahNilai(c.key, () => l.forEach((o, i) => {
           if (isi[i].v == null) { if (o.x) setNilai(c.k.id, c.sem, o.m.id, { [c.kol]: o.a }); return; }
           const x = { a: o.a, r: isi[i].v, k: kktp }; setNilai(c.k.id, c.sem, o.m.id, { [c.kol]: efektif(x) }); catatRemed(c.key, o.m.id, c.kol, x); j++;
-        });
-        simpanNilaiKelas(c.key); saveSet(); U.rekap.urung = null;
+        })); } catch (e) { b.disabled = false; gagalBarang(e); return; }
+        U.rekap.urung = null;
         Sheet.close().then(() => { renderRekap(); toast(j + ' nilai remedial tersimpan'); });
       });
     }
@@ -159,17 +168,19 @@ function nilaiTempel(awal) {
           '<div class="tp-l">' + R.l.map((x) => '<div><span>' + esc(x.m.nama) + '</span><b>' + (x.lama != null ? '<s>' + fmtN(x.lama) + '</s> ' : '') + fmtN(x.v) + '</b></div>').join('') + '</div>';
       };
       t.addEventListener('input', lihat); if (awal) { t.value = awal; lihat(); } else t.focus();
-      ok.addEventListener('click', () => {
+      ok.addEventListener('click', async () => {
         const u = { key: c.key, kol: c.kol, l: R.l.map((x) => ({ id: x.m.id, v: x.lama == null ? null : x.lama, rm: remedOf(c.key, x.m.id, c.kol) })) };
-        R.l.forEach((x) => setNilai(c.k.id, c.sem, x.m.id, { [c.kol]: x.v })); simpanNilaiKelas(c.key); U.rekap.urung = u;
-        const j = R.l.length; Sheet.close().then(() => { renderRekap(); toast(j + ' nilai terisi'); });
+        const j = R.l.length, l = R.l; ok.disabled = true;
+        try { await ubahNilai(c.key, () => l.forEach((x) => setNilai(c.k.id, c.sem, x.m.id, { [c.kol]: x.v }))); } catch (e) { ok.disabled = false; gagalBarang(e); return; }
+        U.rekap.urung = u; Sheet.close().then(() => { renderRekap(); toast(j + ' nilai terisi'); });
       });
     }
   });
 }
-function nilaiUrung() {
+async function nilaiUrung() {
   const u = U.rekap.urung, c = kolIni(); if (!u || u.key !== c.key || u.kol !== c.kol) return;
-  u.l.forEach((x) => { setNilai(c.k.id, c.sem, x.id, { [c.kol]: x.v }); if (x.rm) catatRemed(c.key, x.id, c.kol, x.rm); }); simpanNilaiKelas(c.key); saveSet(); U.rekap.urung = null; renderRekap(); toast('Tempelan dibatalkan');
+  try { await ubahNilai(c.key, () => u.l.forEach((x) => { setNilai(c.k.id, c.sem, x.id, { [c.kol]: x.v }); if (x.rm) catatRemed(c.key, x.id, c.kol, x.rm); })); } catch (e) { gagalBarang(e); return; }
+  U.rekap.urung = null; renderRekap(); toast('Tempelan dibatalkan');
 }
 const alatNilai = (key, kol) => '<div class="ni-alat"><button class="pick" data-act="nilaiTempel">Tempel nilai</button><button class="pick" data-act="remedial">Remedial</button>' + (U.rekap.urung && U.rekap.urung.key === key && U.rekap.urung.kol === kol ? '<button class="pick on" data-act="nilaiUrung">Urungkan tempelan</button>' : '') + '</div>';
 document.addEventListener('paste', (e) => {

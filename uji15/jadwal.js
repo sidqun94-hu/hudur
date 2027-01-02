@@ -21,8 +21,8 @@ function rencanaJadwal(teks) {
   const ks = kelasUrut(), br = uraiJadwal(teks), per = new Map(), salah = [];
   br.forEach((o) => {
     if (o.galat) { salah.push(o.asli + ' (' + o.galat + ')'); return; }
-    const nm = ks.filter((k) => o.sisa.includes(' ' + k.nama.toLowerCase().replace(/\s+/g, ' ') + ' ')), ml = nm.filter((k) => o.sisa.includes(' ' + k.mapel.toLowerCase().split(/\s+/)[0] + ' ')), k = ml.length === 1 ? ml[0] : nm.length === 1 ? nm[0] : null;
-    if (!k) { salah.push(o.asli + (nm.length ? ' (sebutkan mapelnya)' : ' (kelasnya belum ada di Hudur)')); return; }
+    const nm = ks.filter((k) => o.sisa.includes(' ' + k.nama.toLowerCase().replace(/\s+/g, ' ') + ' ')), ml = nm.filter((k) => o.sisa.includes(' ' + k.mapel.toLowerCase().split(/\s+/)[0] + ' ')), lain = nm.length && o.sisa.replace(' ' + nm[0].nama.toLowerCase().replace(/\s+/g, ' ') + ' ', ' ').trim(), k = ml.length === 1 ? ml[0] : nm.length === 1 && !lain ? nm[0] : null;
+    if (!k) { salah.push(o.asli + (nm.length ? (lain && !ml.length ? ' (mapel ini belum ada di kelas ' + nm[0].nama + ', yang ada: ' + nm.map((x) => x.mapel).join(', ') + ')' : ' (sebutkan mapelnya)') : ' (kelasnya belum ada di Hudur)')); return; }
     const l = per.get(k.id) || []; if (!l.some((x) => x.h === o.h && x.mulai === o.mulai)) l.push({ h: o.h, mulai: o.mulai, selesai: o.selesai }); per.set(k.id, l);
   });
   const semua = []; per.forEach((l, id) => l.forEach((x) => semua.push({ k: kelasById(id), x }))); semua.sort((a, b) => urutH(a.x.h) - urutH(b.x.h) || a.x.mulai.localeCompare(b.x.mulai));
