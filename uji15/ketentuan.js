@@ -5,7 +5,7 @@
 const KT_ANGKA = [['pg', 'Jumlah pilihan ganda'], ['op', 'Opsi tiap soal'], ['hots', 'HOTS pilihan ganda, minimal'], ['asing', 'Bahasa asing pilihan ganda, minimal'], ['essay', 'Jumlah essay'], ['hotsE', 'HOTS essay, minimal'], ['asingE', 'Bahasa asing essay, minimal']];
 const KT_LAIN = [['stim', 'Stimulus HOTS'], ['kertas', 'Kertas'], ['kiri', 'Batas kiri (cm)'], ['lain', 'Batas lain (cm)'], ['font', 'Huruf'], ['ukuran', 'Ukuran huruf'], ['spasi', 'Spasi'], ['sumatif', 'Nomor Sumatif'], ['batas', 'Batas pengumpulan']];
 const ktDaftar = () => (S.set.ketentuan || []).slice().sort((a, b) => b.t - a.t);
-const ktById = (id) => (S.set.ketentuan || []).find((x) => x.id === id) || null;
+const ktById = (id) => (S.set.ketentuan || []).find((x) => x.id === id) || KT_BAWAAN.find((x) => x.id === id) || null;
 
 /* ---------- membaca surat ---------- */
 function uraiKetentuan(teks) {

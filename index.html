@@ -1212,6 +1212,7 @@ a.btn { text-decoration: none; }
 .kt-u{position:relative;cursor:pointer;margin-bottom:10px}.kt-u input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.kt-u:focus-within{outline:3px solid var(--blue);outline-offset:2px}.kt-d{margin:18px 0 0}.kt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:0 12px;align-items:end}.kt-g .field{min-width:0}.kt-g input{width:100%;min-width:0}.kt-t{margin:6px 0 14px}.kt-t summary{padding:12px 0;font-weight:700;color:var(--blue-d);cursor:pointer}.kt-p{padding:0 0 8px}.kt-c{background:var(--tint);border-radius:14px;padding:12px 14px;margin:0 0 14px}.kt-c b,.kt-c span{display:block;overflow-wrap:anywhere}.kt-c span{font-size:14px;margin-top:4px}.kt-k{list-style:none;padding:0;margin:0 0 14px}.kt-k li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.kt-k .ok b{color:var(--blue-d)}.kt-k .no b{color:#9f1d14}
 .sheet-b .v-grid th{color:var(--blue-d)!important;background:var(--tint)!important}.kt-u svg{transform:rotate(180deg)}
 .mt-g{margin:4px 0 14px}.mt-g>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}.mt-g .linkbtn{min-height:44px;padding:0 4px}.mt-p{display:flex;flex-wrap:wrap;gap:8px}.mt-p .pick{max-width:100%;height:auto;padding:8px 14px;text-align:left;overflow-wrap:anywhere}.mt-h{font:700 14.5px var(--ui);margin:16px 0 2px}.ai-t .btn{width:100%;min-width:0;padding-left:8px;padding-right:8px;text-decoration:none}.ai-t{margin-bottom:8px}.ai-t [hidden]{display:none}#ai-p,#ai-a{width:100%;min-width:0}.kt-k .cek b{color:#8a5a00}
+.st-l{padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid var(--line)}.st-l h3{display:flex;align-items:center;gap:10px;font:700 16.5px var(--ui);margin:0 0 14px}.st-l h3 span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px}.st-l>.mt-p{margin-bottom:14px}.st-l .kt-t{margin:0}.gy-l{margin:0 0 8px}.so-r{margin:0 0 12px;font-weight:600;color:var(--blue-d)}#so-t{margin-bottom:10px}.so-o{display:flex;gap:8px;margin-bottom:8px}.so-o .pick{flex:none;min-width:48px;padding:0;text-align:center}.so-o input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:15px;border:1.5px solid var(--line-2);background:var(--paper)}#so-f .mt-p{margin-bottom:14px}.so-s{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}#so-o[hidden],#so-j[hidden],#vs-tw[hidden],#ai-w[hidden]{display:none}#ai-s{width:100%;min-width:0}
 </style></head><body><div id="app">
   <section class="screen on" id="s-home" aria-label="Beranda"><div class="scroll" id="home-scroll"></div></section>
   <section class="screen" id="s-jadwal" aria-label="Jadwal"><div class="scroll" id="jadwal-scroll"></div></section>
@@ -1791,7 +1792,7 @@ const IC = {
   tt: '<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.1 4.4 5 4.6"/>',
   note: '<path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/>'
 };
-const APP = { nama: 'Absen Siswa', ver: '15.6', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
+const APP = { nama: 'Absen Siswa', ver: '15.7', pembuat: 'Nur Sidqon', ig: 'n_sidqon', tt: 'n_sidqon', web: 'falakcenter.id' };
 const ico = (n, cls) => '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
 
 /* ---------- keadaan ---------- */
@@ -5902,44 +5903,52 @@ async function wordV(title,paragraphs,k={}){
 function studio(pilih){
   const k=kelasById(U.rekap.kelasId),key=k.id+'|'+Core.semKey(S.set);
   const saved=S.set.studio?.[key]||{};
-  const field=(id,label,v,n)=>'<div class="field"><label for="'+id+'">'+label+'</label><textarea rows="'+n+'" id="'+id+'">'+esc(v)+'</textarea></div>';
-  Sheet.show({title:'Studio soal · '+k.nama,body:'<p class="note">Satu draf per kelas dan semester. Simpan sebelum menutup. Gunakan materi tanpa data siswa.</p>'+
-    '<div class="field"><label for="vs-kt">Ketentuan panitia</label><select id="vs-kt"><option value="">Belum dipilih</option>'+ktDaftar().map(x=>'<option value="'+esc(x.id)+'">'+esc(ktNama(x))+'</option>').join('')+'</select><p class="note" id="vs-kr"></p></div><button class="btn ghost block" id="vs-ku">Unggah atau ubah ketentuan</button>'+
-    field('vs-title','Judul',saved.title||'ASTS · '+k.mapel+' · '+k.nama,1)+mtHtml(k,saved)+field('vs-rule','Catatan tambahan (boleh kosong)',saved.rule||'',2)+aiHtml(saved)+
-    '<p class="note">Masukkan satu soal per baris. Pisahkan kolom dengan | . Untuk uraian cukup tiga kolom pertama. Awali indikator dengan [HOTS] untuk soal HOTS dan [Materi: nama] untuk materinya; soal berbahasa Arab dan Inggris dikenali otomatis.</p>'+
-    field('vs-items','Indikator | soal | kunci | opsi A | B | C | D | E',saved.raw||'',6)+
+  const jenis=jenisDraf(saved,k),lh=(n,t,isi)=>'<section class="st-l"><h3><span>'+n+'</span>'+t+'</h3>'+isi+'</section>';
+  Sheet.show({title:'Studio soal · '+k.nama,body:
+    lh(1,'Ujian dan ketentuan',pilHtml('data-js',jenisDaftar(),[jenis])+'<div class="field" id="vs-tw"'+(jenis==='Tulis sendiri'?'':' hidden')+'><label for="vs-title">Judul naskah</label><textarea rows="1" id="vs-title">'+esc(saved.title||judulAuto(jenis,k))+'</textarea></div>'+
+      '<div class="field"><label for="vs-kt">Ketentuan panitia</label><select id="vs-kt">'+ktOpsi()+'</select><p class="note" id="vs-kr"></p></div><button type="button" class="btn ghost block" id="vs-ku">Unggah surat atau isi sendiri</button>')+
+    lh(2,'Materi yang diujikan',mtHtml(k,saved))+
+    lh(3,'Gaya soal',gayaHtml(saved,k)+'<details class="kt-t"'+(saved.rule?' open':'')+'><summary>Tulis catatan sendiri</summary><div class="field"><label for="vs-rule">Catatan untuk AI</label><textarea rows="3" id="vs-rule">'+esc(saved.rule||'')+'</textarea></div></details>')+
+    lh(4,'Minta AI membuat soal',aiHtml(saved))+
+    lh(5,'Masukkan dan periksa soal',soalHtml(saved))+
     '<p id="vs-info" role="status"></p><div id="vs-out"></div>',
     foot:'<button class="btn ghost" id="vs-save">Simpan draf</button><button class="btn primary" id="vs-check">Periksa</button>',
     onMount:s=>{
       const info=$('#vs-info',s),out=$('#vs-out',s);
-      const read=()=>({title:val('vs-title'),rule:val('vs-rule'),raw:val('vs-items'),kt:val('vs-kt'),...mtBaca(s),...aiBaca(s)}),kt=()=>ktById(val('vs-kt'));
-      const pk=$('#vs-kt',s),kr=()=>{const k=kt();$('#vs-kr',s).textContent=k?ktRingkas(k)+(k.batas?' · dikumpulkan paling lambat '+k.batas:''):'Pilih ketentuan supaya jumlah soal, HOTS, dan bahasa asing ikut diperiksa.';};
-      pk.value=ktById(typeof pilih==='string'?pilih:saved.kt)?(typeof pilih==='string'?pilih:saved.kt):'';kr();pk.onchange=kr;
-      const simpan=async()=>{const d=read(),studio={...S.set.studio,[key]:d},aiSoal={ai:d.ai,akun:d.akun};await DB.taruh('meta',{k:'settings',v:{...S.set,studio,aiSoal}});S.set.studio=studio;S.set.aiSoal=aiSoal;};
+      const read=()=>({title:val('vs-title'),rule:val('vs-rule'),raw:val('vs-items'),kt:val('vs-kt'),jenis:($('[data-js].on',s)||{dataset:{}}).dataset.js||'',sumber:$('.so-s',s).textContent,...mtBaca(s),...gayaBaca(s),...aiBaca(s)}),kt=()=>ktById(val('vs-kt'));
+      const pk=$('#vs-kt',s),kr=()=>{const k=kt();$('#vs-kr',s).textContent=k?(ktRingkas(k)||'Jumlah soal tidak diperiksa.')+(k.acuan?' · mengikuti surat '+k.acuan+', cocokkan dengan surat terbaru':'')+(k.batas?' · dikumpulkan paling lambat '+k.batas:''):'Jumlah soal, HOTS, dan bahasa asing tidak diperiksa.';};
+      let ktTangan=typeof pilih==='string'||!!saved.kt||saved.kt===''&&!!saved.gaya;
+      {const id=typeof pilih==='string'?pilih:saved.kt;pk.value=ktTangan?(ktById(id)?id:''):ktSaran(jenis,k);}kr();pk.onchange=()=>{ktTangan=true;kr();};
+      pilSatu(s,'data-js',j=>{const w=$('#vs-tw',s);w.hidden=j!=='Tulis sendiri';if(w.hidden)$('#vs-title',s).value=judulAuto(j,k);else $('#vs-title',s).focus();if(!ktTangan){pk.value=ktSaran(j,k);kr();}berubah();});
+      const simpan=async()=>{const d=read(),studio={...S.set.studio,[key]:d},aiSoal={ai:d.ai,akun:d.akun,daftar:akunDaftar().concat(d.akun?[d.akun]:[]).filter((x,i,a)=>!AI_AKUN.includes(x)&&a.indexOf(x)===i).slice(-8)};await DB.taruh('meta',{k:'settings',v:{...S.set,studio,aiSoal}});S.set.studio=studio;S.set.aiSoal=aiSoal;};
       if(typeof pilih==='string'&&!DB.memori)simpan().catch(galat);
       $('#vs-ku',s).onclick=async()=>{try{await simpan();}catch(e){galat(e);return;}await Sheet.close();ketentuan(id=>studio(id));};
-      const berubah=()=>{out.innerHTML='';info.textContent='Draf berubah';};mtPasang(s,berubah);aiPasang(s);
+      const berubah=()=>{out.innerHTML='';info.textContent='Draf berubah, belum disimpan';};mtPasang(s,berubah);aiPasang(s);/* hasil tempel, soal baru, dan instruksi langsung disimpan supaya tidak hilang saat berpindah ke aplikasi AI */
+      const simpanDiam=()=>DB.memori?Promise.resolve():simpan().then(()=>{if(/belum disimpan/.test(info.textContent))info.textContent='Draf tersimpan';}).catch(galat);
+      soalPasang(s,berubah,cek=>{simpanDiam();if(cek)$('#vs-check',s).click();});
+      pilSatu(s,'data-gb',berubah);pilSatu(s,'data-gt',berubah);$$('[data-gx]',s).forEach(b=>b.addEventListener('click',()=>{pilSet(b,!b.classList.contains('on'));berubah();}));
       $('.sheet-b',s).oninput=berubah;
       $('#vs-save',s).onclick=async()=>{
         if(DB.memori)return toast('Penyimpanan tidak tersedia');
         try {await simpan();toast('Draf disimpan');}catch(e){galat(e);}
       };
       $('#vs-prompt',s).onclick=async()=>{
-        const d=read(),prompt='Susun '+d.title+' sesuai ketentuan berikut. Jika ada ketentuan kurang jelas, tanyakan dulu.'+(d.rule?' '+d.rule:'')+(kt()?ktInstruksi(kt()):'')+mutuInstruksi(d)+
+        simpanDiam();
+        const d=read(),prompt='Susun '+d.title+' sesuai ketentuan berikut. Jika ada ketentuan kurang jelas, tanyakan dulu.'+(d.rule?' '+d.rule:'')+(kt()&&ktRingkas(kt())?ktInstruksi(kt()):'')+gayaTeks(d,k)+mutuInstruksi(d)+
           '\nKeluarkan teks polos tanpa nomor, satu soal per baris. Dahulukan PG. Format PG: indikator | soal | huruf kunci | opsi A | opsi B | opsi C | opsi D | opsi E (hilangkan opsi terakhir jika hanya empat). Format isian atau uraian: indikator | soal | jawaban dan rubrik skor. Jangan gunakan tanda pemisah dalam isi kolom.';
-        try{await navigator.clipboard.writeText(prompt);toast('Instruksi disalin. Tempel di '+AI_SOAL[d.ai][0]+'.');}catch{info.textContent=prompt;}
+        try{await navigator.clipboard.writeText(prompt);toast(mtSemua(d).length?'Instruksi disalin. Tempel di '+AI_SOAL[d.ai][0]+'.':'Instruksi disalin, tetapi materi belum dipilih',mtSemua(d).length?undefined:5000);}catch{info.textContent=prompt;}
       };
       $('#vs-check',s).onclick=()=>{
         const {title,raw}=read();let items;
         try{items=bacaStudio(raw);}catch(e){info.textContent=e.message;return;}
-        if(!items.length||!title){info.textContent='Isi judul dan naskah.';return;}
+        if(!items.length||!title){info.textContent=title?'Belum ada soal. Tempel hasil dari AI atau tulis sendiri.':'Isi judul naskahnya.';return;}
         const pg=items.filter(x=>x.opsi.length);
         if(pg.some((x,i)=>items[i]!==x)){info.textContent='Letakkan semua pilihan ganda sebelum uraian.';return;}
         const ket=x=>[x.hots?'HOTS':'',x.bahasa?'B. '+x.bahasa:''].filter(Boolean).join(', ')||'-',head=['No','Jenis','Materi','Indikator','Keterangan','Kunci / rubrik'],rows=items.map((x,i)=>[i+1,x.opsi.length?'PG':'Tertulis',x.materi||'-',x.indikator,ket(x),x.kunci]),K=kt(),hasil=K?periksaKetentuan(items,K):[],D=read(),mutu=periksaMateri(items,D).concat(periksaMutu(items)),dgn=aiNama(D);
         const lines=[[S.set.sekolah||'',true,true],[title,true,true],['Nama: ____________________     Kelas: __________']];
         items.forEach((x,i)=>{lines.push([(i+1)+'. '+x.tanya,false,!!x.opsi.length]);x.opsi.forEach((t,j)=>lines.push(['    '+HRF[j]+'. '+t]));});
-        info.textContent=pg.length+' PG · '+(items.length-pg.length)+' tertulis. '+(K?(hasil.every(x=>x.ok)?'Sesuai ketentuan panitia. Periksa isinya sekali lagi.':'Belum sesuai ketentuan panitia.'):'Pilih ketentuan panitia supaya ikut diperiksa.');
-        out.innerHTML=(K?periksaHtml('Ketentuan panitia',hasil.map(x=>({s:x.ok?'ok':'no',t:x.t}))):'')+periksaHtml('Materi dan mutu',mutu)+'<p class="note">Hudur memeriksa tanda dan kata, bukan kebenaran isi. Kebenaran data, dalil, dan kepantasan soal tetap perlu Anda baca.</p>'+'<div class="v-grid">'+tabelV(head,rows)+'</div>'+['Naskah · PDF','Naskah · Word','Kisi-kisi dan kunci · Excel','Kisi-kisi dan kunci · PDF','Salin kunci PG untuk koreksi','Kisi-kisi tanpa kunci untuk panitia · PDF'].map((label,i)=>'<button class="v-line" data-out="'+i+'">'+label+' ›</button>').join('');
+        info.textContent=pg.length+' PG · '+(items.length-pg.length)+' tertulis. '+(hasil.length?(hasil.every(x=>x.ok)?'Sesuai ketentuan panitia. Periksa isinya sekali lagi.':'Belum sesuai ketentuan panitia.'):'Jumlah soal tidak dicocokkan dengan ketentuan panitia.');
+        out.innerHTML=(hasil.length?periksaHtml('Ketentuan panitia',hasil.map(x=>({s:x.ok?'ok':'no',t:x.t}))):'')+periksaHtml('Materi dan mutu',mutu)+'<p class="note">Hudur memeriksa tanda dan kata, bukan kebenaran isi. Kebenaran data, dalil, dan kepantasan soal tetap perlu Anda baca.</p>'+'<div class="v-grid">'+tabelV(head,rows)+'</div>'+['Naskah · PDF','Naskah · Word','Kisi-kisi dan kunci · Excel','Kisi-kisi dan kunci · PDF','Salin kunci PG untuk koreksi','Kisi-kisi tanpa kunci untuk panitia · PDF'].map((label,i)=>'<button class="v-line" data-out="'+i+'">'+label+' ›</button>').join('');
         out.onclick=async e=>{
           const act=e.target.dataset.out;
           const print=html=>jalankanCetak('<section class="lp">'+kopLp('Asesmen')+'<h1 class="lp-h">'+esc(title)+'</h1>'+html+'</section>',title);
@@ -6679,7 +6688,7 @@ Object.assign(AKSI, {
 const KT_ANGKA = [['pg', 'Jumlah pilihan ganda'], ['op', 'Opsi tiap soal'], ['hots', 'HOTS pilihan ganda, minimal'], ['asing', 'Bahasa asing pilihan ganda, minimal'], ['essay', 'Jumlah essay'], ['hotsE', 'HOTS essay, minimal'], ['asingE', 'Bahasa asing essay, minimal']];
 const KT_LAIN = [['stim', 'Stimulus HOTS'], ['kertas', 'Kertas'], ['kiri', 'Batas kiri (cm)'], ['lain', 'Batas lain (cm)'], ['font', 'Huruf'], ['ukuran', 'Ukuran huruf'], ['spasi', 'Spasi'], ['sumatif', 'Nomor Sumatif'], ['batas', 'Batas pengumpulan']];
 const ktDaftar = () => (S.set.ketentuan || []).slice().sort((a, b) => b.t - a.t);
-const ktById = (id) => (S.set.ketentuan || []).find((x) => x.id === id) || null;
+const ktById = (id) => (S.set.ketentuan || []).find((x) => x.id === id) || KT_BAWAAN.find((x) => x.id === id) || null;
 
 /* ---------- membaca surat ---------- */
 function uraiKetentuan(teks) {
@@ -6795,41 +6804,50 @@ Object.assign(AKSI, { ketentuan: () => ketentuan() });
 /* Hudur 15.6, Studio soal: materi yang diujikan, AI dan akun yang dipakai, serta pemeriksaan mutu.
    Pilihan disimpan di draf: S.set.studio[kelas|semester] = { ..., materi: [nama], lain: 'satu baris satu materi', ai, akun }; pilihan AI terakhir di S.set.aiSoal. */
 const MT_BAWAAN = {
+  'fikih|10|ganjil': [['Ibadah', ['Taharah', 'Salat dalam berbagai situasi', 'Zakat dan zakat profesi', 'Wakaf', 'Haji dan umrah']], ['Jenazah dan kehalalan', ['Pemulasaraan jenazah', 'Takziah dan ziarah kubur', 'Sertifikasi halal', 'Penyembelihan hewan']]],
+  'fikih|11|ganjil': [['Jinayat dan hudud', ['Pembunuhan dan penganiayaan', 'Kisas', 'Diat', 'Kafarat', 'Hudud']], ['Hukum dan peradilan', ['Bugat', 'Riddah', 'Peradilan Islam', 'Peradilan agama di Indonesia']]],
+  'falak|10|': [['Pengantar', ['Pengantar ilmu falak', 'Gerak tata surya']], ['Penanggalan', ['Sistem penanggalan', 'Awal tahun Miladi', 'Awal tahun Hijriah', 'Konversi Miladi dan Hijriah', 'Tahun Jawa Islam', 'Hijri syamsi, buruj, dan pranata mangsa']], ['Awal bulan dan waktu salat', ['Kriteria awal bulan Hijriah', 'Hisab awal bulan Syamsul Hilal', 'Hisab awal bulan Ephemeris', 'Rukyatulhilal', 'Waktu salat']]],
+  'falak|11|': [['Arah kiblat', ['Dasar hukum arah kiblat', 'Perhitungan arah kiblat', 'Azimut kiblat', 'Rashdul kiblat']], ['Instrumen', ['Mizwala', 'Istiwaaini', 'Teodolit', 'Menentukan utara sejati']]],
+  'falak|12|': [['Gerhana', ['Pengertian dan jenis gerhana', 'Gerhana pada masa Nabi saw.', 'Salat gerhana', 'Geometri gerhana', 'Siklus Saros']], ['Hisab gerhana bulan', ['Hisab gerhana bulan Syamsul Hilal', 'Hisab gerhana bulan Ephemeris', 'Hisab gerhana bulan elemen Bessel']]],
   'fikih|10|genap': [['Kepemilikan dan jual beli', ['Kepemilikan', 'Akad', 'Ihyaul mawat', 'Jual beli', 'Riba', 'Khiyar', 'Salam', 'Hajr']], ['Kerja sama dan jual beli khusus', ['Mudarabah', 'Murabahah', 'Syirkah', 'Syufah']], ['Pelepasan dan perubahan harta', ['Wakalah', 'Sulh', 'Daman', 'Kafalah', 'Wadiah', 'Rahn']], ['Muamalah masa kini', ['Perbankan syariah', 'Pinjaman dan transaksi daring', 'Judi daring']]],
   'fikih|11|genap': [['Perkawinan', ['Hukum dan tujuan nikah', 'Khitbah', 'Mahram', 'Rukun dan syarat nikah', 'Wali dan saksi', 'Mahar', 'Walimah', 'Nikah terlarang', 'Hak dan kewajiban suami istri', 'Perkawinan dalam hukum Indonesia']], ['Perceraian', ['Talak', 'Rujuk', 'Khuluk', 'Fasakh', 'Idah', 'Hadanah']], ['Waris dan wasiat', ['Waris', 'Wasiat']]]
 };
 const AI_SOAL = { claude: ['Claude', 'https://claude.ai/new'], chatgpt: ['ChatGPT', 'https://chatgpt.com/'], gemini: ['Gemini', 'https://gemini.google.com/app'], lain: ['AI lain', ''] };
 const mtNorm = (t) => String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+function mtKelas(k) { const t = /^\s*(10|11|12|xii|xi|x)(?![a-z0-9])/i.exec(k.nama), m = mtNorm(k.mapel); return { tk: t ? { x: '10', xi: '11', xii: '12' }[t[1].toLowerCase()] || t[1] : '', mp: /\bfalak\b/.test(m) ? 'falak' : /\bfi[kq]i?h\b/.test(m) ? 'fikih' : m }; }
+/* [judul, daftar, lain]: lain = materi kelas atau semester lain pada mapel yang sama */
 function mtGrup(k) {
-  const t = /^\s*(10|11|12|xii|xi|x)(?![a-z0-9])/i.exec(k.nama), sem = Core.semKey(S.set), tk = t ? { x: '10', xi: '11', xii: '12' }[t[1].toLowerCase()] || t[1] : '', bw = MT_BAWAAN[mtNorm(k.mapel).replace('fiqih', 'fikih') + '|' + tk + '|' + String(S.set.semester).toLowerCase()] || [], ada = new Set(bw.flatMap((g) => g[1]).map(mtNorm)), jr = [];
-  S.sesi.forEach((s) => { const m = (s.materi || '').trim(), n = mtNorm(m); if (s.kelasId === k.id && s.sem === sem && n && !ada.has(n)) { ada.add(n); jr.push(m.slice(0, 90)); } });
-  return bw.concat(jr.length ? [['Tercatat di jurnal', jr]] : []);
+  const { tk, mp } = mtKelas(k), sem = Core.semKey(S.set), sm = String(S.set.semester).toLowerCase(), ini = (x) => x[0] === mp && x[1] === tk && (!x[2] || x[2] === sm), semua = Object.keys(MT_BAWAAN).map((x) => x.split('|')).filter((x) => x[0] === mp), ada = new Set(), baru = (l) => l.filter((x) => { const n = mtNorm(x); return n && !ada.has(n) && ada.add(n); });
+  const ambil = (f, lain) => semua.filter(f).flatMap((x) => MT_BAWAAN[x.join('|')].map(([n, l]) => [lain ? 'Kelas ' + x[1] + (x[2] ? ' ' + x[2] : '') + ': ' + n : n, baru(l), lain]));
+  const g = ambil(ini, false), jr = baru(S.sesi.filter((s) => s.kelasId === k.id && s.sem === sem).map((s) => (s.materi || '').replace(/[|[\]]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90)));
+  return g.concat(jr.length ? [['Tercatat di jurnal', jr, false]] : [], ambil((x) => !ini(x), true)).filter((x) => x[1].length);
 }
 const mtUnik = (l) => { const a = new Set(); return l.filter((x) => { const n = mtNorm(x); return n && !a.has(n) && a.add(n); }); };
 const mtBaris = (t) => mtUnik(String(t || '').split(/\r?\n/).map((x) => x.replace(/[|[\]]/g, ' ').replace(/\s+/g, ' ').trim()));
 const mtSemua = (d) => mtUnik((d.materi || []).concat(mtBaris(d.lain)));
 function mtHtml(k, d) {
   const g = mtGrup(k), pil = new Set((d.materi || []).map(mtNorm)), ada = new Set(g.flatMap((x) => x[1]).map(mtNorm)), sisa = (d.materi || []).filter((x) => !ada.has(mtNorm(x)));
-  return '<details class="kt-t" id="mt"' + (mtSemua(d).length ? '' : ' open') + '><summary>Materi yang diujikan: <span id="mt-n"></span></summary>' + g.concat(sisa.length ? [['Dipilih sebelumnya', sisa]] : []).map(([n, l]) => '<div class="mt-g"><div><b>' + esc(n) + '</b><button class="linkbtn" data-mtg aria-label="Pilih atau lepas semua materi ' + esc(n) + '">Semua</button></div><div class="mt-p">' + l.map((x) => { const on = pil.has(mtNorm(x)); return '<button class="pick' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-mt="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div></div>').join('') +
-    '<div class="field"><label for="mt-l">' + (g.length ? 'Materi lain' : 'Materi') + ', satu baris satu materi</label><textarea id="mt-l" rows="' + (g.length ? 2 : 4) + '">' + esc(d.lain || '') + '</textarea></div></details>';
+  const blok = ([n, l]) => '<div class="mt-g"><div><b>' + esc(n) + '</b><button type="button" class="linkbtn" data-mtg aria-label="Pilih atau lepas semua materi ' + esc(n) + '">Semua</button></div><div class="mt-p">' + l.map((x) => { const on = pil.has(mtNorm(x)); return '<button type="button" class="pick' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-mt="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div></div>', ut = g.filter((x) => !x[2]).concat(sisa.length ? [['Dipilih sebelumnya', sisa]] : []), ln = g.filter((x) => x[2]), lnOn = ln.some((x) => x[1].some((y) => pil.has(mtNorm(y))));
+  return '<p class="so-r" id="mt-n" role="status"></p>' + ut.map(blok).join('') + (ln.length ? '<details class="kt-t"' + (lnOn ? ' open' : '') + '><summary>Materi kelas atau semester lain</summary>' + ln.map(blok).join('') + '</details>' : '') + '<details class="kt-t"' + (d.lain || !ut.length ? ' open' : '') + '><summary>Tulis materi sendiri</summary><div class="field"><label for="mt-l">Satu baris satu materi</label><textarea id="mt-l" rows="3">' + esc(d.lain || '') + '</textarea></div></details>';
 }
 const mtBaca = (s) => ({ materi: $$('[data-mt].on', s).map((b) => b.dataset.mt), lain: $('#mt-l', s).value });
 function mtPasang(s, ubah) {
-  const hit = () => { const n = mtSemua(mtBaca(s)).length; $('#mt-n', s).textContent = n ? n + ' dipilih' : 'belum dipilih'; }, set = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };
+  const hit = () => { const n = mtSemua(mtBaca(s)).length; $('#mt-n', s).textContent = n ? n + ' materi dipilih' : 'Ketuk materi yang diujikan.'; s.dispatchEvent(new Event('mtubah')); }, set = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };
   $$('[data-mt]', s).forEach((b) => b.addEventListener('click', () => { set(b, !b.classList.contains('on')); hit(); ubah(); }));
   $$('[data-mtg]', s).forEach((t) => t.addEventListener('click', () => { const l = $$('[data-mt]', t.closest('.mt-g')), on = l.some((b) => !b.classList.contains('on')); l.forEach((b) => set(b, on)); hit(); ubah(); }));
   $('#mt-l', s).addEventListener('input', hit); hit();
 }
 const aiAwal = (d) => (AI_SOAL[d.ai] ? d : S.set.aiSoal && AI_SOAL[S.set.aiSoal.ai] ? S.set.aiSoal : { ai: 'claude', akun: '' });
 const aiNama = (d) => (AI_SOAL[d.ai] ? AI_SOAL[d.ai][0] + (d.akun ? ' (' + d.akun + ')' : '') : '');
+const AI_AKUN = ['Akun pribadi', 'Akun sekolah'], akunDaftar = () => mtUnik(AI_AKUN.concat((S.set.aiSoal && S.set.aiSoal.daftar) || []));
 function aiHtml(d) {
-  const a = aiAwal(d);
-  return '<div class="two"><div class="field"><label for="ai-p">AI yang dipakai</label><select id="ai-p">' + Object.keys(AI_SOAL).map((x) => '<option value="' + x + '"' + (x === a.ai ? ' selected' : '') + '>' + AI_SOAL[x][0] + '</option>').join('') + '</select></div><div class="field"><label for="ai-a">Akun (catatan)</label><input id="ai-a" maxlength="60" autocomplete="off" placeholder="mis. akun sekolah" value="' + esc(a.akun || '') + '"></div></div><div class="two ai-t"><button class="btn primary" id="vs-prompt">1. Salin instruksi</button><a class="btn ghost" id="ai-b" target="_blank" rel="noopener noreferrer"></a></div><p class="note" id="ai-c"></p>';
+  const a = aiAwal(d), l = mtUnik(akunDaftar().concat(a.akun || [])), o = (v, t) => '<option value="' + esc(v) + '"' + (v === (a.akun || '') ? ' selected' : '') + '>' + esc(t) + '</option>';
+  return '<div class="two"><div class="field"><label for="ai-p">AI</label><select id="ai-p">' + Object.keys(AI_SOAL).map((x) => '<option value="' + x + '"' + (x === a.ai ? ' selected' : '') + '>' + AI_SOAL[x][0] + '</option>').join('') + '</select></div><div class="field"><label for="ai-s">Akun</label><select id="ai-s">' + o('', 'Yang sedang masuk') + l.map((x) => o(x, x)).join('') + '<option value="+">Tulis sendiri...</option></select></div></div><div class="field" id="ai-w" hidden><label for="ai-a">Nama akun, tanpa kata sandi</label><input id="ai-a" maxlength="60" autocomplete="off"></div><div class="two ai-t"><button type="button" class="btn primary" id="vs-prompt">Salin instruksi</button><a class="btn ghost" id="ai-b" target="_blank" rel="noopener noreferrer"></a></div><p class="note" id="ai-c"></p>';
 }
-const aiBaca = (s) => ({ ai: $('#ai-p', s).value, akun: $('#ai-a', s).value.trim() });
+const aiBaca = (s) => { const v = $('#ai-s', s).value; return { ai: $('#ai-p', s).value, akun: v === '+' ? $('#ai-a', s).value.trim() : v }; };
 function aiPasang(s) {
-  const f = () => { const [n, u] = AI_SOAL[$('#ai-p', s).value], b = $('#ai-b', s); b.hidden = !u; if (u) { b.href = u; b.textContent = '2. Buka ' + n; } $('#ai-c', s).textContent = (u ? n + ' terbuka dengan akun yang sedang masuk di HP ini. ' : 'Buka AI Anda sendiri, lalu tempel instruksinya. ') + 'Kolom akun hanya catatan untuk Anda. Jangan isi kata sandi.'; };
-  $('#ai-p', s).addEventListener('change', f); f();
+  const f = () => { const [n, u] = AI_SOAL[$('#ai-p', s).value], b = $('#ai-b', s); b.hidden = !u; if (u) { b.href = u; b.textContent = 'Buka ' + n; } $('#ai-c', s).textContent = 'Salin instruksi, tempel di ' + (u ? n : 'AI Anda') + ', lalu salin jawabannya dan kembali ke sini. ' + (u ? n + ' terbuka dengan akun yang sedang masuk di HP ini; pilihan akun hanya catatan.' : ''); };
+  $('#ai-p', s).addEventListener('change', f); $('#ai-s', s).addEventListener('change', (e) => { const w = $('#ai-w', s); w.hidden = e.target.value !== '+'; if (!w.hidden) $('#ai-a', s).focus(); }); f();
 }
 const mutuInstruksi = (d) => { const m = mtSemua(d); return (m.length ? '\nMateri yang diujikan: ' + m.join('; ') + '. Buat soal hanya dari materi ini dan setiap materi harus terwakili. Awali setiap indikator dengan [Materi: nama materi] persis seperti di daftar; untuk soal HOTS tulis [HOTS] sebelum tanda materi.' : '') +
   '\nMutu soal: (1) Gunakan bahasa Indonesia baku sesuai KBBI dan EYD. (2) Cerita ilustrasi yang berhubungan dengan materi boleh dibuat, termasuk tokoh dan angka untuk latihan hitungan, asalkan wajar dan tidak disajikan sebagai kejadian nyata. Namun, jika soal menyebut kejadian, fenomena, berita, data statistik, lembaga, atau peraturan, isinya harus sesuai fakta dan dapat diperiksa; tulis sumbernya dengan bentuk (Sumber: nama, tanggal atau tahun). Jika tidak dapat memastikan, gunakan cerita ilustrasi saja dan jangan mengarang fakta. (3) Jangan memuat unsur SARA, pelecehan, stereotip, kekerasan, politik praktis, atau isi yang merendahkan pihak mana pun. (4) Satu soal hanya memiliki satu jawaban benar, pengecoh masuk akal, panjang opsi seimbang, dan letak kunci merata. (5) Kutip ayat dan hadis dengan tepat beserta sumbernya; jika tidak yakin, jangan dikutip. Di akhir, di luar baris soal, daftar semua sumber yang perlu saya periksa.'; };
@@ -6859,4 +6877,94 @@ function periksaMutu(items) {
   return out;
 }
 const periksaHtml = (judul, l) => '<h3 class="mt-h">' + judul + '</h3><ul class="kt-k">' + l.map((x) => '<li class="' + x.s + '"><b>' + { ok: 'Sesuai', no: 'Belum', cek: 'Tinjau' }[x.s] + '</b><span>' + esc(x.t) + '</span></li>').join('') + '</ul>';
+</script><script>
+'use strict';
+/* Hudur 15.7, Studio soal serba pilih: jenis ujian, ketentuan bawaan, gaya soal, tempel hasil AI, dan formulir tulis soal sendiri.
+   Tambahan di draf: { jenis, gaya: [nama pilihan], sumber: 'catatan AI di luar baris soal' }. */
+const KT_UMUM = { kelas: '', surat: '', op: '5', asing: '5', essay: '5', hotsE: '1', asingE: '1', stim: 'literasi, numerasi, sosial budaya', kertas: 'F4', kiri: '2', lain: '1', font: 'Times New Roman', ukuran: '12', spasi: '1.15', sumatif: '', batas: '', bawaan: true };
+const KT_BAWAAN = [
+  { id: 'b:asts30', nama: 'ASTS, 30 PG dan 5 essay', pg: '30', hots: '7', j: 'ASTS', acuan: 'ASTS Ganjil 2026/2027' },
+  { id: 'b:asts35', nama: 'ASTS Genap X-XI, 35 PG dan 5 essay', pg: '35', hots: '5', stim: 'literasi, sosial budaya', j: 'ASTS', sem: 'Genap', acuan: 'ASTS Genap 2025/2026' },
+  { id: 'b:asas40', nama: 'ASAS atau ASAT, 40 PG dan 5 essay', pg: '40', hots: '7', j: 'ASAS ASAT', acuan: 'ASAS 2026/2027 dan ASAT 2025/2026' },
+  { id: 'b:asat12', nama: 'ASAT XII, 40 PG dan 5 essay', pg: '40', hots: '7', stim: 'literasi, sosial budaya', j: 'ASAT', tk: '12', acuan: 'ASAT XII 2025/2026' },
+  { id: 'b:lembar', nama: 'Lembar perhitungan, tanpa hitungan PG', pg: '', op: '', hots: '', asing: '', essay: '', hotsE: '', asingE: '', stim: '', j: '', acuan: '' }
+].map((x) => Object.assign({}, KT_UMUM, x));
+const mpFalak = (k) => /\bfalak\b/.test(mtNorm(k.mapel));
+/* ketentuan yang paling cocok: surat tersimpan lebih dulu, lalu bawaan */
+function ktSaran(jenis, k) {
+  if (!/^(ASTS|ASAS|ASAT)$/.test(jenis)) return mpFalak(k) ? 'b:lembar' : '';
+  if (mpFalak(k)) return 'b:lembar';
+  const tk = mtKelas(k).tk, rom = { 10: 'X', 11: 'XI', 12: 'XII' }[tk], cocok = (x) => { if (!x.kelas || !rom) return true; const r = x.kelas.toUpperCase().match(/X{1,2}I{0,2}|1[0-2]/g) || []; return !r.length || r.includes(rom) || r.includes(tk) || (/-/.test(x.kelas) && r[0] === 'X' && (r[1] === 'XII' || (r[1] === 'XI' && rom !== 'XII'))); };
+  const s = ktDaftar().find((x) => x.nama.toUpperCase().includes(jenis) && cocok(x)); if (s) return s.id;
+  const b = KT_BAWAAN.filter((x) => x.j.split(' ').includes(jenis) && (!x.tk || x.tk === tk) && (!x.sem || x.sem === S.set.semester)); return ((b.find((x) => x.tk) || b.find((x) => x.sem) || b[0]) || {}).id || '';
+}
+const jenisDaftar = () => [S.set.semester === 'Genap' ? ['ASTS', 'ASAT'] : ['ASTS', 'ASAS'], ['Ulangan harian', 'Remedial', 'Tulis sendiri']].flat();
+const jenisAwal = (k) => (S.set.semester === 'Genap' && mtKelas(k).tk === '12' ? 'ASAT' : 'ASTS');
+const judulAuto = (j, k) => j + ' · ' + k.mapel + ' · ' + k.nama;
+function jenisDraf(d, k) { if (!d.title) return d.jenis || jenisAwal(k); return jenisDaftar().find((j) => j !== 'Tulis sendiri' && judulAuto(j, k) === d.title) || 'Tulis sendiri'; }
+const ktOpsi = () => { const o = (l) => l.map((x) => '<option value="' + esc(x.id) + '">' + esc(ktNama(x)) + '</option>').join(''), l = ktDaftar(); return '<option value="">Tanpa ketentuan</option>' + (l.length ? '<optgroup label="Dari surat panitia">' + o(l) + '</optgroup>' : '') + '<optgroup label="Bawaan, dari surat lama">' + o(KT_BAWAAN) + '</optgroup>'; };
+const pilHtml = (attr, l, on) => '<div class="mt-p">' + l.map((x) => '<button type="button" class="pick' + (on.includes(x) ? ' on' : '') + '" aria-pressed="' + on.includes(x) + '" ' + attr + '="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>';
+const pilSet = (b, on) => { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); };
+const pilSatu = (s, attr, f) => $$('[' + attr + ']', s).forEach((b) => b.addEventListener('click', () => { $$('[' + attr + ']', b.parentNode).forEach((x) => pilSet(x, x === b)); f(b.getAttribute(attr)); }));
+
+/* ---------- gaya soal ---------- */
+const GAYA = {
+  tingkat: { 'Campuran': 'Tingkat kesulitan: sekitar 30% mudah, 50% sedang, dan 20% sulit.', 'Mudah': 'Tingkat kesulitan: sebagian besar mudah.', 'Sedang': 'Tingkat kesulitan: sebagian besar sedang.', 'Sulit': 'Tingkat kesulitan: sebagian besar sulit, tetapi tetap sesuai materi.' },
+  bentuk: { 'PG dan essay': '', 'PG saja': 'Buat soal pilihan ganda saja.', 'Essay saja': 'Buat soal uraian saja.', 'Lembar perhitungan': 'Buat soal uraian berupa perintah perhitungan yang dikerjakan pada lembar kerja, disertai daftar langkahnya.' },
+  tambah: { 'Banyak cerita konteks': 'Perbanyak cerita singkat yang dekat dengan kehidupan siswa.', 'Dekat dengan pesantren': 'Kaitkan sebagian soal dengan kehidupan santri di pesantren.', 'Sertakan ayat atau hadis': 'Sertakan ayat atau hadis yang relevan pada beberapa soal.', 'Bahasa sederhana': 'Gunakan kalimat pendek dan mudah dipahami.', 'Boleh buka buku': 'Ujian ini boleh membuka buku, jadi utamakan penerapan, bukan hafalan.', 'Boleh memakai kalkulator': 'Siswa boleh memakai kalkulator.' }
+};
+const gayaAwal = (d, k) => d.gaya || (mpFalak(k) ? ['Campuran', 'Lembar perhitungan', 'Boleh buka buku', 'Boleh memakai kalkulator'] : ['Campuran', 'PG dan essay']);
+const gayaHtml = (d, k) => { const g = gayaAwal(d, k), b = (n, a, o) => '<div class="lbl gy-l">' + n + '</div>' + pilHtml(a, Object.keys(o), g); return b('Bentuk soal', 'data-gb', GAYA.bentuk) + b('Tingkat kesulitan', 'data-gt', GAYA.tingkat) + b('Tambahan, boleh lebih dari satu', 'data-gx', GAYA.tambah); };
+const gayaBaca = (s) => ({ gaya: $$('[data-gb].on,[data-gt].on,[data-gx].on', s).map((b) => b.textContent) });
+const gayaTeks = (d, k) => { const t = (d.gaya || []).map((x) => GAYA.bentuk[x] || GAYA.tingkat[x] || GAYA.tambah[x]).filter(Boolean); return (t.length ? '\nGaya soal: ' + t.join(' ') : '') + (mpFalak(k) ? '\nKhusus falak: jangan mengarang data ephemeris, deklinasi, perata waktu, lintang, bujur, atau hasil hisab. Jika soal memerlukan data, sebutkan data apa yang harus saya lampirkan dari sumber resmi atau kitabnya. Jika datanya belum saya berikan, isi kolom jawaban dengan langkah dan rumusnya saja, tanpa angka akhir.' : ''); };
+
+/* ---------- hasil AI ---------- */
+function rapikanAI(teks) {
+  const soal = [], lain = [];
+  String(teks).replace(/\r/g, '').split('\n').forEach((b) => {
+    let t = b.replace(/\*\*/g, '').trim(); if (!t || /^```/.test(t) || /^[\s|:\-]+$/.test(t)) return;
+    if ((t.match(/\|/g) || []).length < 2) { lain.push(t); return; }
+    t = t.replace(/^\|\s*/, '').replace(/\s*\|$/, '').replace(/^(?:[-*•]\s+|\d{1,3}[.)]\s+)/, '');
+    let c = t.split('|').map((x) => x.trim()); if (/^(no|nomor)\.?$/i.test(c[0])) return; if (/^\d{1,3}\.?$/.test(c[0]) && c.length > 3) c = c.slice(1);
+    if (/^indikator/i.test(c[0]) && /^(soal|pertanyaan)/i.test(c[1] || '')) return;
+    if (c.length < 3) { lain.push(t); return; }
+    if (c.length > 4) { c[2] = c[2].replace(/^\(?([A-Ea-e])[.)]?$/, '$1'); if (c.slice(3).every((x, i) => new RegExp('^\\(?' + HRF[i] + '[.)]\\s*', 'i').test(x))) c = c.slice(0, 3).concat(c.slice(3).map((x) => x.replace(/^\(?[A-E][.)]\s*/i, ''))); }
+    soal.push(c.join(' | '));
+  });
+  const pg = (x) => x.split('|').length > 3; return { soal: soal.filter(pg).concat(soal.filter((x) => !pg(x))), lain };
+}
+const hitungSoal = (raw) => { const l = raw.split(/\r?\n/).filter((x) => x.trim()), p = l.filter((x) => x.split('|').length > 3).length; return l.length ? [p ? p + ' PG' : '', l.length - p ? l.length - p + ' essay' : ''].filter(Boolean).join(' dan ') : ''; };
+const sisipSoal = (raw, baris) => { const l = raw.split(/\r?\n/).filter((x) => x.trim()), pg = (x) => x.split('|').length > 3; if (!pg(baris)) return l.concat(baris).join('\n'); const i = l.findIndex((x) => !pg(x)); l.splice(i < 0 ? l.length : i, 0, baris); return l.join('\n'); };
+
+/* ---------- langkah 5: soal ---------- */
+const soalHtml = (d) => '<button type="button" class="btn primary block" id="so-t">' + ico('note') + '<span>Tempel hasil dari AI</span></button><p class="so-r" id="so-r" role="status"></p><button type="button" class="linkbtn" id="so-u" hidden>Kembalikan soal sebelumnya</button>' +
+  '<details class="kt-t" id="so-f"><summary>Tulis soal sendiri</summary><div class="lbl gy-l">Jenis</div>' + pilHtml('data-fj', ['Pilihan ganda', 'Essay'], ['Pilihan ganda']) + '<div class="field"><label for="so-m">Materi</label><select id="so-m"></select></div><div class="mt-p"><button type="button" class="pick" id="so-h" aria-pressed="false">Soal HOTS</button></div><div class="field"><label for="so-q">Soal</label><textarea id="so-q" rows="3"></textarea></div><div id="so-o">' + [...HRF].map((h) => '<div class="so-o"><button type="button" class="pick" data-fk="' + h + '" aria-pressed="false" aria-label="Jadikan ' + h + ' kunci jawaban">' + h + '</button><input data-fo="' + h + '" autocomplete="off" aria-label="Pilihan ' + h + '"></div>').join('') + '<p class="note">Isi 4 atau 5 pilihan, lalu ketuk hurufnya untuk menandai kunci.</p></div><div class="field" id="so-j" hidden><label for="so-a">Jawaban dan rubrik skor</label><textarea id="so-a" rows="2"></textarea></div><div class="field"><label for="so-i">Indikator (boleh kosong)</label><input id="so-i" autocomplete="off"></div><button type="button" class="btn ghost block" id="so-k">Tambahkan soal</button></details>' +
+  '<details class="kt-t" id="so-b"><summary>Lihat atau ubah teks soal</summary><p class="note">Satu soal per baris, kolom dipisah tanda | . Untuk essay cukup tiga kolom pertama. Tanda [HOTS] dan [Materi: nama] ditulis di awal indikator.</p><div class="field"><label for="vs-items">Indikator | soal | kunci | opsi A | B | C | D | E</label><textarea rows="8" id="vs-items">' + esc(d.raw || '') + '</textarea></div></details>' +
+  '<details class="kt-t" id="so-c"' + (d.sumber ? '' : ' hidden') + '><summary>Catatan dan sumber dari AI</summary><p class="so-s">' + esc(d.sumber || '') + '</p></details>';
+function soalPasang(s, ubah, periksa) {
+  const t = $('#vs-items', s), r = $('#so-r', s), c = $('#so-c', s), u = $('#so-u', s); let lama = null;
+  const tulis = () => { const n = hitungSoal(t.value); r.textContent = n ? n + ' ada di draf ini.' : 'Belum ada soal di draf ini.'; }, isi = (v, sb) => { lama = [t.value, $('.so-s', c).textContent]; t.value = v; if (sb != null) { $('.so-s', c).textContent = sb; c.hidden = !sb; } u.hidden = !lama[0]; tulis(); ubah(); };
+  u.addEventListener('click', () => { const l = lama; lama = null; t.value = l[0]; $('.so-s', c).textContent = l[1]; c.hidden = !l[1]; u.hidden = true; tulis(); ubah(); periksa(false); });
+  t.addEventListener('input', tulis); tulis();
+  $('#so-t', s).addEventListener('click', async () => {
+    let x = ''; try { x = await navigator.clipboard.readText(); } catch (e) { $('#so-b', s).open = true; t.focus(); t.select(); toast('Tekan lama di kolom teks soal, lalu pilih Tempel', 5000); return; }
+    if (!x.trim()) { toast('Belum ada teks yang disalin'); return; }
+    const h = rapikanAI(x); if (!h.soal.length) { toast('Teks yang disalin bukan baris soal. Salin jawaban AI-nya dulu.', 5000); return; }
+    isi(h.soal.join('\n'), h.lain.join('\n')); periksa(true);
+  });
+  t.addEventListener('paste', (e) => { const x = e.clipboardData && e.clipboardData.getData('text'), h = x ? rapikanAI(x) : null; if (!h || h.soal.length < 2 || (t.value.trim() && t.selectionEnd - t.selectionStart < t.value.length)) return; e.preventDefault(); isi(h.soal.join('\n'), h.lain.join('\n')); });
+  /* formulir */
+  const f = $('#so-f', s), pg = () => $('[data-fj].on', f).dataset.fj === 'Pilihan ganda', sel = $('#so-m', f), bersihkan = (x) => x.replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
+  const isiMateri = () => { const v = sel.value, l = mtSemua(mtBaca(s)); sel.innerHTML = (l.length ? '' : '<option value="">Belum ada materi yang dipilih</option>') + l.map((x) => '<option>' + esc(x) + '</option>').join(''); if (l.includes(v)) sel.value = v; };
+  f.addEventListener('toggle', isiMateri); sel.addEventListener('focus', isiMateri); s.addEventListener('mtubah', isiMateri); isiMateri(); f.addEventListener('input', (e) => e.stopPropagation());
+  pilSatu(f, 'data-fj', () => { $('#so-o', f).hidden = !pg(); $('#so-j', f).hidden = pg(); }); $$('[data-fk]', f).forEach((b) => b.addEventListener('click', () => $$('[data-fk]', f).forEach((x) => pilSet(x, x === b)))); $('#so-h', f).addEventListener('click', (e) => pilSet(e.currentTarget, !e.currentTarget.classList.contains('on')));
+  $('#so-k', f).addEventListener('click', () => {
+    const q = bersihkan($('#so-q', f).value), m = sel.value, hots = $('#so-h', f).classList.contains('on'); let o = $$('[data-fo]', f).map((x) => bersihkan(x.value)), k = ($('[data-fk].on', f) || { dataset: {} }).dataset.fk || '', a = bersihkan($('#so-a', f).value);
+    if (!q) { toast('Tulis soalnya dulu'); $('#so-q', f).focus(); return; }
+    if (pg()) { while (o.length && !o[o.length - 1]) o.pop(); if (o.length < 4 || o.some((x) => !x)) { toast('Isi pilihan A sampai D atau E secara berurutan'); return; } if (new Set(o.map((x) => x.toLowerCase())).size !== o.length) { toast('Ada pilihan yang sama'); return; } if (!k || HRF.indexOf(k) >= o.length) { toast('Ketuk huruf jawaban yang benar'); return; } } else if (!a) { toast('Tulis jawaban atau rubriknya'); $('#so-a', f).focus(); return; }
+    const ind = bersihkan($('#so-i', f).value) || 'Peserta didik dapat ' + (hots ? 'menganalisis' : 'menjelaskan') + ' ' + (m ? 'materi ' + m : 'materi yang diujikan') + '.';
+    isi(sisipSoal(t.value, (hots ? '[HOTS] ' : '') + (m ? '[Materi: ' + m + '] ' : '') + [ind, q].concat(pg() ? [k].concat(o) : [a]).join(' | '))); u.hidden = true; periksa(false);
+    $$('#so-q,#so-a,#so-i,[data-fo]', f).forEach((x) => { x.value = ''; }); $$('[data-fk]', f).forEach((x) => pilSet(x, false)); pilSet($('#so-h', f), false); toast('Soal ditambahkan'); $('#so-q', f).focus();
+  });
+}
 </script></body></html>
