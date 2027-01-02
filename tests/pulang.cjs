@@ -19,6 +19,22 @@ const server = http.createServer((q, s) => { const f = new URL(q.url, 'http://x'
       await DB.taruh('kelas', S.kelas); await DB.taruh('siswa', S.siswa); go('home'); waliBuka();
     });
     await p.waitForSelector('#splash', { state: 'detached' });
+    if (!utama) {
+      await p.evaluate(() => { waliTutup(); S.set.waliKelas = ''; });
+      await p.getByRole('button', { name: 'Wali Kelas', exact: true }).click();
+      await p.click('.sheet-b [data-act=kelolaKelasWali]');
+      await p.waitForSelector('#s-kelas.on');
+      await p.evaluate(() => { S.set.waliKelas = 'k1'; });
+      await p.getByRole('button', { name: 'Wali Kelas', exact: true }).click();
+      await p.waitForSelector('#wali.on[data-tab=ringkasan]');
+      assert.match(await p.textContent('.wali-rumah'), /Belum ada siswa/);
+      await p.click('#wali.on [data-act=kelolaKelasWali]');
+      await p.waitForSelector('#s-kelas.on');
+      assert.match(await p.innerText('#kelas-scroll'), /10\.1/);
+      await p.getByRole('button', { name: 'Wali Kelas', exact: true }).click();
+      await p.click('[data-act=waliHariIni]');
+      assert.equal(await p.evaluate(() => W.tgl), '2027-01-20');
+    }
     const tab = () => p.evaluate(() => waliBuka('pulang')), harian = (t) => p.evaluate((x) => { W.tgl = x; waliBuka('harian'); }, t), tekan = (n) => p.locator('.br-p label').nth(n).click();
     db = () => p.evaluate(async () => (await DB.semua('meta')).filter((x) => x.k.startsWith('wp:')).map((x) => x.v));
     /* laporan nihil tetap bisa dikirim */
@@ -34,6 +50,25 @@ const server = http.createServer((q, s) => { const f = new URL(q.url, 'http://x'
     /* izin mendatang */
     await p.click('[data-act=pulangBaru]'); await tekan(3); await p.click('[data-pa="Acara keluarga"]'); await p.fill('#pl-m', '2027-01-25'); await p.click('#pl-ok'); await tutup(); assert.equal(await p.evaluate(() => W.plSt), 'akan'); await p.click('[data-act=pulangSt][data-v=rumah]'); assert.equal(await p.locator('.br-r').count(), 3);
     /* laporan */
+    if (!utama) {
+      await p.click('[data-act=waliTab][data-v=ringkasan]');
+      assert.equal(await p.locator('.wali-pulang-item').count(), 3);
+      assert.match(await p.locator('.wali-pulang-item').first().innerText(), /Lewat 3 hari/);
+      assert.doesNotMatch(await p.innerText('.wali-rumah'), /Dzaki|demam/);
+      await p.setViewportSize({ width: 320, height: 700 });
+      assert.ok(await p.locator('.wali-ringkas').evaluate((e) => e.scrollWidth <= e.clientWidth));
+      await p.setViewportSize({ width: 360, height: 800 });
+      assert.deepEqual(await p.locator('.wali-stat').allTextContents(), ['4 Hadir', '0 Izin', '1 Sakit', '0 Alpa']);
+      if (process.env.SNAP) {
+        await p.setViewportSize({ width: 360, height: 900 });
+        await p.evaluate(() => { siswaById('m1').nama = 'Bagas'; renderWali(); });
+        await snap('wali-ringkasan');
+        await p.evaluate(() => { siswaById('m1').nama = 'Bagas <i>x</i>'; renderWali(); });
+        await p.setViewportSize({ width: 360, height: 800 });
+      }
+      await p.click('[data-act=pulangRingkasan]');
+      assert.equal(await p.evaluate(() => W.plSt), 'rumah');
+    }
     await p.click('[data-act=pulangKirim]'); const t = await p.inputValue('#bk-t'); assert.match(t, /Sedang di rumah: 3 dari 5 siswa/); assert.match(t, /Ahmad\n   Alasan: Sakit, demam, dijemput ayah\n   Izin: 19 Januari 2027 s\.d\. 22 Januari 2027 \(4 hari\)|Ahmad\n   Alasan: Sakit, demam, dijemput ayah\n   Izin: 19 Januari s\.d\. 22 Januari 2027 \(4 hari\)/); assert.match(t, /Status: Lewat batas 3 hari, belum kembali/); await snap('pulang-kirim');
     const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=pulangExcel]')]); assert.equal(dl.suggestedFilename(), 'Laporan siswa tidak di pondok kelas 11.4.xlsx');
     await p.evaluate(() => { window.print = () => { window.__c = document.querySelector('#print-root').innerText; }; }); await p.click('[data-act=pulangPdf]'); await p.waitForFunction(() => window.__c); assert.match(await p.evaluate(() => window.__c), /LAPORAN SISWA TIDAK DI PONDOK[\s\S]*3 catatan, dari 5 siswa[\s\S]*demam/); if (process.env.SNAP) await p.pdf({ path: path.resolve(process.env.SNAP, 'pulang.pdf'), preferCSSPageSize: true }); await p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await tutup();
@@ -43,6 +78,12 @@ const server = http.createServer((q, s) => { const f = new URL(q.url, 'http://x'
     /* kembali dan perpanjang */
     await tab(); await p.locator('.br-r', { hasText: 'Citra' }).locator('[data-act=pulangKembali]').click(); await p.fill('#pk-t', '2027-01-19'); await p.click('#pk-ok'); await tutup(); await p.locator('.br-r', { hasText: 'Bagas' }).locator('[data-act=pulangKembali]').click(); await p.fill('#pk-s', '2027-01-21'); await p.click('#pk-p'); await tutup(); assert.equal(await p.locator('.pl-l').count(), 0);
     assert.equal(await p.evaluate(() => stPulang('m2', '2027-01-19')), 'H', 'hari tiba dihitung di pondok'); assert.equal(await p.evaluate(() => stPulang('m2', '2027-01-18')), 'I'); assert.equal(await p.evaluate(() => stPulang('m3', '2027-01-25')), 'H', 'izin mendatang belum menandai absen');
+    if (!utama) {
+      await p.click('[data-act=waliTab][data-v=ringkasan]');
+      assert.equal(await p.locator('.wali-pulang-item').count(), 2);
+      assert.doesNotMatch(await p.textContent('.wali-rumah'), /Citra/);
+      await p.click('[data-act=pulangRingkasan]');
+    }
     await p.click('[data-act=pulangSt][data-v=kembali]'); assert.match(await p.innerText('.br-r'), /terlambat 1 hari/); assert.equal(await p.locator('#wali b b').count(), 0, 'HTML di alasan tidak dijalankan');
     /* gagal simpan, ubah, hapus */
     await p.click('[data-act=pulangSt][data-v=semua]'); await p.locator('.br-i', { hasText: 'Dzaki' }).click(); await p.fill('#pu-i', 'Nikah kakak'); await p.evaluate(() => { window.__put = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function () { throw Error('Simulasi gagal'); }; }); await p.click('#pu-ok'); await p.waitForFunction(() => /Gagal disimpan/.test(document.querySelector('#toast').textContent)); await p.evaluate(() => { IDBObjectStore.prototype.put = window.__put; }); await p.click('#pu-ok'); await tutup(); assert.ok((await db()).some((x) => x.ket === 'Nikah kakak'));

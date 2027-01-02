@@ -30,3 +30,41 @@
 .jm-u{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}.jm-k{padding:12px 8px;border-radius:16px;background:var(--tint);text-align:center}.jm-k>span{display:block;font:600 13px var(--ui);color:var(--ink-2);margin-bottom:6px}.jm-s{display:flex;align-items:center;justify-content:center;gap:4px}.jm-s button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--line-2);font:600 22px/1 var(--ui);color:var(--blue-d)}.jm-s input{width:48px;min-width:0;height:44px;padding:0;border:0;background:none;text-align:center;font:800 24px var(--ui);color:var(--ink);border-radius:10px}.jm-s input:focus{outline:3px solid var(--blue)}.jm-b{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14.5px}.jm-b .jm-s{flex:none}.jm-b input{width:40px;font-size:18px}#jm-p{margin-bottom:10px}
 .bb{border-bottom:1px solid var(--line)}.bb-h{display:flex;align-items:center;gap:4px}.bb-c{flex:none;display:grid;place-items:center;width:44px;height:52px;margin-left:-8px}.bb-c svg{width:24px;height:24px;padding:3px;border-radius:8px;border:1.5px solid var(--line-2);color:transparent}.bb-c.on svg{background:var(--blue);border-color:var(--blue);color:#fff}.bb-c.sb svg{background:var(--tint);border-color:var(--blue);color:var(--blue)}.bb-n{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:56px;text-align:left}.bb-n span{flex:1;min-width:0}.bb-n b{display:block;font:600 15px/1.3 var(--ui)}.bb-n small{font-size:13px;color:var(--ink-2)}.bb .mt-p{padding:2px 0 14px}.st-c{margin:-2px 0 14px}.ak-b>.note:first-child{margin-top:0}
 .jm-u{grid-template-columns:repeat(2,minmax(0,1fr))}.jm-k{padding:12px 6px}.jm-k .jm-s{gap:0}.jm-k .jm-s button{width:42px;height:42px}.jm-k .jm-s input{flex:0 1 44px}.bb-n{padding:8px 0}@media(max-width:345px){.jm-u{grid-template-columns:1fr}}
+
+.seg.wr-seg { grid-template-columns: repeat(8, minmax(74px, 1fr)); }
+.wr-seg i { width: max(74px, calc((100% - 8px) / 8)); }
+.wali-ringkas { display: grid; gap: 16px; margin: 14px 18px; }
+.wali-hari { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wali-hari h2 { font: 750 17px/1.25 var(--ui); margin: 0; }
+.wali-hari time, .wali-hari p { display: block; margin: 4px 0 0; color: var(--ink-2); font-size: 13px; }
+.wali-hari button { min-height: 44px; flex: none; text-align: right; }
+.wali-amber { --wali-accent: #9c590b; --wali-wash: #fce8cb; }
+.wali-hijau { --wali-accent: #176344; --wali-wash: #d9f2e5; }
+.wali-ungu { --wali-accent: #744f86; --wali-wash: #efdef7; }
+.wali-biru { --wali-accent: #215c8c; --wali-wash: #d8ebff; }
+.wali-nila { --wali-accent: #514b8e; --wali-wash: #e4e1fd; }
+.wali-rumah, .wali-absen-hari { border: 1px solid var(--line); border-radius: 18px; background: var(--paper); overflow: hidden; }
+.wali-rumah { padding: 0 12px 4px; border-top: 3px solid var(--wali-accent); }
+.wali-kepala { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 0; text-align: left; }
+.wali-kepala > :nth-child(2), .wali-pintu > :nth-child(2) { flex: 1; min-width: 0; }
+.wali-kepala h2, .wali-kepala strong { font: 750 16px/1.25 var(--ui); }
+.wali-kepala p { color: var(--ink-2); font-size: 13px; margin: 3px 0 0; }
+.wali-kepala .linkbtn { flex: none; min-height: 44px; font-size: 13px; }
+.wali-ringkas-ikon { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--wali-wash); color: var(--wali-accent); }
+.wali-ringkas-ikon svg, .wali-kepala > svg, .wali-pintu > svg { width: 17px; height: 17px; flex: none; }
+.wali-peringatan { padding: 6px 9px; margin: 0 0 6px; border-radius: 8px; font-size: 12px; font-weight: 700; background: var(--a-bg); color: var(--a-fg); }
+.wali-pulang-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); text-align: left; }
+.wali-pulang-item strong { flex: none; padding: 3px 6px; border-radius: 6px; font-size: 11px; color: var(--a-fg); background: var(--a-bg); }
+.wali-ringkas small { display: block; margin-top: 4px; color: var(--ink-2); font-size: 12px; line-height: 1.35; }
+.wali-absen-hari { padding: 0 12px 9px; border-left: 3px solid var(--wali-accent); }
+.wali-stat-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+.wali-stat { padding: 6px 2px; border-radius: 7px; font-size: 11px; text-align: center; }
+.wali-stat strong { display: block; font-size: 17px; }
+.wali-stat.st-H { background: var(--h-bg); color: var(--h-fg); }
+.wali-stat.st-I { background: var(--i-bg); color: var(--i-fg); }
+.wali-stat.st-S { background: var(--s-bg); color: var(--s-fg); }
+.wali-stat.st-A { background: var(--a-bg); color: var(--a-fg); }
+.wali-ringkas-grid { display: grid; gap: 7px; }
+.wali-pintu { display: flex; align-items: center; gap: 10px; padding: 9px 12px; min-height: 55px; border: 1px solid var(--line); border-radius: 13px; background: var(--paper); text-align: left; }
+.wali-pintu > svg, .wali-kepala > svg { color: var(--ink-2); transform: rotate(-90deg); }
+.wali-ringkas b { overflow-wrap: anywhere; }
